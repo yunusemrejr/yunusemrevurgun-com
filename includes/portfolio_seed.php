@@ -60,4 +60,15 @@ return [
         'completion_date' => null,
         'featured' => 0,
     ],
+    'borderbasket-20261101' => [
+        'title' => 'BorderBasket',
+        'description' => 'Compare dated official prices for the same products across countries, then model local tax, a confirmed tourist refund, card fees and home-country import costs. Includes a real scheduled cache for two paid apps in 44 regional stores, manually reviewed audio hardware prices in eight markets, a five-item travel break-even basket and an offline shopping watchlist. Unknown taxes and purchase eligibility stay visible.',
+        'image_source' => 'assets/images/portfolio/borderbasket.png',
+        'project_url' => 'https://borderbasket.apprun.icu/',
+        'github_url' => '',
+        'technologies' => 'PHP 8.2, SQLite, JavaScript, PWA, scheduled API cache',
+        'category' => 'Web Development',
+        'completion_date' => '2026-11-01',
+        'featured' => 0,
+    ],
 ];
