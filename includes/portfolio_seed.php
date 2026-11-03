@@ -71,4 +71,15 @@ return [
         'completion_date' => '2026-11-01',
         'featured' => 0,
     ],
+    'fixmint-20261103' => [
+        'title' => 'fixmint',
+        'description' => 'Free, instant browser tools for the chores that waste an afternoon: compress or resize photos to a target size, convert iPhone HEIC pictures, strip photo location data, merge, split and rotate PDFs, clean text pasted from PDFs, count words, split bills, compare unit prices, count days, convert time zones, make QR codes that never expire and test a webcam, microphone, speakers, keyboard or screen. Everything runs on the visitor\'s device: no uploads, no sign-up, installable and offline-ready, with a blog that explains each fix.',
+        'image_source' => 'assets/images/portfolio/fixmint.webp',
+        'project_url' => 'https://fixmint.cc/',
+        'github_url' => '',
+        'technologies' => 'PHP 8.2, vanilla JavaScript, HTML, CSS, PWA, Web Audio, Canvas, pdf-lib',
+        'category' => 'Web Development',
+        'completion_date' => '2026-11-03',
+        'featured' => 0,
+    ],
 ];
