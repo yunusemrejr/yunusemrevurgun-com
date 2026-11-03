@@ -82,6 +82,20 @@ class Portfolio {
                 $this->db->beginTransaction();
                 $this->db->prepare('INSERT INTO portfolio_seeds (seed_key) VALUES (?)')->execute([$key]);
 
+                if (isset($seed['strip_tech_versions'])) {
+                    // Owner preference: name languages without versions ("PHP", not "PHP 8.2").
+                    $rows = $this->db->query('SELECT id, technologies FROM portfolio_projects')->fetchAll(PDO::FETCH_ASSOC);
+                    $update = $this->db->prepare('UPDATE portfolio_projects SET technologies = ? WHERE id = ?');
+                    foreach ($rows as $row) {
+                        $clean = preg_replace_callback('/\\b(' . implode('|', $seed['strip_tech_versions']) . ')\\s*v?\\d+(?:\\.\\d+)*\\+?/i',
+                            fn($m) => $seed['strip_tech_versions'][array_search(strtolower($m[1]), array_map('strtolower', $seed['strip_tech_versions']))],
+                            (string)$row['technologies']);
+                        if ($clean !== $row['technologies']) $update->execute([$clean, $row['id']]);
+                    }
+                    $this->db->commit();
+                    continue;
+                }
+
                 if (isset($seed['replace_project_url'])) {
                     $replacement = $seed['replace_project_url'];
                     $update = $this->db->prepare('UPDATE portfolio_projects SET project_url = ? WHERE project_url = ?');
