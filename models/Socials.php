@@ -95,7 +95,6 @@ class Socials {
             ['Mastodon',     'https://mastodon.social/@yunusemrevurgn',             '@yunusemrevurgn',    'mastodon',  self::KIND_LINK,  self::VIS_FOOTER,  40],
             ['Bluesky',      'https://bsky.app/profile/yunusemrevurgun.bsky.social','@yunusemrevurgun',   'bluesky',   self::KIND_LINK,  self::VIS_BOTH,    50],
             ['Threads',      'https://www.threads.com/@yemrevu',                    '@yemrevu',           'threads',   self::KIND_LINK,  self::VIS_BOTH,    60],
-            ['Instagram',    'https://instagram.com/yemrevu',                       '@yemrevu',           'instagram', self::KIND_LINK,  self::VIS_BOTH,    70],
             ['X / Twitter',  '',                                                    '',                   'x',         self::KIND_POPUP, self::VIS_FOOTER,  80],
         ];
 
