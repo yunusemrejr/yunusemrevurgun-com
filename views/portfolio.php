@@ -129,6 +129,9 @@ ui_render_head(
                                     <div class="ui-project-links">
                                         <?php if (!empty($project['project_url'])): ?>
                                             <a class="ui-case-link" href="<?= htmlspecialchars($project['project_url']) ?>" target="_blank" rel="noopener noreferrer">View Project →</a>
+                                            <?php if ($isFranok): ?>
+                                                <a class="ui-case-link" href="https://franok.yunusemrevurgun.com/downloads/franok_0.2.0_amd64.deb">Download for Ubuntu (.deb) ↓</a>
+                                            <?php endif; ?>
                                         <?php else: ?>
                                             <a class="ui-case-link" href="<?= htmlspecialchars($project['github_url']) ?>" target="_blank" rel="noopener noreferrer">View on GitHub →</a>
                                         <?php endif; ?>
