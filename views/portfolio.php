@@ -132,6 +132,7 @@ ui_render_head(
                                             <?php if ($isFranok): ?>
                                                 <a class="ui-case-link" href="https://franok.yunusemrevurgun.com/downloads/ubuntu">Download for Ubuntu (.deb) ↓</a>
                                                 <a class="ui-case-link" href="https://youtu.be/XtNThi_pBjM" target="_blank" rel="noopener noreferrer">How Franok works · 2 min ↗</a>
+                                                <a class="ui-case-link" href="https://github.com/yunusemrejr/Franok/blob/main/docs/evaluation/v3/final.md" target="_blank" rel="noopener noreferrer">Bilingual test results ↗</a>
                                             <?php endif; ?>
                                         <?php else: ?>
                                             <a class="ui-case-link" href="<?= htmlspecialchars($project['github_url']) ?>" target="_blank" rel="noopener noreferrer">View on GitHub →</a>
