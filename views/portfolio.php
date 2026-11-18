@@ -84,17 +84,22 @@ ui_render_head(
                         $isFeatured = !empty($project['featured']) ? '1' : '0';
                         // Thumbnails are cropped to 4:3 by convention; an image far from that (a 1.9:1 social
                         // card, a tall phone shot) is shown whole on the light table instead of being cut.
+                        $isFranok = rtrim((string)($project['project_url'] ?? ''), '/') === 'https://franok.yunusemrevurgun.com';
+                        $image = (string)($project['image'] ?? '');
+                        if ($isFranok) {
+                            $image = 'assets/images/portfolio/franok.png';
+                        }
                         $shotFit = '';
-                        if (!empty($project['image'])) {
-                            $shotFile = dirname(__DIR__) . '/' . ltrim((string)$project['image'], '/');
-                            $shotSize = !str_contains((string)$project['image'], '..') && is_file($shotFile) ? @getimagesize($shotFile) : false;
+                        if ($image !== '') {
+                            $shotFile = dirname(__DIR__) . '/' . ltrim($image, '/');
+                            $shotSize = !str_contains($image, '..') && is_file($shotFile) ? @getimagesize($shotFile) : false;
                             if (is_array($shotSize) && $shotSize[1] > 0 && abs(($shotSize[0] / $shotSize[1]) / (4 / 3) - 1) > 0.15) $shotFit = ' is-fit';
                         }
                         ?>
                         <article id="project-<?= (int)$project['id'] ?>" class="ui-project-card" data-year="<?= htmlspecialchars($year) ?>" data-featured="<?= $isFeatured ?>" data-tags="<?= htmlspecialchars($tagsRaw) ?>" data-category="<?= htmlspecialchars($project['category'] ?? '') ?>">
-                            <?php if (!empty($project['image'])): ?>
+                            <?php if ($image !== ''): ?>
                                 <div class="ui-project-shot<?= $shotFit ?>">
-                                    <img class="ui-media" loading="lazy" decoding="async" src="<?= FULL_BASE_PATH . htmlspecialchars($project['image']) ?>"<?= ui_image_size_attrs($project['image']) ?> alt="<?= htmlspecialchars($project['title']) ?>">
+                                    <img class="ui-media" loading="lazy" decoding="async" src="<?= FULL_BASE_PATH . htmlspecialchars($image) . ($isFranok ? '?v=9e346749' : '') ?>"<?= ui_image_size_attrs($image) ?> alt="<?= htmlspecialchars($project['title']) ?>">
                                 </div>
                             <?php endif; ?>
                             <div class="ui-project-body">
