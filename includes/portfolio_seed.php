@@ -9,6 +9,17 @@
  * because deleting a project unlinks its image.
  */
 return [
+    'franok' => [
+        'title' => 'Franok',
+        'description' => 'An open English–Turkish language model trained from scratch. Chat in your browser or on Ubuntu, search saved conversations, and explore how its eight feed-forward banks route each token.',
+        'image_source' => 'assets/images/portfolio/franok.png',
+        'project_url' => 'https://franok.yunusemrevurgun.com/',
+        'github_url' => 'https://github.com/yunusemrejr/Franok',
+        'technologies' => 'PyTorch, WebAssembly SIMD, JavaScript, Electron',
+        'category' => 'AI/ML',
+        'completion_date' => '2026-11-18',
+        'featured' => 0,
+    ],
     // Update only this previous URL once; later admin edits remain untouched.
     'shopfloor-subdomain-20261031' => [
         'replace_project_url' => [
