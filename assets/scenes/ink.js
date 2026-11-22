@@ -1259,46 +1259,29 @@ function lookout(ctx) {
   });
   A.endA = endGrain(0xd8b57c, 0x9a6f40); A.endB = endGrain(0xc9a06a, 0x80582e);
   const dust = (d) => d;
-  const winDesk = art(atlas, 256, 200, (x, w, h, r) => {
-    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#4d3828'); g.addColorStop(1, '#2c1f17'); x.fillStyle = g; x.fillRect(0, 0, w, h);
-    const lg = x.createRadialGradient(w * 0.78, h * 0.42, 4, w * 0.74, h * 0.48, w * 0.36); lg.addColorStop(0, 'rgba(255,205,125,.55)'); lg.addColorStop(1, 'rgba(255,180,90,0)'); x.fillStyle = lg; x.fillRect(0, 0, w, h);
-    // shelf, a DIN-rail strip with a few modules and indicator lights, three books
-    x.fillStyle = '#7a5a3a'; x.fillRect(w * 0.54, h * 0.27, w * 0.42, 5);
-    x.fillStyle = '#8f949a'; x.fillRect(w * 0.56, h * 0.17, w * 0.24, h * 0.095);
-    [['#3f5f52', 0], ['#53606a', 1], ['#c8503a', 2], ['#3f5f52', 3], ['#53606a', 4]].forEach(([c, i]) => { x.fillStyle = c; x.fillRect(w * 0.575 + i * w * 0.042, h * 0.185, w * 0.034, h * 0.07); });
-    x.fillStyle = '#7cffb0'; for (let i = 0; i < 3; i++) x.fillRect(w * 0.585 + i * w * 0.084, h * 0.2, 4, 4);
-    x.fillStyle = '#ffb040'; x.fillRect(w * 0.585 + w * 0.042, h * 0.225, 4, 4);
-    ['#c0803a', '#5b7a8a', '#d8cfa8'].forEach((c, i) => { x.fillStyle = c; x.fillRect(w * 0.83 + i * 9, h * 0.27 - 26 + i * 2, 8, 26 - i * 2); });
-    // desk
-    x.fillStyle = '#6b4a33'; x.fillRect(0, h * 0.8, w, h * 0.2); x.fillStyle = 'rgba(255,210,150,.4)'; x.fillRect(0, h * 0.8, w, 3);
-    // beige CRT, keyboard
-    x.fillStyle = '#cfc5a8'; x.beginPath(); x.roundRect(w * 0.13, h * 0.35, w * 0.38, h * 0.4, 6); x.fill();
-    x.fillStyle = '#a89e84'; x.beginPath(); x.roundRect(w * 0.16, h * 0.385, w * 0.32, h * 0.31, 5); x.fill();
-    x.fillStyle = '#0c3a29'; x.beginPath(); x.roundRect(w * 0.175, h * 0.4, w * 0.29, h * 0.28, 8); x.fill();
-    const sg = x.createRadialGradient(w * 0.32, h * 0.52, 3, w * 0.32, h * 0.54, w * 0.2); sg.addColorStop(0, 'rgba(124,255,176,.95)'); sg.addColorStop(1, 'rgba(60,200,120,.5)'); x.fillStyle = sg; x.beginPath(); x.roundRect(w * 0.175, h * 0.4, w * 0.29, h * 0.28, 8); x.fill();
-    x.fillStyle = 'rgba(6,50,30,.8)'; [0.43, 0.49, 0.55, 0.61].forEach((y, i) => x.fillRect(w * 0.2, h * y, w * (0.12 + (i % 3) * 0.05), 4)); x.fillRect(w * 0.2, h * 0.65, 8, 5);
-    x.fillStyle = 'rgba(0,40,20,.22)'; for (let y = h * 0.4; y < h * 0.68; y += 4) x.fillRect(w * 0.175, y, w * 0.29, 1.4);
-    x.fillStyle = '#b9b095'; x.fillRect(w * 0.12, h * 0.77, w * 0.4, 5); x.fillStyle = '#d9d0b4'; x.fillRect(w * 0.14, h * 0.755, w * 0.34, 4);
-    // lamp: base, arm, shade and its pool of light
-    x.strokeStyle = '#2a1a12'; x.lineWidth = 3; x.beginPath(); x.moveTo(w * 0.86, h * 0.8); x.lineTo(w * 0.83, h * 0.6); x.lineTo(w * 0.73, h * 0.46); x.stroke();
-    x.fillStyle = '#2a1a12'; x.fillRect(w * 0.82, h * 0.78, w * 0.08, 5);
-    x.fillStyle = 'rgba(255,215,140,.3)'; x.beginPath(); x.moveTo(w * 0.7, h * 0.5); x.lineTo(w * 0.57, h * 0.8); x.lineTo(w * 0.8, h * 0.8); x.closePath(); x.fill();
-    x.fillStyle = '#e8b04a'; x.beginPath(); x.moveTo(w * 0.66, h * 0.45); x.lineTo(w * 0.77, h * 0.4); x.lineTo(w * 0.77, h * 0.5); x.closePath(); x.fill();
-    x.fillStyle = '#ffe2a0'; x.beginPath(); x.moveTo(w * 0.68, h * 0.47); x.lineTo(w * 0.76, h * 0.45); x.lineTo(w * 0.76, h * 0.5); x.closePath(); x.fill();
-    // mug
-    x.fillStyle = '#c8503a'; x.fillRect(w * 0.6, h * 0.74, 12, 14);
-    if (P.winRefl) { x.fillStyle = `rgba(255,255,255,${P.winRefl * 0.5})`; x.beginPath(); x.moveTo(w * 0.05, 0); x.lineTo(w * 0.3, 0); x.lineTo(w * 0.1, h); x.lineTo(-w * 0.1, h); x.fill(); x.beginPath(); x.moveTo(w * 0.42, 0); x.lineTo(w * 0.5, 0); x.lineTo(w * 0.3, h); x.lineTo(w * 0.22, h); x.fill(); }
-    x.strokeStyle = hex(P.trim); x.lineWidth = 8; x.strokeRect(2, 2, w - 4, h - 4);
-    x.lineWidth = 5; x.beginPath(); x.moveTo(0, h * 0.13); x.lineTo(w, h * 0.13); x.stroke();
-  });
-  const winWarm = (curt) => art(atlas, 128, 160, (x, w, h, r) => {
-    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#ffcf80'); g.addColorStop(1, '#d4863e'); x.fillStyle = g; x.fillRect(0, 0, w, h);
-    x.fillStyle = curt; x.beginPath(); x.moveTo(0, 0); x.lineTo(w * 0.3, 0); x.lineTo(w * 0.1, h); x.lineTo(0, h); x.fill(); x.beginPath(); x.moveTo(w, 0); x.lineTo(w * 0.72, 0); x.lineTo(w * 0.92, h); x.lineTo(w, h); x.fill();
-    x.fillStyle = 'rgba(255,245,215,.5)'; x.fillRect(w * 0.42, h * 0.58, 20, 34);
-    x.fillStyle = 'rgba(90,50,30,.6)'; x.fillRect(w * 0.3, h * 0.84, w * 0.4, h * 0.16);
-    if (P.winRefl) { x.fillStyle = `rgba(255,255,255,${P.winRefl * 0.55})`; x.beginPath(); x.moveTo(w * 0.1, 0); x.lineTo(w * 0.5, 0); x.lineTo(w * 0.2, h); x.lineTo(-w * 0.2, h); x.fill(); }
-    x.strokeStyle = hex(P.trim); x.lineWidth = 7; x.strokeRect(2, 2, w - 4, h - 4); x.beginPath(); x.moveTo(w / 2, 0); x.lineTo(w / 2, h); x.moveTo(0, h * 0.5); x.lineTo(w, h * 0.5); x.lineWidth = 4; x.stroke();
-  });
+  // windows: one flat warm pane with a soft gradient, a mullion grid, two curtains and (studio) one dark silhouette behind the glass
+  const paneArt = (w, h, x, cols, rows, sil) => {
+    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#f0b560'); g.addColorStop(1, '#d58a42'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    const lg = x.createRadialGradient(w * 0.5, h * 0.55, 4, w * 0.5, h * 0.55, w * 0.55); lg.addColorStop(0, 'rgba(255,236,190,.22)'); lg.addColorStop(1, 'rgba(255,240,200,0)'); x.fillStyle = lg; x.fillRect(0, 0, w, h);
+    if (sil) sil(x, w, h);
+    if (P.winRefl) { const rg = x.createLinearGradient(0, 0, 0, h); rg.addColorStop(0, `rgba(205,225,240,${P.winRefl * 0.55})`); rg.addColorStop(1, 'rgba(205,225,240,0)'); x.fillStyle = rg; x.fillRect(0, 0, w, h); }
+    const cw = w * 0.25;
+    for (const sd of [0, 1]) {   // curtains: a tapered drape tied back, with one fold line
+      x.fillStyle = sd ? '#9a4630' : '#8f4230'; x.beginPath();
+      if (!sd) { x.moveTo(0, 0); x.lineTo(cw, 0); x.lineTo(cw * 0.55, h * 0.55); x.lineTo(cw * 0.8, h); x.lineTo(0, h); } else { x.moveTo(w, 0); x.lineTo(w - cw, 0); x.lineTo(w - cw * 0.55, h * 0.55); x.lineTo(w - cw * 0.8, h); x.lineTo(w, h); }
+      x.fill(); x.strokeStyle = 'rgba(70,24,16,.45)'; x.lineWidth = 3; x.beginPath(); x.moveTo(sd ? w - cw * 0.45 : cw * 0.45, 0); x.lineTo(sd ? w - cw * 0.4 : cw * 0.4, h * 0.55); x.stroke();
+    }
+    x.strokeStyle = hex(P.trim); x.lineWidth = 8; x.strokeRect(2, 2, w - 4, h - 4); x.lineWidth = 6; x.beginPath();
+    for (let i = 1; i < cols; i++) { x.moveTo(w * i / cols, 0); x.lineTo(w * i / cols, h); }
+    for (let i = 1; i < rows; i++) { x.moveTo(0, h * i / rows); x.lineTo(w, h * i / rows); }
+    x.stroke();
+  };
+  const winDesk = art(atlas, 256, 200, (x, w, h) => paneArt(w, h, x, 3, 2, (x, w, h) => {
+    x.fillStyle = 'rgba(78,40,24,.78)'; x.fillRect(w * 0.3, h * 0.42, w * 0.2, h * 0.24); x.fillRect(w * 0.385, h * 0.66, w * 0.03, h * 0.08); x.fillRect(w * 0.34, h * 0.74, w * 0.12, h * 0.05);
+    x.beginPath(); x.moveTo(w * 0.7, h * 0.78); x.lineTo(w * 0.7, h * 0.5); x.lineTo(w * 0.62, h * 0.4); x.lineWidth = 3; x.strokeStyle = 'rgba(78,40,24,.78)'; x.stroke();
+    x.beginPath(); x.moveTo(w * 0.57, h * 0.43); x.lineTo(w * 0.67, h * 0.36); x.lineTo(w * 0.66, h * 0.47); x.fill();
+  }));
+  const winWarm = (curt) => art(atlas, 128, 160, (x, w, h) => paneArt(w, h, x, 2, 2, null));
   A.winA = winWarm('rgba(150,70,40,.55)'); A.winB = winWarm('rgba(60,90,100,.5)');
   A.desk = winDesk;
   A.door = art(atlas, 96, 176, (x, w, h, r) => {
@@ -1364,7 +1347,19 @@ function lookout(ctx) {
   wallTex([0, F + H1 / 2, hd + 0.02], 0, W, H1, A.bb8); wallTex([0, yB + BELT + H2 / 2, hd + 0.02], 0, W, H2, A.bb8);
   wallTex([hw + 0.02, F + H1 / 2, 0], PI / 2, D, H1, A.bb11); wallTex([hw + 0.02, yB + BELT + H2 / 2, 0], PI / 2, D, H2, A.bb11);
   wallTex([-hw - 0.02, F + H1 / 2, 0], -PI / 2, D, H1, A.bb11); wallTex([-hw - 0.02, yB + BELT + H2 / 2, 0], -PI / 2, D, H2, A.bb11);
-  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) S.box(0.15, yE - F, 0.15, [x * (hw + 0.02), (F + yE) / 2, z * (hd + 0.02)], { ...trimO, ink: 0.6 });
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) S.box(0.2, yE - F, 0.2, [x * (hw + 0.02), (F + yE) / 2, z * (hd + 0.02)], { ...trimO, ink: 0.6 });
+  { // battens stand proud of the boards, in step with the painted grooves
+    const bo = { color: boardC, color2: tint(boardC, 1.18), mottle: 0.7, ink: 0.3, edge: false }, bk = low ? 2 : 1;
+    const bands = [[F + 0.05, yB - 0.05], [yB + BELT + 0.05, yE - 0.05]];
+    for (const [y0, y1] of bands) {
+      for (let i = 0; i < 8; i += bk) S.box(0.07, y1 - y0, 0.05, [-hw + i * W / 8 + 0.0457 + 0.12, (y0 + y1) / 2, hd + 0.05], bo);
+      for (let i = 0; i < 11; i += bk) {
+        const o = i * D / 11 + 0.046;
+        S.box(0.05, y1 - y0, 0.07, [hw + 0.05, (y0 + y1) / 2, hd - o - 0.04], bo);
+        S.box(0.05, y1 - y0, 0.07, [-hw - 0.05, (y0 + y1) / 2, -hd + o + 0.04], bo);
+      }
+    }
+  }
   // gable end: board-and-batten above the eaves, under the steep zinc roof
   const gable = G.prism.clone(); { const pp = gable.attributes.position, uv = gable.attributes.uv; for (let i = 0; i < pp.count; i++) uv.setXY(i, pp.getX(i) + 0.5, pp.getY(i)); }
   S.add(gable, { p: [0, yE, 0], s: [W, R, D], color: boardC, color2: boardLo, tex: A.bb8, mottle: 0.8, ink: 0.85 });
@@ -1374,7 +1369,21 @@ function lookout(ctx) {
     const c = [dx * sc + sg * Math.sin(ang) * 0.1, yE + R + dy * sc + Math.cos(ang) * 0.1, 0];
     S.add(G.box, { p: c, s: [len, 0.16, D + 1.1], r: [0, 0, -sg * ang], color: P.roof, color2: tint(P.roof, 1.18), tex: A.seam, ink: 0.9, mottle: 0.5 });
     for (const gz of [-1, 1]) S.add(G.box, { p: [c[0] + sg * Math.sin(ang) * 0.13, c[1] + Math.cos(ang) * 0.13, gz * (D / 2 + 0.55)], s: [len, 0.2, 0.1], r: [0, 0, -sg * ang], color: P.trim, ink: 0.5, edge: false });
+    const n0 = sg * Math.sin(ang), n1 = Math.cos(ang), E0 = c[0] + dx * len / 2, E1 = c[1] + dy * len / 2;
+    // standing seams, exposed rafter tails, a gutter and a notched bargeboard
+    const rz = low ? 0.8 : 0.5;
+    for (let z = -(D + 1.1) / 2 + 0.28; z < (D + 1.1) / 2 - 0.1; z += rz) S.add(G.box, { p: [c[0] + n0 * 0.115, c[1] + n1 * 0.115, z], s: [len, 0.05, 0.045], r: [0, 0, -sg * ang], color: tint(P.roof, 1.3), ink: 0.2, edge: false });
+    for (let z = -D / 2 + 0.2; z < D / 2; z += 0.55) S.add(G.box, { p: [E0 - dx * 0.3 - n0 * 0.14, E1 - dy * 0.3 - n1 * 0.14, z], s: [0.62, 0.09, 0.09], r: [0, 0, -sg * ang], color: tint(P.wood, 0.78), ink: 0.5, edge: false });
+    S.add(G.box, { p: [E0 + sg * 0.03, E1 - 0.05, 0], s: [0.11, 0.12, D + 1.1], color: tint(P.roof, 0.72), ink: 0.5, edge: false });
+    if (sg === 1) {
+      S.cyl(0.04, 0.04, E1 - 0.05, [E0 + 0.02, (E1 + 0.05) / 2, 0.65], { color: tint(P.roof, 0.75), ink: 0.4, edge: false }, 6);
+      S.cyl(0.33, 0.29, 0.72, [E0 + 0.02, 0.36, 0.65], { color: tint(P.wood, 0.72), ink: 0.7, edge: false, mottle: 0.8 }, 10);
+      for (const hy of [0.16, 0.56]) S.cyl(0.345, 0.345, 0.045, [E0 + 0.02, hy, 0.65], { color: 0x2a3034, ink: 0.3, edge: false }, 10);
+    }
+    for (let u = -len / 2 + 0.3; u < len / 2 - 0.2; u += 0.36) S.add(G.box, { p: [c[0] + dx * u + n0 * 0.13 - n0 * 0.15, c[1] + dy * u + n1 * 0.13 - n1 * 0.15, D / 2 + 0.55], s: [0.15, 0.14, 0.1], r: [0, 0, -sg * ang], color: P.trim, ink: 0.4, edge: false });
   }
+  S.cyl(0.035, 0.05, 0.5, [0, yE + R + 0.3, D / 2 + 0.55], { color: P.trim, ink: 0.4, edge: false }, 5);
+  S.sphere(0.075, [0, yE + R + 0.6, D / 2 + 0.55], { color: P.trim, ink: 0.4, edge: false });
   S.box(0.3, 0.18, D + 1.2, [0, yE + R + 0.1, 0], { color: tint(P.roof, 0.78), ink: 0.8, edge: false });
   // a vent and the small round window in the gable
   S.cyl(0.32, 0.32, 0.06, [0, yE + 1.0, hd + 0.04], { color: tint(P.board, 0.5), ink: 0.5, edge: false, r: [PI / 2, 0, 0] });
@@ -1383,6 +1392,8 @@ function lookout(ctx) {
   const chx = 0.62, chz = -1.5, chBase = yE + R * 0.6, chTop = yE + R + 1.55;
   S.box(0.95, chTop - chBase, 0.95, [chx, (chTop + chBase) / 2, chz], { color: tint(P.stone, 0.9), color2: P.stone, boards: 1, mottle: 1, ink: 0.9 });
   S.box(1.2, 0.2, 1.2, [chx, chTop + 0.1, chz], { color: tint(P.stone, 0.75), ink: 0.8, edge: false });
+  for (let y = chBase + 0.35; y < chTop - 0.1; y += 0.36) S.box(1.0, 0.04, 1.0, [chx, y, chz], { color: tint(P.stone, 0.62), ink: 0.2, edge: false });
+  S.box(1.1, 0.07, 1.1, [chx, chBase + 0.05, chz], { color: tint(P.roof, 1.2), ink: 0.4, edge: false });
   S.cyl(0.3, 0.27, 0.5, [chx, chTop + 0.45, chz], { color: 0x9a5a3a, ink: 0.7, edge: false }, 8);
   // dormer on the right slope with a lit window
   const dzr = 0.6, dxF = 1.5, dyF = yE + R * (1 - dxF / hw) + 0.2;
@@ -1400,15 +1411,24 @@ function lookout(ctx) {
     S.add(G.plane, { p: o(0, 0, 0.14), s: [w, h, 1], r: [0, ry, 0], tex: tx, ink: 0, edge: false, mottle: 0, glow });
     S.add(G.box, { p: o(0, -(h / 2 + 0.2), 0.14), s: [w + 0.5, 0.1, 0.34], r: [0, ry, 0], ...trimO });
   };
-  frame(0, yB + BELT + 1.08, hd, 0, 1.7, 1.3, A.desk, gl(0.85));
-  frame(1.0, F + 1.45, hd, 0, 0.95, 1.2, A.winA, gl(0.9));
+  frame(0, yB + BELT + 1.08, hd, 0, 1.7, 1.3, A.desk, gl(0.5));
+  frame(1.0, F + 1.45, hd, 0, 0.95, 1.2, A.winA, gl(0.6));
   S.box(1.2, 2.3, 0.12, [-0.85, F + 1.15, hd + 0.04], { ...trimO, ink: 0.6 });
   S.add(G.plane, { p: [-0.85, F + 1.12, hd + 0.15], s: [1.0, 2.05, 1], tex: A.door, ink: 0, edge: false, mottle: 0, glow: gl(0.5) });
-  frame(hw, F + 1.45, 1.55, PI / 2, 0.9, 1.15, A.winA, gl(0.9));
+  frame(hw, F + 1.45, 1.55, PI / 2, 0.9, 1.15, A.winA, gl(0.6));
   frame(hw, yB + BELT + 1.0, 1.55, PI / 2, 0.8, 1.0, A.winB, gl(0.8));
   frame(hw, F + 1.45, -0.3, PI / 2, 0.9, 1.15, A.winB, gl(0.4));
+  // a pair of open shutters on the ground-floor window, and flower boxes under the studio window
+  for (const sx of [-1, 1]) {
+    S.box(0.34, 1.34, 0.06, [1.0 + sx * 0.83, F + 1.45, hd + 0.07], { color: P.door, color2: tint(P.door, 1.25), ink: 0.5, edge: false });
+    for (let k = 0; k < 5; k++) S.box(0.3, 0.035, 0.05, [1.0 + sx * 0.83, F + 0.95 + k * 0.22, hd + 0.115], { color: tint(P.door, 0.62), ink: 0.1, edge: false });
+  }
+  { const fy = yB + BELT + 1.08 - 0.98, fz = hd + 0.3;
+    S.box(1.7, 0.2, 0.3, [0, fy, fz], { color: P.wood, color2: tint(P.wood, 1.12), ink: 0.6, edge: false });
+    for (let i = 0; i < (low ? 7 : 12); i++) { const x = -0.75 + i * (1.5 / (low ? 6 : 11)); S.sphere(0.1, [x, fy + 0.15 + (i % 3) * 0.03, fz + ((i * 7) % 3 - 1) * 0.06], { color: i % 3 === 0 ? 0xf08a2a : 0xd63a28, ink: 0.2, edge: false });
+      S.sphere(0.08, [x + 0.07, fy + 0.12, fz + 0.1], { color: tint(P.grass, 0.9), ink: 0.2, edge: false }); }
+  }
   // the CRT glow: its own small pane over the window art so it can pulse alone
-  S.add(G.plane, { p: [-0.306, yB + BELT + 1.08 - 0.052, hd + 0.16], s: [0.49, 0.36, 1], tex: A.crt, ink: 0, edge: false, mottle: 0, glow: gl(0.7), flick: 1 });
   // porch: deck, posts, shed roof of zinc, rails, two steps, a bench, a lantern, a pot of gold leaves
   const PD = 2.05, py = F + 0.04;
   S.box(W + 0.15, 0.16, PD, [0, F - 0.04, hd + PD / 2], { color: P.wood, color2: tint(P.wood, 1.1), ink: 0.8, edge: false });
@@ -1417,6 +1437,12 @@ function lookout(ctx) {
   const pTop = F + 2.55;
   for (const x of [-hw + 0.1, hw - 0.1]) S.box(0.17, pTop - F, 0.17, [x, (pTop + F) / 2, hd + PD - 0.1], { ...trimO, color: P.trim, ink: 0.7 });
   S.box(W + 0.3, 0.2, 0.22, [0, pTop + 0.02, hd + PD - 0.1], { color: tint(P.wood, 0.85), ink: 0.7, edge: false });
+  for (const x of [-hw + 0.1, hw - 0.1]) {
+    for (const yy of [F + 0.55, F + 1.5]) S.sphere(0.13, [x, yy, hd + PD - 0.1], { color: P.trim, ink: 0.5, edge: false });
+    S.cyl(0.1, 0.1, 0.08, [x, F + 1.0, hd + PD - 0.1], { color: P.trim, ink: 0.4, edge: false }, 8);
+    for (const sx of [-1, 1]) S.add(G.box, { p: [x + sx * 0.2, pTop - 0.18, hd + PD - 0.1], s: [0.3, 0.07, 0.07], r: [0, 0, sx * 0.7], color: P.trim, ink: 0.4, edge: false });
+  }
+  S.box(0.85, 0.035, 0.5, [-0.85, py + 0.02, hd + 0.5], { color: 0x8a3a2a, color2: 0xb0623a, mottle: 1, ink: 0.2, edge: false });
   const rr = Math.atan2(0.35, PD + 0.4);
   S.add(G.box, { p: [0, pTop + 0.34, hd + (PD + 0.4) / 2 - 0.15], s: [W + 0.5, 0.12, Math.hypot(PD + 0.4, 0.35)], r: [rr, 0, 0], color: P.roof, color2: tint(P.roof, 1.18), tex: A.seam, ink: 0.85, mottle: 0.5 });
   S.box(W + 0.5, 0.16, 0.1, [0, pTop + 0.05, hd + PD + 0.2], { color: P.trim, ink: 0.4, edge: false });
@@ -1449,6 +1475,13 @@ function lookout(ctx) {
     S.add(cylGeo(0.155, 0.155, 0.03, 8), { p: [hw + 1.0, y, z], r: [0, 0, PI / 2], tex: (i + row) % 2 ? A.endA : A.endB, ink: 0, edge: false, mottle: 0 });
   }
   S.box(0.08, 1.15, 0.08, [hw + 1.05, F + 0.55, -2.8], { color: tint(P.wood, 0.8), ink: 0.3, edge: false }); S.box(0.08, 1.15, 0.08, [hw + 1.05, F + 0.55, -0.1], { color: tint(P.wood, 0.8), ink: 0.3, edge: false });
+  // chopping block with the axe stuck in it, kindling, and rocks at the foot of the walls
+  S.cyl(0.26, 0.28, 0.42, [-2.75, 0.2, hd + 0.5], { color: tint(P.wood, 0.85), color2: tint(P.wood, 1.2), ink: 0.7, edge: false, mottle: 0.8 }, 9);
+  S.cyl(0.24, 0.24, 0.03, [-2.75, 0.42, hd + 0.5], { tex: A.endA, ink: 0, edge: false, mottle: 0 }, 9);
+  S.add(G.box, { p: [-2.7, 0.78, hd + 0.5], s: [0.05, 0.75, 0.05], r: [0, 0, -0.35], color: P.wood, ink: 0.3, edge: false });
+  S.add(G.box, { p: [-2.95, 1.09, hd + 0.5], s: [0.22, 0.17, 0.04], r: [0, 0, -0.35], color: 0x7a8288, ink: 0.4, edge: false });
+  for (let i = 0; i < 4; i++) S.add(G.box, { p: [-3.15 + i * 0.12, 0.05, hd + 0.9 - i * 0.05], s: [0.4, 0.09, 0.09], r: [0, 0.4 + i * 0.5, 0], color: logC[i % 4], ink: 0.3, edge: false });
+  for (const [x, z, r0] of [[-hw - 0.3, hd - 0.3, 0.3], [-hw - 0.75, 0.4, 0.22], [hw + 0.45, hd + 0.3, 0.26], [hw + 0.9, 2.0, 0.2]]) S.add(new THREE.IcosahedronGeometry(1, 0), { p: [x, 0.05 + r0 * 0.3, z], s: [r0 * 1.2, r0 * 0.7, r0], r: [0.2, x * 3, 0], color: tint(P.stone, 0.8 + (x % 0.3)), color2: tint(P.stone, 1.1), mottle: 1, ink: 0.7, edge: false });
   // antenna mast at the front end of the ridge: pole, a small dish, a three-element yagi, guy wires
   const mx = 0, mz = hd - 0.25, my = yE + R + 0.2;
   S.cyl(0.04, 0.05, 2.7, [mx, my + 1.35, mz], { color: tint(P.trim, 0.85), ink: 0.5, edge: false }, 5);
@@ -1529,32 +1562,49 @@ function lookout(ctx) {
   }
 
   /* ----- pines: tall bare trunks, flat irregular pads of needles, a few conical firs lower on the slope ----- */
-  const padG = new THREE.IcosahedronGeometry(1, 1);
+  const padG = new THREE.IcosahedronGeometry(1, 1), clG = new THREE.IcosahedronGeometry(1, 0), tuftG = new THREE.ConeGeometry(0.16, 1, 4);
   const scots = (x, z, h, seed) => {
-    const r = rng(seed), y0 = hgt(x, z) - 0.2, lean = (r() - 0.5) * 0.5;
-    const trunkPt = (t) => [x + lean * t * h * 0.12 + Math.sin(t * 3 + seed) * 0.1, y0 + t * h, z + (r() - 0.5) * 0.001];
-    const tp = [0, 0.3, 0.62, 1].map(trunkPt);
-    const rad = [h * 0.019, h * 0.014, h * 0.009, h * 0.004];
-    const bark = [[P.trunk, tint(P.trunk, 1.15)], [tint(P.trunk, 1.2), P.trunkHi], [P.trunkHi, tint(P.trunkHi, 1.1)]];
-    for (let i = 0; i < 3; i++) K.limb(tp[i], tp[i + 1], rad[i], rad[i + 1], { color: bark[i][0], color2: bark[i][1], mottle: 0.9, ink: 0.55, edge: false }, 6);
-    const pads = 7 + ((r() * 3) | 0);
+    const r = rng(seed), y0 = hgt(x, z) - 0.2, lean = (r() - 0.5) * 0.7, side = r() * TAU;
+    const trunkPt = (t) => [x + lean * t * h * 0.12 + Math.sin(t * 3 + seed) * 0.12 * t, y0 + t * h, z + Math.cos(t * 2.3 + seed) * 0.1 * t];
+    const ts = [0, 0.18, 0.38, 0.58, 0.8, 1], tp = ts.map(trunkPt);
+    const rad = [h * 0.021, h * 0.017, h * 0.013, h * 0.0095, h * 0.0062, h * 0.0028];
+    const cop = tint(P.trunkHi, 1.06);
+    const bark = [[tint(P.trunk, 0.8), P.trunk], [P.trunk, tint(P.trunk, 1.2)], [tint(P.trunk, 1.15), cop], [cop, tint(cop, 1.12)], [tint(cop, 1.1), tint(cop, 1.22)]];
+    for (let i = 0; i < 5; i++) K.limb(tp[i], tp[i + 1], rad[i], rad[i + 1], { color: bark[i][0], color2: bark[i][1], mottle: 0.9, ink: 0.55, edge: false }, 6);
+    for (let k = 0; k < 4; k++) { const a = k * 1.6 + r(); K.limb([x, y0 + 0.5, z], [x + Math.cos(a) * h * 0.035, y0 - 0.05, z + Math.sin(a) * h * 0.035], rad[0] * 0.8, rad[0] * 0.3, { color: bark[0][0], ink: 0.4, edge: false }, 4); }
+    // dead stubs on the bare lower trunk
+    for (let k = 0; k < 2 + (r() * 2 | 0); k++) { const t = 0.2 + r() * 0.3, c = trunkPt(t), a = r() * TAU; K.limb(c, [c[0] + Math.cos(a) * 0.7, c[1] + 0.25 + r() * 0.4, c[2] + Math.sin(a) * 0.7], rad[2] * 0.45, rad[3] * 0.25, { color: tint(P.trunk, 1.35), ink: 0.35, edge: false }, 4); }
+    const pads = 8 + ((r() * 3) | 0);
     for (let i = 0; i < pads; i++) {
-      const f = i / (pads - 1), t = 0.5 + f * 0.47, c = trunkPt(t), ang = i * 2.4 + r() * 1.5, off = (1 - f * 0.7) * h * 0.095 * (0.6 + r() * 0.8);
-      const px = c[0] + Math.cos(ang) * off * 1.3, pz = c[2] + Math.sin(ang) * off * 0.7, py = c[1] + 0.35 + r() * 0.4, pr = h * (0.082 - f * 0.036) * (0.75 + r() * 0.5);
-      K.limb([c[0], c[1] - 0.15, c[2]], [px, py - 0.1, pz], rad[2] * 0.8, rad[3] * 0.8, { color: P.trunkHi, ink: 0.3, edge: false }, 4);
-      const base = tint(P.pine, 0.82 + r() * 0.36);
-      for (let k = 0; k < (low ? 2 : 3); k++) {
-        const j = [[0, 0, 0, 1], [0.7, 0.1, 0.35, 0.7], [-0.6, 0.06, -0.3, 0.68]][k], sq = 0.4 + r() * 0.1;
-        K.add(padG, { p: [px + j[0] * pr, py + j[1] * pr * 0.6, pz + j[2] * pr * 0.8], s: [pr * j[3], pr * j[3] * sq, pr * j[3] * 0.82], r: [(r() - 0.5) * 0.3, r() * PI, (r() - 0.5) * 0.3], color: tint(base, 0.74), color2: tint(base, 1.22), mottle: 1, ink: 0.7, edge: false });
+      const f = i / (pads - 1), t = 0.46 + f * 0.52, c = trunkPt(t);
+      const ang = side + (i % 2 ? 0 : PI) * 0.35 + i * 2.4 + (r() - 0.5) * 1.4;
+      const off = (1.1 - f * 0.72) * h * 0.11 * (0.55 + r() * 0.9) * (1 + 0.35 * Math.cos(ang - side));
+      const px = c[0] + Math.cos(ang) * off * 1.25, pz = c[2] + Math.sin(ang) * off * 0.75, py = c[1] + 0.25 + off * 0.18 + r() * 0.5, pr = h * (0.074 - f * 0.032) * (0.7 + r() * 0.6);
+      // the limb reaches the pad in two segments with an elbow, and a side twig
+      const el = [(c[0] + px) / 2 + (r() - 0.5) * 0.3, (c[1] + py) / 2 - 0.15 - r() * 0.2, (c[2] + pz) / 2];
+      K.limb(c, el, rad[3] * 0.7, rad[4] * 0.6, { color: tint(P.trunkHi, 0.9), ink: 0.35, edge: false }, 4);
+      K.limb(el, [px, py - pr * 0.2, pz], rad[4] * 0.6, rad[5] * 0.7, { color: P.trunkHi, ink: 0.3, edge: false }, 4);
+      const base = tint(P.pine, 0.8 + r() * 0.4), nc = low ? 3 : 5;
+      for (let k = 0; k < nc; k++) {   // overlapping irregular clusters: lit tops, darker undersides
+        const a = k * 2.1 + r(), d = k ? pr * (0.5 + r() * 0.45) : 0, cs = pr * (k ? 0.5 + r() * 0.35 : 0.95);
+        K.add(clG, { p: [px + Math.cos(a) * d * 1.15, py + (k ? (r() - 0.35) * pr * 0.35 : 0), pz + Math.sin(a) * d * 0.85], s: [cs * 1.15, cs * (0.4 + r() * 0.14), cs * 0.95], r: [(r() - 0.5) * 0.4, r() * PI, (r() - 0.5) * 0.4], color: tint(base, 0.66), color2: tint(base, 1.4 + (k ? 0.06 : 0)), mottle: 1, ink: 0.7, edge: false });
+      }
+      for (let k = 0; k < (low ? 4 : 9); k++) {   // needle tufts along the rim
+        const a = r() * TAU, d = pr * (0.85 + r() * 0.35);
+        K.add(tuftG, { p: [px + Math.cos(a) * d * 1.15, py + (r() - 0.45) * pr * 0.3, pz + Math.sin(a) * d * 0.85], s: [pr * 0.34, pr * (0.38 + r() * 0.25), pr * 0.34], r: [Math.sin(a) * 1.25, 0, -Math.cos(a) * 1.25 + (r() - 0.5) * 0.4], color: tint(base, 0.95 + r() * 0.3), ink: 0.5, edge: false });
       }
     }
   };
   const fir = (x, z, h, seed) => {
-    const r = rng(seed), y0 = hgt(x, z) - 0.2, tiers = low ? 5 : 7, base = tint(P.pine, 0.85 + r() * 0.3);
+    const r = rng(seed), y0 = hgt(x, z) - 0.2, tiers = low ? 6 : 9, base = tint(P.pine, 0.85 + r() * 0.3);
     K.cyl(h * 0.03, h * 0.02, h * 0.3, [x, y0 + h * 0.15, z], { color: P.trunk, ink: 0.4, edge: false }, 5);
     for (let i = 0; i < tiers; i++) {
-      const f = i / (tiers - 1), rr = (1 - f * 0.86) * h * 0.2 * (0.9 + r() * 0.2), ch = h * (0.2 - f * 0.06), y = y0 + h * 0.18 + f * h * 0.78;
-      K.add(new THREE.ConeGeometry(rr, ch, 7), { p: [x + (r() - 0.5) * 0.2, y + ch / 2, z + (r() - 0.5) * 0.2], r: [0, r() * 6, 0], s: [0.9 + r() * 0.2, 1, 0.9 + r() * 0.2], color: tint(base, 0.78 + 0.25 * f), color2: tint(base, 1.1 + 0.2 * f), mottle: 1, ink: 0.65, edge: false });
+      const f = i / (tiers - 1), rr = (1 - f * 0.88) * h * 0.2 * (0.9 + r() * 0.2), ch = h * (0.15 - f * 0.05), y = y0 + h * 0.14 + f * h * 0.8, cx = x + (r() - 0.5) * 0.15, cz = z + (r() - 0.5) * 0.15;
+      K.add(new THREE.ConeGeometry(rr, ch, 8), { p: [cx, y + ch / 2, cz], r: [0, r() * 6, 0], color: tint(base, 0.7 + 0.28 * f), color2: tint(base, 1.1 + 0.25 * f), mottle: 1, ink: 0.65, edge: false });
+      for (let k = 0; k < (low ? 5 : 8); k++) {   // drooping boughs hang off the tier rim
+        const a = k * TAU / (low ? 5 : 8) + r() * 0.5;
+        K.add(tuftG, { p: [cx + Math.cos(a) * rr * 0.9, y - ch * 0.05, cz + Math.sin(a) * rr * 0.9], s: [rr * 0.34, rr * 0.55, rr * 0.34], r: [Math.sin(a) * -0.55, 0, Math.cos(a) * 0.55], color: tint(base, 0.78 + 0.3 * f), ink: 0.5, edge: false });
+      }
     }
   };
   // [x, z, height]: the tall stand behind and left of the studio, a pair behind the birch, a few small ones on the lower slope
@@ -1566,31 +1616,40 @@ function lookout(ctx) {
   const bpt = [[bx, by, bz], [bx - 0.1, by + 3.0, bz - 0.05], [bx - 0.5, by + 6.0, bz - 0.1], [bx - 0.3, by + 8.6, bz - 0.2]];
   const brad = [0.3, 0.24, 0.17, 0.08];
   for (let i = 0; i < 3; i++) K.limb(bpt[i], bpt[i + 1], brad[i], brad[i + 1], { color: P.birchBark, color2: tint(P.birchBark, 1.04), mottle: 0.4, ink: 0.8, edge: false }, 8);
-  for (let i = 0; i < 44; i++) {
+  for (let i = 0; i < (low ? 60 : 110); i++) {
     const t = br(), seg = Math.min(2, Math.floor(t * 3)), u = t * 3 - seg, a = bpt[seg], b = bpt[seg + 1], rad0 = brad[seg] + (brad[seg + 1] - brad[seg]) * u, ph = br() * TAU;
     K.add(G.box, { p: [a[0] + (b[0] - a[0]) * u + Math.cos(ph) * rad0 * 0.96, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u + Math.sin(ph) * rad0 * 0.96], s: [0.04, 0.05 + br() * 0.04, 0.12 + br() * 0.2 + rad0 * 0.3], r: [0, -ph, 0], color: 0x1a1a1c, ink: 0, edge: false });
   }
   const crown = [];
+  const knot = (p, k) => K.add(G.sphere, { p, s: [0.1 * k, 0.065 * k, 0.1 * k], color: 0x1b1b1d, ink: 0, edge: false });
+  const twig = (a, b, rad0, rad1) => K.limb(a, b, rad0, rad1, { color: P.birchBark, color2: tint(P.birchBark, 0.9), ink: 0.45, edge: false }, 4);
   const branchAt = (t, ang, len, up) => {
     const f = t * 3, seg = Math.min(2, Math.floor(f)), u = f - seg, a = bpt[seg], b = bpt[seg + 1];
     const s = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+    const m = [s[0] + Math.cos(ang) * len * 0.5, s[1] + up * 0.45, s[2] + Math.sin(ang) * len * 0.3];
     const e = [s[0] + Math.cos(ang) * len, s[1] + up, s[2] + Math.sin(ang) * len * 0.6];
-    K.limb(s, e, 0.09, 0.035, { color: P.birchBark, ink: 0.5, edge: false }, 5);
-    for (let k = 0; k < 4; k++) crown.push([e[0] + (br() - 0.5) * 1.8, e[1] + 0.25 + br() * 1.1, e[2] + (br() - 0.5) * 1.1, 0.36 + br() * 0.26]);
+    knot(s, 1.2);
+    K.limb(s, m, 0.1, 0.06, { color: P.birchBark, ink: 0.5, edge: false }, 5); K.limb(m, e, 0.06, 0.03, { color: P.birchBark, ink: 0.5, edge: false }, 5);
+    // the branch forks: two twigs, each ends in a cluster of leaf cards
+    for (const sd of [-1, 1]) {
+      const ta = ang + sd * (0.55 + br() * 0.4), tl = 0.8 + br() * 0.5, te = [m[0] + Math.cos(ta) * tl, m[1] + 0.3 + br() * 0.6, m[2] + Math.sin(ta) * tl * 0.6];
+      twig(m, te, 0.035, 0.015); knot(m, 0.6); crown.push([te[0], te[1] + 0.05, te[2], 0.5 + br() * 0.25]);
+    }
+    crown.push([e[0], e[1] + 0.15, e[2], 0.55 + br() * 0.3]);
+    crown.push([m[0], m[1] + 0.35, m[2], 0.42 + br() * 0.2]);
   };
   [[0.52, 0.2, 1.6, 1.4], [0.6, 3.0, 1.9, 1.6], [0.68, 5.1, 1.7, 1.5], [0.76, 1.0, 1.9, 1.8], [0.85, 4.1, 1.5, 1.5], [0.9, 2.2, 1.2, 1.4], [0.4, 4.0, 1.3, 0.9], [0.97, 5.6, 0.9, 1.2]].forEach((q) => branchAt(...q));
-  for (let k = 0; k < 7; k++) crown.push([bpt[3][0] + (br() - 0.5) * 1.8, bpt[3][1] + 0.2 + br() * 1.7, bpt[3][2] + (br() - 0.5) * 1.2, 0.4 + br() * 0.28]);
-  const golds = [P.birchLeaf, tint(P.birchLeaf, 1.1), P.birchLeaf2, tint(P.birchLeaf, 0.9), tint(P.birchLeaf, 1.2)];
+  for (let k = 0; k < 3; k++) { const a = k * 2.1 + 0.4, e = [bpt[3][0] + Math.cos(a) * 0.6, bpt[3][1] + 0.9 + k * 0.3, bpt[3][2] + Math.sin(a) * 0.4]; twig(bpt[3], e, 0.06, 0.02); knot(bpt[3], 1); crown.push([e[0], e[1] + 0.2, e[2], 0.55 + br() * 0.25]); }
+  const golds = [P.birchLeaf, tint(P.birchLeaf, 1.12), P.birchLeaf2, tint(P.birchLeaf, 0.88), tint(P.birchLeaf, 1.22)];
+  // leaf cards: a flat diamond (8 triangles), clustered round each twig end in two or three golds
+  const card = new THREE.OctahedronGeometry(1, 0), perCl = low ? 15 : 34;
   crown.forEach(([cx, cy, cz, cr], i) => {
-    const c = golds[i % 5];
-    K.add(padG, { p: [cx, cy, cz], s: [cr * 1.05, cr * 0.8, cr * 0.95], r: [br(), br() * 3, br()], color: tint(c, 0.78), color2: tint(c, 1.18), mottle: 1, ink: 0.4, edge: false, glow: gl(P.leafG), anim: { k: 2, amp: 0.07, phase: i * 1.7, w: 1 } });
+    for (let k = 0; k < perCl; k++) {
+      const a = br() * TAU, e = (br() - 0.35) * PI, rr = cr * (0.35 + br() * 0.75), c = golds[(i + k * 2) % 5], ls = 0.2 + br() * 0.13;
+      K.add(card, { p: [cx + Math.cos(a) * Math.cos(e) * rr * 1.1, cy + Math.sin(e) * rr * 0.8, cz + Math.sin(a) * Math.cos(e) * rr], r: [(br() - 0.5) * 1.6, br() * 3.2, (br() - 0.5) * 1.6], s: [ls, 0.018, ls * 0.62], color: tint(c, 0.85 + br() * 0.2), color2: tint(c, 1.3), ink: 0.25, edge: false, glow: gl(P.leafG), anim: { k: 1, amp: 0.25, phase: i * 0.9 + k * 0.5, w: 1 } });
+    }
   });
-  const leaf = leafGeo(), chip = new THREE.IcosahedronGeometry(1, 0);
-  for (let i = 0; i < (low ? 70 : 160); i++) {
-    const [cx, cy, cz, cr] = crown[i % crown.length], a = br() * TAU, e = (br() - 0.3) * PI, rr = cr * (0.95 + br() * 0.4);
-    const c = golds[(i * 3) % 5];
-    K.add(chip, { p: [cx + Math.cos(a) * Math.cos(e) * rr, cy + Math.sin(e) * rr * 0.85, cz + Math.sin(a) * Math.cos(e) * rr], r: [br() * 3, br() * 3, br() * 3], s: [0.2 + br() * 0.1, 0.07 + br() * 0.05, 0.14 + br() * 0.08], color: tint(c, 0.9 + br() * 0.3), color2: tint(c, 1.25), ink: 0.3, edge: false, glow: gl(P.leafG), anim: { k: 1, amp: 0.3, phase: i * 0.9, w: 1 } });
-  }
+  const leaf = leafGeo();
   K.add(G.sphere, { p: [bx + P.shadow[4], hgt(bx + P.shadow[4], bz - 0.3) + 0.01, bz - 0.3], s: [P.shadow[5], 0.1, P.shadow[6]], color: shadowC, ink: 0, edge: false, mottle: 0.3 });
   for (let i = 0; i < 18; i++) { const a = br() * TAU, d = 0.5 + br() * 3.2, x = bx + Math.cos(a) * d, z = bz + Math.sin(a) * d * 0.8; K.add(leaf, { p: [x, hgt(x, z) + 0.03, z], r: [-PI / 2 + (br() - 0.5) * 0.4, 0, br() * 6], s: [0.2, 0.2, 0.2], color: golds[i % 5], ink: 0, edge: false }); }
   const main = K.build(mats); scene.add(main);
