@@ -669,3 +669,34 @@ a.ui-page-link[aria-current="page"] {
     border: 2px solid CanvasText;
   }
 }
+
+/* ===== MARGINALIA (assets/js/marginalia.js) ============================================ */
+/* the skyline cut along the footer's top edge, redrawn on every visit */
+.ui-footer {
+  position: relative;
+}
+
+.ui-horizon {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  margin-bottom: -2px;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--ink);
+}
+
+/* one leaf, gull or a few flakes crossing the margin now and then */
+.ui-drifter {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+@media print {
+  .ui-horizon, .ui-drifter { display: none; }
+}

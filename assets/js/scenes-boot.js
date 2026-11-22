@@ -20,7 +20,7 @@
 
   var thisScript = document.currentScript || document.querySelector('script[src*="scenes-boot.js"]');
   var SCENES_URL = thisScript && thisScript.src
-    ? new URL('../scenes/scenes.js', thisScript.src).href
+    ? new URL('../scenes/scenes.js' + new URL(thisScript.src).search, thisScript.src).href
     : new URL('/assets/scenes/scenes.js', document.baseURI).href;
 
   var STYLE_ID = 'scene-boot-style';

@@ -93,6 +93,7 @@ async function discover(page, base) {
   const mods = (supportedFamilies() || []);
   return page.evaluate(async (inkUrl, mods) => {
     const ink = await import(inkUrl);
+    globalThis.YE_INK = ink;
     for (const name of mods) {
       if (!ink.FAMILIES[name]) { try { await import(new URL('families/' + name + '.js', inkUrl).href); } catch (e) { /* not written yet */ } }
     }

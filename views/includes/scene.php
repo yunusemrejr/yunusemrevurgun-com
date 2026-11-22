@@ -3,8 +3,9 @@
  * Painted 3D scenes at the top of the main pages (assets/scenes/, drawn by ink.js in the
  * cel-shaded ink look shared with fixmint).
  *
- * Three places, each in three lights: the studio on the knoll above the fog (lookout), the study
- * with the CRT (study), a ferry on the Bosphorus (bosphorus). The light follows the clock in
+ * Four places, each in three lights: the studio on the knoll above the fog (lookout), the study
+ * with the CRT (study), a ferry on the Bosphorus (bosphorus), and a snowbound fuel stop (station) that
+ * stands in for any of them about one visit in four. The light follows the clock in
  * Istanbul: dawn 06-10 and 17-19, day 10-17, night otherwise.
  *
  * The server renders the poster for that light, so the page paints a finished picture at once;
@@ -29,6 +30,7 @@ if (!function_exists('ui_scene_families')) {
             'lookout' => 'Illustration: a small timber studio on a grassy knoll above a sea of fog, a stand of pines behind it and one birch gone gold.',
             'study' => 'Illustration: a study with a beige CRT showing code, shelves of C++ and machine-learning books, a desk lamp and a window onto the pines.',
             'bosphorus' => 'Illustration: an Istanbul ferry crossing the Bosphorus with gulls in its wake and the domes and minarets of the old city on the far shore.',
+            'station' => 'Illustration: a small fuel stop in a snowstorm, two red pumps before a blue and white service garage with a Turkish flag over the door, bare trees in the fog.',
         ];
     }
 }
@@ -44,6 +46,21 @@ if (!function_exists('ui_scene_for_page')) {
             'travel' => 'bosphorus', 'gallery' => 'bosphorus', 'videos' => 'bosphorus', 'music' => 'bosphorus',
         ];
         return $map[$segment] ?? null;
+    }
+}
+
+if (!function_exists('ui_scene_pick')) {
+    /**
+     * The family a page actually shows: now and then the snowbound station stands in for the page's own scene,
+     * the home masthead included. Pages are not cached at the edge, so each visit draws again.
+     */
+    function ui_scene_pick(string $family): string
+    {
+        if ($family !== 'station' && is_file(dirname(__DIR__, 2) . '/assets/scenes/posters/station-day-wide.webp')
+            && random_int(1, 4) === 1) {
+            return 'station';
+        }
+        return $family;
     }
 }
 
@@ -67,6 +84,7 @@ if (!function_exists('ui_render_scene')) {
     {
         $families = ui_scene_families();
         if (!isset($families[$family])) return false;
+        $family = ui_scene_pick($family);
         $variant = ui_scene_daypart();
         $wide = ui_scene_poster($family, $variant, 'wide');
         if ($wide === null) return false;
@@ -103,6 +121,11 @@ if (!function_exists('ui_scene_boot_script')) {
     {
         $file = dirname(__DIR__, 2) . '/assets/js/scenes-boot.js';
         if (!is_file($file)) return;
-        echo '<script data-cfasync="false" defer src="' . FULL_BASE_PATH . 'assets/js/scenes-boot.js?v=' . filemtime($file) . '"></script>' . "\n";
+        // One version for the boot script and every scene module it pulls in (it passes ?v= on to scenes.js).
+        $v = filemtime($file);
+        foreach (array_merge(glob(dirname(__DIR__, 2) . '/assets/scenes/*.js') ?: [], glob(dirname(__DIR__, 2) . '/assets/scenes/families/*.js') ?: []) as $js) {
+            $v = max($v, (int) filemtime($js));
+        }
+        echo '<script data-cfasync="false" defer src="' . FULL_BASE_PATH . 'assets/js/scenes-boot.js?v=' . $v . '"></script>' . "\n";
     }
 }

@@ -1,10 +1,12 @@
 /* study: the owner's desk at seated height, facing a wide window onto pines and one autumn birch.
    An ink-look family for ink.js. Register on import; scenes.js loads this module only when the scene is mounted.
    Unit: 1 = 10 cm. Floor y = 0, back wall face z = -4, desk top y = 7.4, camera at z = 36, eye y = 13.2. */
-import {
+/* the ink kit: scenes.js puts the module on globalThis.YE_INK before it imports a family, so a versioned
+   ink.js URL and this file share one instance */
+const {
   THREE, TAU, rng, v3, css, canvas, Kit, Atlas, G, cylGeo, skyMesh, art, tint, tintHex, rbox,
   leafGeo, rainPlane, RAIN_GLASS, RAIN_FALL, smokeMesh, inkMats, patchMesh, wire, GRADIENT_SKY, register, conifer
-} from '../ink.js';
+} = globalThis.YE_INK;
 
 const PI = Math.PI;
 
@@ -570,12 +572,25 @@ function study(ctx) {
   K.sphere(0.34, [LX + 1.3, DT + 4.9, LZ - 0.2], { color: 0x4a544c, ink: 0.6, edge: false });
   K.limb([LX + 1.3, DT + 4.9, LZ - 0.2], [LX - 1.1, DT + 7.9, LZ + 0.4], 0.15, 0.13, { color: 0x5a645a, ink: 0.6, edge: false }, 6);
   K.sphere(0.3, [LX - 1.1, DT + 7.9, LZ + 0.4], { color: 0x4a544c, ink: 0.6, edge: false });
-  const SHX = LX - 1.5, SHY = DT + 8.4, SHZ = LZ + 0.7;
-  K.add(cylGeo(2.05, 0.7, 2.5, 20), { p: [SHX, SHY, SHZ], r: [-0.14, 0, -0.22], color: P.birch, color2: tintHex(P.birch, 1.14), ink: 0.95, mottle: 0.7, edge: false });
-  K.add(cylGeo(1.82, 0.56, 2.34, 18), { p: [SHX + 0.2, SHY - 0.13, SHZ + 0.12], r: [-0.14, 0, -0.22], color: 0xf4e8c8, color2: 0xfff2d4, ink: 0.4, edge: false, glow: P.lamp * 1.4 });
-  K.add(new THREE.TorusGeometry(2.0, 0.055, 6, 24), { p: [SHX, SHY - 1.23, SHZ], r: [PI / 2 - 0.14, 0.22, -0.22], color: tintHex(P.birch, 0.78), ink: 0.55, edge: false });
-  K.sphere(0.56, [SHX + 0.35, SHY - 0.8, SHZ + 0.2], { color: 0xfff2cc, glow: 2.2 * P.lamp, ink: 0.3, edge: false });
-  for (let i = 0; i < 6; i++) K.line([LX - 1.4 + i * 0.12, DT + 3.2, LZ + 0.1], [LX + 0.5 + i * 0.12, DT + 5.4, LZ - 0.1], 0x8a8a7a);
+  const SHX = LX - 1.5, SHY = DT + 8.4, SHZ = LZ + 0.7, SHR = [-0.14, 0, -0.22];
+  // every shade part is placed along the shade's own axis, so hood, lip, opening, bulb and light cone stay coaxial
+  const shQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(...SHR));
+  const shAx = new THREE.Vector3(0, -1, 0).applyQuaternion(shQ); // out of the mouth
+  const along = (d) => [SHX + shAx.x * d, SHY + shAx.y * d, SHZ + shAx.z * d];
+  const mouthE = new THREE.Euler().setFromQuaternion(shQ.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), PI / 2)));
+  const mouthR = [mouthE.x, mouthE.y, mouthE.z];
+  // hood, the collar it hangs from, and a rolled lip at the mouth
+  K.add(cylGeo(1.9, 0.62, 2.2, 24), { p: [SHX, SHY, SHZ], r: SHR, color: P.birch, color2: tintHex(P.birch, 1.14), ink: 0.95, mottle: 0.5, edge: false });
+  K.add(cylGeo(0.4, 0.4, 0.55, 12), { p: along(-1.32), r: SHR, color: 0x4a544c, ink: 0.6, edge: false });
+  K.add(new THREE.TorusGeometry(1.9, 0.08, 6, 28), { p: along(1.1), r: mouthR, color: tintHex(P.birch, 0.72), ink: 0.5, edge: false });
+  // the lit opening, the bulb just inside it
+  K.add(new THREE.CircleGeometry(1.84, 28), { p: along(1.13), r: mouthR, color: 0xfff2cc, ink: 0, edge: false, glow: 1.6 * P.lamp });
+  K.sphere(0.46, along(0.78), { color: 0xfff6d8, glow: 2.2 * P.lamp, ink: 0.3, edge: false });
+  // the upper arm meets the collar from behind
+  K.limb([LX - 1.1, DT + 7.9, LZ + 0.4], along(-1.32), 0.11, 0.11, { color: 0x5a645a, ink: 0.6, edge: false }, 6);
+  // balance springs running beside both arms
+  K.limb([LX + 0.2, DT + 1.5, LZ + 0.32], [LX + 1.25, DT + 4.3, LZ + 0.1], 0.075, 0.075, { color: 0x2e3430, ink: 0.4, edge: false }, 5);
+  K.limb([LX + 0.95, DT + 5.3, LZ + 0.12], [LX - 0.75, DT + 7.5, LZ + 0.5], 0.065, 0.065, { color: 0x2e3430, ink: 0.4, edge: false }, 5);
 
   /* ---------- outside: dark pines and one gold birch ---------- */
   const treeCol = P.pine, tr = rng(818);
@@ -656,14 +671,14 @@ function study(ctx) {
       }`
   });
   const cone = new THREE.Mesh(coneGeo, coneMat);
-  const apex = new THREE.Vector3(SHX + 0.36, SHY - 1.1, SHZ + 0.24);
-  const dir = new THREE.Vector3(-1.7, -6.9, 2.1).normalize();
+  const apex = new THREE.Vector3(...along(1.0));
+  const dir = shAx.clone();
   cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir);
   cone.position.copy(apex); cone.renderOrder = 9; cone.frustumCulled = false; scene.add(cone);
   const lampPool = addGlow(patchMesh(256, 256, radial('rgba(255,198,120,.34)', 'rgba(255,198,120,0)'), 18, 12));
   lampPool.rotation.x = -PI / 2; lampPool.position.set(15.2, DT + 0.07, 11.4); lampPool.renderOrder = 9; scene.add(lampPool);
   const shadeHalo = addGlow(patchMesh(256, 256, radial('rgba(255,214,150,.26)', 'rgba(255,214,150,0)'), 8, 8));
-  shadeHalo.position.set(SHX + 0.4, SHY - 0.2, SHZ + 0.3); shadeHalo.renderOrder = 9; scene.add(shadeHalo);
+  shadeHalo.position.set(...along(1.4)); shadeHalo.renderOrder = 9; scene.add(shadeHalo);
   // the CRT's green spill on the keyboard side at night
   const crtPool = addGlow(patchMesh(256, 256, radial('rgba(110,240,150,.26)', 'rgba(110,240,150,0)'), 15, 8));
   crtPool.rotation.x = -PI / 2; crtPool.position.set(8.0, DT + 0.07, 12.4); crtPool.renderOrder = 9; scene.add(crtPool);

@@ -208,10 +208,16 @@ export function manager() {
 /* poster:true is used by the poster renderer: it keeps the drawing buffer at the requested size.
    An ink family returns a controller at once and starts the real one when ink.js has arrived. */
 /* families written as their own modules (./families/<name>.js); each calls ink.register() */
-const MODULES = ['study', 'bosphorus'];
+const MODULES = ['study', 'bosphorus', 'station'];
+/* the page imports this file as scenes.js?v=<build>; ink.js and the families get the same query so a deploy is never
+   served half old from a cache, and a family reads the kit from globalThis.YE_INK instead of importing ink.js itself */
+const VER = new URL(import.meta.url).search;
 function loadInk(scene) {
-  return import('./ink.js').then((ink) => (MODULES.includes(scene) && !ink.FAMILIES[scene]
-    ? import('./families/' + scene + '.js').then(() => ink) : ink));
+  return import('./ink.js' + VER).then((ink) => {
+    globalThis.YE_INK = ink;
+    return MODULES.includes(scene) && !ink.FAMILIES[scene]
+      ? import('./families/' + scene + '.js' + VER).then(() => ink) : ink;
+  });
 }
 
 export function mount(el, opts = {}) {

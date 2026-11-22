@@ -569,6 +569,7 @@ if (!function_exists('ui_render_footer')) {
    tags), leaving the mobile menu dead for the first seconds. */ ?>
 <script data-cfasync="false" src="<?= FULL_BASE_PATH ?>assets/js/navigation.js?v=<?= filemtime(__DIR__ . '/../../assets/js/navigation.js') ?>"></script>
 <script data-cfasync="false" src="<?= FULL_BASE_PATH ?>assets/js/ui-interactions.js?v=<?= filemtime(__DIR__ . '/../../assets/js/ui-interactions.js') ?>"></script>
+<script data-cfasync="false" defer src="<?= FULL_BASE_PATH ?>assets/js/marginalia.js?v=<?= filemtime(__DIR__ . '/../../assets/js/marginalia.js') ?>"></script>
 <?php ui_scene_boot_script(); ?>
 <?php
     }

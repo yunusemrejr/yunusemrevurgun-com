@@ -3,10 +3,12 @@
    Unit: 1 = about a metre. The ferry is at the origin, so the sea shader's foam ring sits at its waterline;
    the camera pulls back over the water and looks slightly left, which puts the ferry right of centre and leaves
    open water in the bottom-left under the title card. */
-import {
+/* the ink kit: scenes.js puts the module on globalThis.YE_INK before it imports a family, so a versioned
+   ink.js URL and this file share one instance */
+const {
   THREE, TAU, Kit, Atlas, art, inkMats, skyMesh, seaMesh, SEA_SKY, paintCumulus, cloudMesh, patchMesh,
   smokeMesh, person, conifer, tint, tintHex, rng, register, G
-} from '../ink.js';
+} = globalThis.YE_INK;
 
 const BOSPHORUS = {
   dawn: {

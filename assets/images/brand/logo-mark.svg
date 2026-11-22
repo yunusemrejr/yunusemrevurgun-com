@@ -1,44 +1,76 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="mark-title">
-  <title id="mark-title">A birch trunk forking into a Y, its two arms gold-crowned, on a pine knoll under a fog sky</title>
+  <title id="mark-title">A white birch forking into a Y, its two crowns gone gold, on a pine knoll above a sea of fog</title>
   <!-- The hand-drawn mark. dev/scripts/build-brand-assets.py reads #art from this file to rebuild
        the favicon and app icons, so keep the defs and the id. Colours are the ink palette:
-       ink #17201B, pine #2C4434 / #1B2B22, fog #A9C3DC / #CDDCEA, bark #F1EEE4,
-       birch gold #E3A227 / #B9781A. -->
+       ink #17201B, pine #2C4434 / #1B2B22, fog #A9C3DC / #CDDCEA / #F3F5F1, bark #F1EEE4,
+       birch gold #E3A227 / #B9781A, low sun #F4E2B0. -->
   <defs>
     <clipPath id="plate-clip"><rect x="1" y="1" width="62" height="62" rx="14"/></clipPath>
     <g id="art">
-      <!-- sky and its lighter band above the knoll -->
-      <rect x="-1" y="-1" width="66" height="66" fill="#A9C3DC"/>
-      <path d="M-1 39.6C8 38.9 15.4 40.1 23.6 39.3 32 38.5 40 39.9 48.2 39.1 56.4 38.4 60.4 39.5 65 38.8V65H-1Z" fill="#CDDCEA"/>
-      <!-- knoll, with its shade along the foot -->
-      <path d="M-1 46.4C6 45.4 11 46.6 18 45.4 25 44.2 30.4 45.8 37.6 45 44.8 44.2 51 46.2 57.6 45.2 60.2 44.8 62.4 45.4 65 45V65H-1Z" fill="#2C4434"/>
-      <path d="M-1 55.4C7 54.4 14 55.8 22 55 30 54.2 37 55.8 45 55.2 52 54.7 58 55.4 65 54.9V65H-1Z" fill="#1B2B22"/>
-      <!-- two pines on the left of the knoll -->
-      <path d="M8.3 37.6 10.5 42.3H9.5L11.7 46.6H4.5L6.7 42.3H5.7Z" fill="#17201B"/>
-      <path d="M8 46.3h1.2v1.9H8Z" fill="#17201B"/>
-      <path d="M14.6 40.4 16.4 44.2H15.6L17.4 47.5H11.2L13 44.2H12.2Z" fill="#17201B"/>
-      <path d="M13.9 47.2h1.1v1.8h-1.1Z" fill="#17201B"/>
-      <!-- leaf crowns at the arm tips: gold on top, gold shade below -->
-      <g stroke="#17201B" stroke-width="1.5" stroke-linejoin="round">
-        <circle cx="17" cy="17.5" r="2.9" fill="#B9781A"/>
-        <circle cx="21.4" cy="16.4" r="2.6" fill="#B9781A"/>
-        <circle cx="15.2" cy="15" r="3.1" fill="#E3A227"/>
-        <circle cx="18.9" cy="12.8" r="3.4" fill="#E3A227"/>
-        <circle cx="22.1" cy="14.2" r="2.6" fill="#E3A227"/>
-        <circle cx="42.1" cy="14.3" r="2.8" fill="#B9781A"/>
-        <circle cx="46.8" cy="13.9" r="2.5" fill="#B9781A"/>
-        <circle cx="40.6" cy="11.6" r="2.9" fill="#E3A227"/>
-        <circle cx="44.4" cy="9.4" r="3.3" fill="#E3A227"/>
-        <circle cx="47.8" cy="11.4" r="2.6" fill="#E3A227"/>
+      <linearGradient id="ym-sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#94B3D2"/>
+        <stop offset=".62" stop-color="#C9D9E8"/>
+        <stop offset="1" stop-color="#EAD9BC"/>
+      </linearGradient>
+      <rect x="-1" y="-1" width="66" height="66" fill="url(#ym-sky)"/>
+      <!-- low sun behind the fork -->
+      <circle cx="32.4" cy="31.5" r="10.2" fill="#F4E2B0"/>
+      <!-- far ridge with pine tips, fading into the fog -->
+      <path d="M-1 43.5 3 41.6 4.2 39.4 5.4 41.4 9 40.6 10.1 38.6 11.3 40.4 16 41.2 22 40.2 28 41.4 36 40.6 44 41.6 49.6 40.2 50.8 38.2 52 40 56 39.6 57.1 37.8 58.3 39.8 65 40.8V65H-1Z" fill="#AFC5D9"/>
+      <!-- the knoll -->
+      <path d="M-1 50.2C6 47.8 12.4 45.6 19.6 44.6 27 43.6 36 43.8 44 45.4 51 46.8 57.6 48.8 65 49.6V65H-1Z" fill="#2C4434"/>
+      <path d="M-1 50.2C6 47.8 12.4 45.6 19.6 44.6 27 43.6 36 43.8 44 45.4 51 46.8 57.6 48.8 65 49.6" fill="none" stroke="#17201B" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M44 45.4C51 46.8 57.6 48.8 65 49.6V65H22C28 61 33 57.6 37.4 53.4 40.4 50.6 42.4 47.8 44 45.4Z" fill="#1B2B22"/>
+      <!-- two firs on the left shoulder of the knoll, tiered -->
+      <g fill="#17201B">
+        <path d="M10.8 33.4 13.2 37.6H12.2L14.8 41.6H13.4L16.2 46.2H5.4L8.2 41.6H6.8L9.4 37.6H8.4Z"/>
+        <path d="M10.1 46h1.4v2.4h-1.4Z"/>
+        <path d="M18.6 37.8 20.4 41H19.6L21.6 44.4H11.6L15.4 41H14.6Z" transform="translate(0 .4)"/>
       </g>
-      <!-- the birch fork: one trunk, two arms, ink outline heavier on the shadow side -->
-      <path d="M27.9 50.8C28.7 45 29.3 39.6 29.5 35.8 29.6 33.2 28.6 31 27.2 28.6 24.6 25.2 22 22.2 19.2 19.8A1.7 1.7 0 0 1 21.6 17.4C23.6 20 25.8 22.6 27.6 24.9 28.8 26.5 29.2 27.8 29.3 29Q31.6 31.4 33.9 28.7C35.6 25.4 38.6 19.6 41.1 14.9A1.7 1.7 0 0 0 43.7 17.1C41.2 20.2 37.4 25.4 34 29.4 33.2 33 33.5 41 34 50.6Z" fill="#17201B" stroke="#17201B" stroke-width="2.6" stroke-linejoin="round" transform="translate(.35 .35)"/>
-      <path d="M27.9 50.8C28.7 45 29.3 39.6 29.5 35.8 29.6 33.2 28.6 31 27.2 28.6 24.6 25.2 22 22.2 19.2 19.8A1.7 1.7 0 0 1 21.6 17.4C23.6 20 25.8 22.6 27.6 24.9 28.8 26.5 29.2 27.8 29.3 29Q31.6 31.4 33.9 28.7C35.6 25.4 38.6 19.6 41.1 14.9A1.7 1.7 0 0 0 43.7 17.1C41.2 20.2 37.4 25.4 34 29.4 33.2 33 33.5 41 34 50.6Z" fill="#F1EEE4" stroke="#17201B" stroke-width="2.2" stroke-linejoin="round"/>
-      <!-- bark dashes -->
-      <g stroke="#17201B" stroke-width=".95" stroke-linecap="round">
-        <path d="M30.1 46.1l1.3.1"/>
-        <path d="M32 41.2l1.2-.2"/>
-        <path d="M30.3 36.2l1.4.2"/>
+      <!-- the fog sea lapping the foot of the knoll -->
+      <path d="M-1 56.6C1.4 54.4 4.6 54.2 6.4 55.8 7.8 53.6 11.6 53.2 13.4 55.4 15 54 17.8 54.2 19 55.8 21.4 54.6 24 55.4 24.6 57.4 27 57 29 58.4 29.2 60.2H-1Z" fill="#F3F5F1" stroke="#17201B" stroke-width="1.1" stroke-linejoin="round"/>
+      <path d="M65 58.2C62.6 56 59.4 56 57.8 57.8 56.4 56 53 55.8 51.4 57.8 49.6 56.8 47 57.2 46.4 59.2 44 59 42 60.2 41.6 62H65Z" fill="#F3F5F1" stroke="#17201B" stroke-width="1.1" stroke-linejoin="round"/>
+      <path d="M-1 60.2H29.2M41.6 62H65" stroke="#CDDCEA" stroke-width="1.6"/>
+      <rect x="-1" y="61" width="66" height="4" fill="#CDDCEA"/>
+      <!-- the birch: one trunk forking into a Y, each arm with a side twig -->
+      <path d="M29.6 49.6C30.2 44.6 30.5 40 30.3 36.4 30.1 34 29 32.2 27.4 30.2L20.8 22.6C20 21.6 21.4 20.4 22.3 21.3L28.2 27.6C29.6 29 30.6 30.2 31.6 31.6 32.6 30 33.6 28.4 34.8 26.6L40.6 18.6C41.4 17.6 42.9 18.6 42.2 19.7L36.6 28.6C35 31.2 34.2 33.4 34.1 36 33.9 40.4 34.3 45 35 49.6Z" fill="#F1EEE4" stroke="#17201B" stroke-width="1.9" stroke-linejoin="round"/>
+      <!-- side twigs -->
+      <path d="M24.6 25.8 22.8 27.2M38.2 23.2 40.6 24.4" stroke="#17201B" stroke-width="1.3" stroke-linecap="round"/>
+      <!-- shade down the right side of the trunk -->
+      <path d="M33.1 37.4C33 41.4 33.3 45.4 33.8 49.4H35C34.3 45 33.9 40.4 34.1 36 34.2 33.4 35 31.2 36.6 28.6L37.8 26.7C35.6 29.4 33.2 32.8 33.1 37.4Z" fill="#C9C3B4"/>
+      <!-- bark: lenticel dashes and the dark knot in the fork -->
+      <g stroke="#17201B" stroke-linecap="round">
+        <path d="M30.6 46.2l1.7-.2M32.6 42.6l1.3.1M30.7 39.4l1.6-.1M32.4 35.6l1.4-.3M29.4 32.4l1.3.5M35.4 30.2l1.1.7" stroke-width="1.05"/>
+        <path d="M25.6 27.4l1 .8M37.9 23.8l.8-1" stroke-width=".95"/>
+      </g>
+      <path d="M31.6 31.6 30.4 33.4 32.9 33.2Z" fill="#17201B"/>
+      <!-- gold crowns: leaf clusters, lit leaves over shaded ones -->
+      <g stroke="#17201B" stroke-width="1.15" stroke-linejoin="round">
+        <g fill="#B9781A">
+          <ellipse cx="23.6" cy="21.4" rx="3.6" ry="2.4" transform="rotate(-24 23.6 21.4)"/>
+          <ellipse cx="16.6" cy="21" rx="3.3" ry="2.2" transform="rotate(18 16.6 21)"/>
+          <ellipse cx="44.6" cy="19.8" rx="3.6" ry="2.3" transform="rotate(20 44.6 19.8)"/>
+          <ellipse cx="38.2" cy="18.4" rx="3.2" ry="2.2" transform="rotate(-16 38.2 18.4)"/>
+        </g>
+        <g fill="#E3A227">
+          <ellipse cx="15.4" cy="16.4" rx="3.9" ry="2.6" transform="rotate(-30 15.4 16.4)"/>
+          <ellipse cx="20.4" cy="13.4" rx="4.2" ry="2.8" transform="rotate(12 20.4 13.4)"/>
+          <ellipse cx="24.4" cy="17.4" rx="3.6" ry="2.4" transform="rotate(-48 24.4 17.4)"/>
+          <ellipse cx="19.6" cy="18.8" rx="3.4" ry="2.3" transform="rotate(30 19.6 18.8)"/>
+          <ellipse cx="38.6" cy="12.6" rx="4" ry="2.7" transform="rotate(-18 38.6 12.6)"/>
+          <ellipse cx="44" cy="10.6" rx="4.1" ry="2.7" transform="rotate(26 44 10.6)"/>
+          <ellipse cx="47.6" cy="15.4" rx="3.6" ry="2.4" transform="rotate(-36 47.6 15.4)"/>
+          <ellipse cx="42.2" cy="15.6" rx="3.5" ry="2.4" transform="rotate(8 42.2 15.6)"/>
+        </g>
+      </g>
+      <!-- leaf midribs on the lit leaves -->
+      <g stroke="#B9781A" stroke-width=".7" stroke-linecap="round">
+        <path d="M17.6 11.9l5.6 3M37 13.6l3.4-2.2M41.4 9.4l5 2.4M13 17.6l4.6-2.6"/>
+      </g>
+      <!-- two leaves on the wind -->
+      <g fill="#E3A227" stroke="#17201B" stroke-width=".9">
+        <ellipse cx="51.4" cy="27.4" rx="1.9" ry="1.1" transform="rotate(-34 51.4 27.4)"/>
+        <ellipse cx="11.8" cy="27.8" rx="1.6" ry="1" transform="rotate(28 11.8 27.8)"/>
       </g>
     </g>
   </defs>
