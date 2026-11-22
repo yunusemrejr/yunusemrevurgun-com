@@ -1,23 +1,22 @@
 #!/usr/bin/env python3
-"""Rebuild every brand mark and icon from one drawing: the trees in the owner's photograph.
+"""Rebuild the favicon and app icons from the hand-drawn mark.
 
-The mark is the pine stand with its gold birch, traced from the portrait (assets/images/field/stand.svg,
-built by build-field-assets.py; run that first), cropped to the birch and the pines beside it, on a fog
-plate with a pine ground strip and a pine rim. Colours are the
-Field tokens in assets/css/variables.css (pine #1c2b20, stone #eef0ec, birch #e3a227, fog #a9c3dc).
+The source of truth is assets/images/brand/logo-mark.svg: a birch trunk forking into a Y on a pine
+knoll, drawn by hand in the ink palette (ink #17201B, pine #2C4434 / #1B2B22, fog #A9C3DC /
+#CDDCEA, bark #F1EEE4, birch gold #E3A227 / #B9781A). The drawing lives in the #art group inside
+<defs>; this script copies it, so the mark is edited there and never traced here.
 
 Outputs (assets/images/):
-  brand/logo-mark.svg       the plate mark (navbar, admin, error pages, YunoBot)
-  favicon.svg               same drawing, tuned for 16-32 px
+  favicon.svg               the plate mark, tuned for 16-32 px
   favicon-32.png, favicon.ico (16/32/48)
-  apple-touch-icon.png      180 px, full-bleed plate (iOS fills alpha black)
+  apple-touch-icon.png      180 px, full-bleed drawing (iOS fills alpha black)
   pwa-icon-192|512.png      transparent corners, purpose "any"
-  pwa-maskable-512.png      pine field, mark inside the 80 % safe zone
+  pwa-maskable-512.png      fog field, the plate inside the 80 % safe zone
 The Open Graph cards are built separately by build-og-image.sh.
 Needs google-chrome (headless) and Pillow. Dev-only. Run: python3 dev/scripts/build-brand-assets.py
 """
-import io
 import pathlib
+import re
 import subprocess
 import tempfile
 
@@ -25,45 +24,38 @@ from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 IMG = ROOT / "assets" / "images"
-(IMG / "brand").mkdir(parents=True, exist_ok=True)
+SOURCE = IMG / "brand" / "logo-mark.svg"
 
-PINE = "#1c2b20"
-PINE_EDGE = "#2c4232"
-STONE = "#eef0ec"
-BIRCH = "#e3a227"
 FOG = "#a9c3dc"
+FOG_SOFT = "#cddcea"
 
 
-STAND = ROOT / "assets" / "images" / "field" / "stand.svg"
-CROP = (30, 10, 480, 480)  # x, y, w, h in stand.svg units: the gold birch and the pines either side
+def source_parts():
+    """The drawing group and plate radius, taken from the hand-drawn logo-mark.svg."""
+    svg = SOURCE.read_text()
+    art = re.search(r'<g id="art">(.*)</g>\s*</defs>', svg, re.S)
+    radius = re.search(r'<clipPath id="plate-clip"><rect [^>]*rx="([\d.]+)"', svg)
+    if not art or not radius:
+        raise SystemExit(f"{SOURCE} is missing the #art group or the plate clip")
+    return art.group(1).strip(), float(radius.group(1))
 
 
-def _stand_paths():
-    """The pine-stand silhouette traced from the owner's portrait (build-field-assets.py)."""
-    import re
-    svg = STAND.read_text()
-    return re.findall(r"<path [^>]*/>", svg)
-
-
-def mark(size=64, plate=True, rx=13, ground=True, inset=0.0):
-    """The trees from the photograph on a fog plate, a pine ground strip under them.
-    `inset` shrinks the drawing toward the centre (maskable icon)."""
-    x, y, w, h = CROP
-    k = 1 - inset
-    pad = (4 if plate else 0) + 28 * inset
-    clip = f'<rect x="1" y="1" width="62" height="62" rx="{rx}"/>' if plate else '<rect width="64" height="64"/>'
-    body = [f'<defs><clipPath id="pl">{clip}</clipPath></defs>']
-    body.append(f'<g clip-path="url(#pl)">')
-    body.append(f'<rect width="64" height="64" fill="{FOG}"/>')
-    body.append(
-        f'<svg x="{pad:.2f}" y="{pad + 2:.2f}" width="{64 - 2 * pad:.2f}" height="{64 - 2 * pad:.2f}" '
-        f'viewBox="{x} {y} {w} {h}" preserveAspectRatio="xMidYMax meet">' + "".join(_stand_paths()) + "</svg>"
-    )
-    if ground:
-        body.append(f'<rect x="0" y="{64 - pad - 0.5:.2f}" width="64" height="{pad + 1:.2f}" fill="{PINE}"/>')
-    body.append("</g>")
+def mark(size=64, plate=True, rx=14, scale=1.0):
+    """The hand-drawn plate. `scale` shrinks it toward the centre of a 64 unit field."""
+    art, _ = source_parts()
+    clip = f'<rect x="1" y="1" width="62" height="62" rx="{rx}"/>'
+    body = [
+        f'<defs><clipPath id="pl">{clip}</clipPath></defs>',
+        f'<g clip-path="url(#pl)">{art}</g>',
+    ]
     if plate:
-        body.append(f'<rect x="1.5" y="1.5" width="61" height="61" rx="{rx - 0.5}" fill="none" stroke="{PINE}" stroke-width="3"/>')
+        body.append(
+            f'<rect x="1.55" y="1.55" width="60.9" height="60.9" rx="{rx - 0.6}" '
+            f'fill="none" stroke="#17201B" stroke-width="2.1"/>'
+        )
+    if scale != 1.0:
+        offset = (64 - 64 * scale) / 2
+        body = [f'<g transform="translate({offset:.2f} {offset:.2f}) scale({scale})">' + "".join(body) + "</g>"]
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 64 64">'
         + "".join(body)
@@ -71,11 +63,24 @@ def mark(size=64, plate=True, rx=13, ground=True, inset=0.0):
     )
 
 
-def full_bleed(size, inset):
-    """Square field (no rounded corners): apple-touch and maskable icons."""
-    svg = mark(64, plate=False, inset=inset)
-    return svg.replace(
-        'width="64" height="64" viewBox', f'width="{size}" height="{size}" viewBox', 1
+def full_bleed(size):
+    """Square drawing without rounded corners: apple-touch and maskable icons."""
+    art, _ = source_parts()
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 64 64">'
+        + art
+        + "</svg>\n"
+    )
+
+
+def maskable(size):
+    """The plate at 64 % on a fog field, wholly inside the 80 % circular safe zone."""
+    inner = mark(64, rx=14, scale=0.64)
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 64 64">'
+        f'<rect width="64" height="64" fill="{FOG}"/>'
+        + inner
+        + "</svg>\n"
     )
 
 
@@ -101,19 +106,18 @@ def render(svg: str, size: int) -> Image.Image:
 
 
 def main():
-    logo = mark(64)
-    (IMG / "brand" / "logo-mark.svg").write_text(logo)
+    svg, rx = source_parts()
     (IMG / "favicon.svg").write_text(mark(64, rx=14))
 
-    big = render(mark(64), 512)
+    big = render(mark(64, rx=14), 512)
     big.save(IMG / "pwa-icon-512.png", optimize=True)
     big.resize((192, 192), Image.LANCZOS).save(IMG / "pwa-icon-192.png", optimize=True)
-    fav = render(mark(64), 256)
+    fav = render(mark(64, rx=14), 256)
     fav.resize((32, 32), Image.LANCZOS).save(IMG / "favicon-32.png", optimize=True)
     fav.save(IMG / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
-    render(full_bleed(64, 0.16), 512).convert("RGB").save(IMG / "pwa-maskable-512.png", optimize=True)
-    render(full_bleed(64, 0.0), 180).convert("RGB").save(IMG / "apple-touch-icon.png", optimize=True)
-    print("brand mark and icons written to", IMG)
+    render(full_bleed(180), 180).convert("RGB").save(IMG / "apple-touch-icon.png", optimize=True)
+    render(maskable(512), 512).convert("RGB").save(IMG / "pwa-maskable-512.png", optimize=True)
+    print("brand icons written to", IMG, "from", SOURCE)
 
 
 if __name__ == "__main__":

@@ -133,6 +133,7 @@ ui_render_head($title, $description, $pageMeta);
     <?php ui_render_navbar('Journal'); ?>
 
     <main class="ui-main" id="main-content" tabindex="-1">
+    <?php ui_render_scene_band(); ?>
         <section class="ui-section ui-rmrp-hero">
             <div class="ui-rmrp-hero-copy">
                 <p class="ui-eyebrow">Memories</p>

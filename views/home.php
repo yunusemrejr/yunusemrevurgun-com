@@ -88,15 +88,15 @@ $homeSchema = [
     ],
 ];
 
-// The masthead portrait is the largest element on first paint (views/includes/hero-stage.php).
-$portraitLcp = FULL_BASE_PATH . 'assets/images/field/portrait-738.webp?v=' . (@filemtime(dirname(__DIR__) . '/assets/images/field/portrait-738.webp') ?: 1);
+// The field portrait under the masthead scene (crops: dev/scripts/build-field-assets.py).
+$portraitBase = FULL_BASE_PATH . 'assets/images/field/';
+$portraitV = static fn(string $f): string => $portraitBase . $f . '?v=' . (@filemtime(dirname(__DIR__) . '/assets/images/field/' . $f) ?: 1);
 
 ui_render_head(
     'Yunus Emre Vurgun (Yemre) — Software Developer & IT Specialist',
     'Yunus Emre Vurgun (Yemre), software developer and IT specialist in Istanbul. Explore projects, writing, and work in AI/ML and operational technology.',
     [
         'date_modified' => seo_newest_stamp($latestWriting, ['updated_at', 'created_at']),
-        'lcp_image' => ['src' => $portraitLcp],
         'hero' => true,
         '<meta name="author" content="Yunus Emre Vurgun">',
         '<meta name="keywords" content="Yunus Emre Vurgun, Yemre, YEV, yunusemrejr, Yemrevu, software developer, developer, IT specialist, computational intelligence, operational technology">',
@@ -111,33 +111,14 @@ ui_render_head(
     <?php ui_render_navbar('home'); ?>
 
 <main class="ui-landing-main" id="main-content" tabindex="-1">
-<!-- Front page of the record: name, current identity, facts, and actions.
-     The most-linked URL answers "who is this" without scrolling or clicking. -->
-<header class="ui-masthead">
-    <div class="ui-masthead-grid">
-        <div class="ui-masthead-copy">
-            <p class="ui-masthead-eyebrow">Istanbul · Operational technology &amp; AI</p>
-            <h1 class="ui-masthead-title">Yunus Emre Vurgun</h1>
-            <p class="ui-masthead-role">Software developer &amp; IT specialist</p>
-            <p class="ui-masthead-lede">AI/ML systems, industrial automation, and the internal tools a factory floor depends on — documented as it is built.</p>
-            <dl class="ui-masthead-facts">
-                <div class="ui-masthead-fact">
-                    <dt class="ui-masthead-fact-term">Currently</dt>
-                    <dd class="ui-masthead-fact-value">Software Developer &amp; IT Specialist, ASP&nbsp;Otomasyon&nbsp;A.Ş.</dd>
-                </div>
-                <div class="ui-masthead-fact">
-                    <dt class="ui-masthead-fact-term">Focus</dt>
-                    <dd class="ui-masthead-fact-value">AI/ML systems · Industrial automation · Internal tools</dd>
-                </div>
-                <div class="ui-masthead-fact">
-                    <dt class="ui-masthead-fact-term">This site</dt>
-                    <dd class="ui-masthead-fact-value"><?= $archiveLine ?? 'Projects, journal, and notes' ?></dd>
-                </div>
-            </dl>
-        </div>
-        <?php require __DIR__ . '/includes/hero-stage.php'; ?>
-        <!-- Three grid items in DOM order copy, figure, links: the copy holds nothing focusable, so Tab follows
-             the picture on every screen (the figure sits first on phones and to the right on wide screens). -->
+<!-- Front page of the record: the studio on the knoll above the fog (the light follows the clock in
+     Istanbul), the name and the three ways in; then the portrait and the facts. -->
+<header class="ui-masthead" data-light="<?= ui_scene_daypart() ?>">
+    <?php ui_render_scene('lookout', 'ui-scene-hero', true); ?>
+    <div class="ui-masthead-copy">
+        <p class="ui-masthead-eyebrow">Istanbul · Operational technology &amp; AI</p>
+        <h1 class="ui-masthead-title">Yunus Emre Vurgun</h1>
+        <p class="ui-masthead-lede">Software developer &amp; IT specialist. AI/ML systems, industrial automation, and the internal tools a factory floor depends on, documented as they are built.</p>
         <nav class="ui-masthead-links" aria-label="Start here">
             <a href="<?= FULL_BASE_PATH ?>about">About &amp; CV <span class="ui-arrow" aria-hidden="true"></span></a>
             <a href="<?= FULL_BASE_PATH ?>portfolio">Selected work <span class="ui-arrow" aria-hidden="true"></span></a>
@@ -145,6 +126,30 @@ ui_render_head(
         </nav>
     </div>
 </header>
+<section class="ui-intro" aria-label="At a glance">
+    <figure class="ui-intro-portrait">
+        <picture>
+            <source type="image/webp" srcset="<?= $portraitV('portrait-738.webp') ?>">
+            <img src="<?= $portraitV('portrait-738.jpg') ?>" width="738" height="1107" decoding="async" loading="lazy"
+                 alt="Yunus Emre Vurgun standing on a gravel verge in a grey hoodie, jeans and a white cap, in front of a dark stand of pines with one birch turned gold above them, under an overcast sky.">
+        </picture>
+        <figcaption>The pine stand and the gold birch the studio scene is drawn from.</figcaption>
+    </figure>
+    <dl class="ui-masthead-facts">
+        <div class="ui-masthead-fact">
+            <dt class="ui-masthead-fact-term">Currently</dt>
+            <dd class="ui-masthead-fact-value">Software Developer &amp; IT Specialist, ASP&nbsp;Otomasyon&nbsp;A.Ş.</dd>
+        </div>
+        <div class="ui-masthead-fact">
+            <dt class="ui-masthead-fact-term">Focus</dt>
+            <dd class="ui-masthead-fact-value">AI/ML systems · Industrial automation · Internal tools</dd>
+        </div>
+        <div class="ui-masthead-fact">
+            <dt class="ui-masthead-fact-term">This site</dt>
+            <dd class="ui-masthead-fact-value"><?= $archiveLine ?? 'Projects, journal, and notes' ?></dd>
+        </div>
+    </dl>
+</section>
 
 <div class="ui-landing-brief">
     <section class="ui-section">

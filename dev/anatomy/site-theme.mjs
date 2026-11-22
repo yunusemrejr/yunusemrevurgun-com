@@ -25,6 +25,7 @@ export const SITE_TOKENS = `
   --anatomy-hi:#1c2b20;--anatomy-mid:#4d6450;--anatomy-lo:#8a9c8c;--anatomy-faint:#c2cec4;--anatomy-lit:#d6950f;
   --anatomy-halo:#142019;--anatomy-halo-opacity:.28;--anatomy-dot:#1c2b20;
   --anatomy-red:#a3352a;--anatomy-green:#2b6a3c;--anatomy-blue:#3c5067;
+  --anatomy-mono:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
 .iso-svg .iso-line{stroke-width:.7px}
 .pn-needles{--anatomy-paper:#5f8762;--anatomy-face:#6f9470;--anatomy-top:#86a986;--anatomy-shade-0:#3d6142;--anatomy-shade-1:#4a6f4e;--anatomy-shade-2:#567c5a;--anatomy-shade-3:#638a66;--anatomy-lit-top:#86a986;--anatomy-lit-shade:#567c5a}

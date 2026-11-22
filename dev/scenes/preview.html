@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Scene preview</title>
+<style>
+  @font-face{font-family:"Atkinson Hyperlegible Next";src:url("../../assets/fonts/atkinson-next-latin.woff2") format("woff2");font-weight:400;font-display:swap}
+  html,body{margin:0;background:#000;overflow:hidden}
+  #scene{position:relative;display:block;margin:0;overflow:hidden;background:#000}
+  #scene picture,#scene img.scene-poster,#scene canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  #note{position:fixed;left:14px;bottom:12px;margin:0;color:rgba(255,255,255,.6);font:400 12px/1.4 "Atkinson Hyperlegible Next",system-ui,sans-serif;letter-spacing:.02em;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+  body.poster #note{display:none}
+</style>
+</head>
+<body>
+<figure id="scene" aria-hidden="true">
+  <picture>
+    <source media="(max-width: 700px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="900" height="1440">
+    <img class="scene-poster" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="1600" height="900" decoding="async">
+  </picture>
+</figure>
+<p id="note"></p>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search);
+  var scene = q.get('scene') || 'lookout';
+  var variant = q.get('variant') || '';
+  var w = Math.max(1, parseInt(q.get('w'), 10) || 1600);
+  var h = Math.max(1, parseInt(q.get('h'), 10) || 900);
+  var poster = q.get('poster') === '1';
+  var fig = document.getElementById('scene');
+  var note = document.getElementById('note');
+
+  fig.dataset.scene = scene;
+  if (variant) fig.dataset.variant = variant;
+  fig.style.width = w + 'px';
+  fig.style.height = h + 'px';
+  note.textContent = scene + ' / ' + (variant || 'default') + ' - ' + w + '×' + h;
+
+  function scenesUrl() {
+    return new URL('../../assets/scenes/scenes.js', location.href).href;
+  }
+
+  if (!poster) {
+    var s = document.createElement('script');
+    s.src = new URL('../../assets/js/scenes-boot.js', location.href).href;
+    document.body.appendChild(s);
+    return;
+  }
+
+  document.body.classList.add('poster');
+  var status = window.__scenePoster = {
+    scene: scene, variant: variant, width: w, height: h,
+    ready: false, fallback: null, error: null, result: null, stats: null
+  };
+
+  import(scenesUrl()).then(function (mod) {
+    var ctrl = mod.mount(fig, { scene: scene, variant: variant || undefined, quality: 'high', poster: true });
+    var parked = false;
+    ctrl.start();
+
+    function park(canvas) {
+      canvas.classList.add('scene-canvas');
+      canvas.setAttribute('aria-hidden', 'true');
+      if (parked) return;
+      parked = true;
+      requestAnimationFrame(function () {
+        try { ctrl.stop(); } catch (e) {}
+        status.stats = ctrl.stats();
+        status.ready = true;
+      });
+    }
+
+    var canvas = fig.querySelector('canvas');
+    if (canvas) park(canvas);
+    else {
+      var mo = new MutationObserver(function () {
+        var cv = fig.querySelector('canvas');
+        if (cv) { mo.disconnect(); park(cv); }
+      });
+      mo.observe(fig, { childList: true });
+    }
+
+    ctrl.ready.then(function (r) {
+      status.result = r || null;
+      if (r && r.fallback) { status.fallback = r.fallback; status.ready = true; }
+    }, function (err) {
+      status.error = String((err && err.message) || err);
+      status.ready = true;
+    });
+  }).catch(function (err) {
+    status.error = String((err && err.message) || err);
+    status.ready = true;
+  });
+})();
+</script>
+</body>
+</html>

@@ -102,6 +102,7 @@ ui_render_head(
             .ui-slideshow-slide { display: block; margin-bottom: var(--space-4); }
             .ui-slideshow-arrow, .ui-slideshow-meta { display: none; }
         </style></noscript>
+    <?php ui_render_scene_band(); ?>
         <section class="ui-section">
             <p class="ui-eyebrow">Archive</p>
             <h1 class="ui-section-title">Gallery</h1>

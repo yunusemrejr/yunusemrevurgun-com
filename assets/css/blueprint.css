@@ -2,21 +2,14 @@
 ===============================================================================
 YUNUS EMRE VURGUN — "SURVEY SHEET" LAYER
 ===============================================================================
-Loaded after variables, ui-rebuild, ebook and field. It does not change the palette or the type; it
-changes what the page is made of. Every page header (and the homepage masthead) is a survey sheet
-laid over fog:
+Loaded after variables, ui-rebuild, ebook and field. The page headers and the homepage masthead it
+used to draw as survey sheets are now the painted scenes (scenery.css, views/includes/scene.php).
+What remains here: the eyebrow label style, the drawn icon fills (.ic-f fog body, .ic-a birch lit
+part), the anatomy figure plates, the facts list, and a few keys and cards that scenery.css
+restyles last. Every animation here moves only transform or opacity and is off under
+prefers-reduced-motion.
 
-  · the field is fog-soft, with a drafting grid and contour lines (assets/images/field/contours.svg)
-  · along its foot runs the hill line traced from the owner's fog photograph (ridge.svg), and under
-    that a steel-rule scale; the pine stand traced from the owner's portrait, with its gold birch,
-    stands at the right edge (stand.svg); the page's anatomy specimen stands on the scale beside it
-  · eyebrows are riveted label plates; the quiet button is a machined key; cards carry registration
-    marks; icons are small drawn parts with one birch stroke
-  · every animation here moves only transform or opacity, runs only while visible, and is off
-    under prefers-reduced-motion or on a device that asked for less data
-
-The field art is built by dev/scripts/build-field-assets.py from dev/field-src/.
-Fonts: the system monospace stack (--font-mono) for labels, so they cost no download.
+Labels use --font-label (Bricolage Grotesque).
 ===============================================================================
 */
 
@@ -38,223 +31,13 @@ html {
   scroll-padding-top: 112px;
 }
 
-/* ===== THE SHEET: page header band ==================================================== */
-/* Fog ground; the scale on the lower edge, the ridge just above it, contours and a drafting grid whose
-   major lines fall on the content's top edge. */
-.ui-main > .ui-section:first-of-type::before,
-.ui-masthead::before {
-  background-color: var(--color-fog-soft);
-  background-image:
-    url("../images/blueprint/ruler-up.svg?v=20261031"),
-    url("../images/field/ridge.svg?v=20261031"),
-    url("../images/field/contours.svg?v=20261031"),
-    url("../images/blueprint/grid.svg?v=20261031");
-  background-position: 50% 100%, 50% calc(100% - 13px), 50% 400px, 50% 400px;
-  background-size: 160px 14px, 100% var(--ridge-h), 360px 360px, 120px 120px;
-  background-repeat: repeat-x, no-repeat, repeat, repeat;
-}
-
-/* A bench figure (a "specimen") stands on the scale beside the pine stand on a wide sheet, and the
-   sheet's margins carry registration marks. Which figure comes from the page: html[data-sheet] is the first
-   path segment (set in ui_render_head). The figures are built by dev/anatomy/build-specimens.mjs. */
-:root {
-  --spec: url("../anatomy/spec-dial.svg?v=20261031");
-}
-
-html[data-sheet="about"],
-html[data-sheet="gallery"],
-html[data-sheet="slop"] {
-  --spec: url("../anatomy/spec-pine.svg?v=20261031");
-}
-
-html[data-sheet="portfolio"],
-html[data-sheet="downloads"] {
-  --spec: url("../anatomy/spec-cabinet.svg?v=20261031");
-}
-
-html[data-sheet="blog"],
-html[data-sheet="updates"],
-html[data-sheet="rmrp"] {
-  --spec: url("../anatomy/spec-books.svg?v=20261031");
-}
-
-html[data-sheet="travel"],
-html[data-sheet="more"],
-html[data-sheet="science-corner"] {
-  --spec: url("../anatomy/spec-compass.svg?v=20261031");
-}
-
-html[data-sheet="yunobot"],
-html[data-sheet="gemmaclaim"] {
-  --spec: url("../anatomy/spec-chip.svg?v=20261031");
-}
-
-html[data-sheet="contact"] {
-  --spec: url("../anatomy/spec-jack.svg?v=20261031");
-}
-
-html[data-sheet="home"],
-html[data-sheet="error"] {
-  --spec: none;
-}
-
-@media (min-width: 1180px) {
-  .ui-main > .ui-section:first-of-type::before {
-    background-image:
-      var(--spec),
-      url("../images/blueprint/ruler-up.svg?v=20261031"),
-      url("../images/field/ridge.svg?v=20261031"),
-      url("../images/blueprint/crosshair.svg?v=20261031"),
-      url("../images/blueprint/crosshair.svg?v=20261031"),
-      url("../images/field/contours.svg?v=20261031"),
-      url("../images/blueprint/grid.svg?v=20261031");
-    background-position:
-      left calc(min(50% + 150px, 100% - 470px)) bottom -10px,
-      50% 100%,
-      50% calc(100% - 13px),
-      14px 452px,
-      calc(100% - 14px) 452px,
-      50% 400px,
-      50% 400px;
-    background-size: 264px auto, 160px 14px, 100% var(--ridge-h), 28px 28px, 28px 28px, 360px 360px, 120px 120px;
-    background-repeat: no-repeat, repeat-x, no-repeat, no-repeat, no-repeat, repeat, repeat;
-  }
-
-  /* the intro paragraph gives the figure its room */
-  .ui-main > .ui-section:first-of-type .ui-section-text {
-    max-width: min(var(--content-narrow), 560px);
-  }
-}
-
-@media (min-width: 1240px) {
-  .ui-masthead::before {
-    background-image:
-      url("../images/blueprint/ruler-up.svg?v=20261031"),
-      url("../images/field/ridge.svg?v=20261031"),
-      url("../images/blueprint/crosshair.svg?v=20261031"),
-      url("../images/blueprint/crosshair.svg?v=20261031"),
-      url("../images/field/contours.svg?v=20261031"),
-      url("../images/blueprint/grid.svg?v=20261031");
-    background-position: 50% 100%, 50% calc(100% - 13px), 14px 452px, calc(100% - 14px) 452px, 50% 400px, 50% 400px;
-    background-size: 160px 14px, 100% 104px, 28px 28px, 28px 28px, 360px 360px, 120px 120px;
-    background-repeat: repeat-x, no-repeat, no-repeat, no-repeat, repeat, repeat;
-  }
-}
-
-/* The pine stand, traced from the portrait, stands on the scale at the sheet's right edge (where the
-   viewport ends, not the content column). It is the same stand the homepage photograph shows. */
-.ui-main > .ui-section:first-of-type::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  right: min(0px, calc((100% - 100vw) / 2));
-  bottom: calc(-1 * var(--space-8) + 13px);
-  width: clamp(130px, 16vw, 236px);
-  aspect-ratio: 738 / 512;
-  background: url("../images/field/stand.svg?v=20261031") right bottom / contain no-repeat;
-  pointer-events: none;
-}
-
-/* the intro clears the ridge */
-.ui-main > .ui-section:first-of-type {
-  padding-bottom: calc(var(--ridge-h) - var(--space-4));
-}
-
-.ui-masthead {
-  padding-bottom: calc(var(--space-8) + 64px);
-}
-
-@media (max-width: 640px) {
-  .ui-main > .ui-section:first-of-type::after {
-    width: 104px;
-  }
-}
-
-/* Documentation pages (/yunobot/<topic>, /downloads/<app> ...) have no fog sheet; their article card carries
-   the page family's bench figure at its top right instead. */
-@media (min-width: 1100px) {
-  .dx-page > article {
-    position: relative;
-  }
-
-  .dx-page > article::after {
-    content: "";
-    position: absolute;
-    top: 14px;
-    right: 24px;
-    width: 176px;
-    height: 106px;
-    background: var(--spec) right top / contain no-repeat;
-    pointer-events: none;
-  }
-
-  .dx-head {
-    max-width: min(70ch, 640px);
-  }
-}
-
-/* ===== LABEL PLATES (eyebrows) ======================================================== */
-/* A pine plate with a rivet at each end, engraved in capitals. The text is the page's own
-   section name, so the plate carries information, not decoration. */
-:is(.ui-main > .ui-section:first-of-type, .ui-rmrp-hero-copy, .ui-update-head .ui-update-body) > .ui-eyebrow,
-.ui-masthead-eyebrow {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  padding: 8px 26px 7px;
-  border-radius: 4px;
-  background: var(--ink);
-  color: var(--stone-100);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 2px 0 rgba(16, 26, 19, 0.38);
-}
-
-:is(.ui-main > .ui-section:first-of-type, .ui-rmrp-hero-copy, .ui-update-head .ui-update-body) > .ui-eyebrow::before,
-:is(.ui-main > .ui-section:first-of-type, .ui-rmrp-hero-copy, .ui-update-head .ui-update-body) > .ui-eyebrow::after,
-.ui-masthead-eyebrow::before,
-.ui-masthead-eyebrow::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  margin-top: -3px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff8e4 0 16%, var(--birch-400) 46%, var(--birch-700) 100%);
-  box-shadow: 0 0 0 1px rgba(8, 14, 10, 0.55);
-}
-
-:is(.ui-main > .ui-section:first-of-type, .ui-rmrp-hero-copy, .ui-update-head .ui-update-body) > .ui-eyebrow::before,
-.ui-masthead-eyebrow::before {
-  left: 10px;
-}
-
-:is(.ui-main > .ui-section:first-of-type, .ui-rmrp-hero-copy, .ui-update-head .ui-update-body) > .ui-eyebrow::after,
-.ui-masthead-eyebrow::after {
-  right: 10px;
-}
-
-@media (max-width: 400px) {
-  :is(.ui-main > .ui-section:first-of-type, .ui-rmrp-hero-copy, .ui-update-head .ui-update-body) > .ui-eyebrow,
-  .ui-masthead-eyebrow {
-    letter-spacing: 0.07em;
-  }
-}
-
-/* Eyebrows elsewhere are moss type, in the label face. */
+/* ===== EYEBROWS ======================================================================= */
+/* The section name above a title: label face, small capitals, moss. Page heads set it in scenery.css. */
 .ui-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-family: var(--font-label);
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.1em;
 }
 
 /* ===== BUTTONS ======================================================================== */
@@ -356,44 +139,6 @@ button:hover > .ui-arrow {
   min-height: 44px;
 }
 
-/* ===== CARDS: registration marks ====================================================== */
-.ui-more-card,
-.ui-project-card,
-.ui-feed-card,
-.ui-video-card,
-.ui-record-section {
-  position: relative;
-}
-
-.ui-more-card::after,
-.ui-project-card::after,
-.ui-feed-card::after,
-.ui-record-section::after {
-  content: "";
-  position: absolute;
-  inset: 9px;
-  pointer-events: none;
-  opacity: 0.2;
-  background:
-    linear-gradient(var(--ink), var(--ink)) 0 0 / 9px 1.5px no-repeat,
-    linear-gradient(var(--ink), var(--ink)) 0 0 / 1.5px 9px no-repeat,
-    linear-gradient(var(--ink), var(--ink)) 100% 0 / 9px 1.5px no-repeat,
-    linear-gradient(var(--ink), var(--ink)) 100% 0 / 1.5px 9px no-repeat,
-    linear-gradient(var(--ink), var(--ink)) 0 100% / 9px 1.5px no-repeat,
-    linear-gradient(var(--ink), var(--ink)) 0 100% / 1.5px 9px no-repeat,
-    linear-gradient(var(--ink), var(--ink)) 100% 100% / 9px 1.5px no-repeat,
-    linear-gradient(var(--ink), var(--ink)) 100% 100% / 1.5px 9px no-repeat;
-  transition: opacity 200ms ease, inset 260ms var(--press);
-}
-
-.ui-more-card:hover::after,
-.ui-more-card:focus-visible::after,
-.ui-project-card:hover::after,
-.ui-feed-card:hover::after {
-  opacity: 0.6;
-  inset: 6px;
-}
-
 /* ===== ICON PLATES ==================================================================== */
 .ui-icon {
   display: block;
@@ -406,8 +151,12 @@ button:hover > .ui-arrow {
   stroke-linejoin: round;
 }
 
+.ui-icon .ic-f {
+  fill: var(--fog-100);
+}
+
 .ui-icon .ic-a {
-  stroke: var(--birch-600);
+  fill: var(--birch-500);
 }
 
 .ui-icon .ic-dot {
@@ -415,7 +164,7 @@ button:hover > .ui-arrow {
   stroke: none;
 }
 
-/* Small drawn plates: a square with an inner rule, the icon in pine, one stroke in birch. */
+/* Small drawn plates: a square with an inner rule, the icon in pine with one lit part in birch. */
 .ui-more-icon {
   width: 2.75rem;
   height: 2.75rem;
@@ -532,7 +281,7 @@ button:hover > .ui-arrow {
 
 .fig-corner {
   position: absolute;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1;
@@ -606,21 +355,13 @@ button:hover > .ui-arrow {
   }
 }
 
-/* ===== FOOTER: the scale, hung from the top edge ===================================== */
-.ui-footer::before,
-.ui-landing-footer::before {
-  top: 0;
-  bottom: auto;
-  height: 14px;
-  background: url("../images/blueprint/ruler-down.svg?v=20261031") 50% 0 / 160px 14px repeat-x;
-}
-
+/* ===== FOOTER ======================================================================== */
 .ui-footer {
   padding-top: calc(var(--space-12) + 6px);
 }
 
 .ui-footer-heading {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.75rem;
   letter-spacing: 0.16em;
 }
@@ -650,7 +391,7 @@ button:hover > .ui-arrow {
 }
 
 .ui-masthead-fact-term {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.13em;

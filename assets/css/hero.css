@@ -1,267 +1,284 @@
-/*
-===============================================================================
-HOMEPAGE HERO — the field plate
-===============================================================================
-Loaded on the homepage only. Markup: views/includes/hero-stage.php. No script.
+/* Homepage masthead (views/home.php): the studio on the knoll above the fog, drawn live by
+   assets/scenes (the lookout family) in the light of the current hour in Istanbul, with the name,
+   the lede and the three ways in set over its calm sky. Under it, overlapping its foot, the intro
+   card: the field portrait the scene is drawn from, and the facts.
 
-The masthead is a survey sheet in fog (see field.css and blueprint.css): contour lines over a
-drafting grid, the fog photo's ridge along its foot and a steel scale under that. The owner's
-photograph stands on it as a mounted plate: stone mat, corner labels, a scale down the left edge
-and three callouts naming what is in the picture.
+   The poster is the largest element on first paint (no lazy loading); the live canvas fades in
+   over it only after its first frame (scenery.css), so nothing shifts. */
 
-Motion: the callout leader lines draw once (stroke via scaleX, compositor only) and their labels
-fade in. Nothing loops. Reduced motion and data-motion="lite" show the finished plate at once.
-The photo itself never animates: it is the LCP element and paints at full opacity.
-===============================================================================
-*/
-
-/* ===== layout inside the masthead grid ===== */
-/* DOM order is copy, figure, links (so Tab follows the picture); the grid puts the figure on the right on
-   wide screens and first on phones. */
-.ui-masthead-grid {
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
-  column-gap: var(--space-12);
-  row-gap: 0;
+.ui-masthead {
+  position: relative;
+  isolation: isolate;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-top: calc(-1 * var(--space-12));
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  min-height: clamp(560px, 86svh, 860px);
+  display: grid;
   align-items: start;
 }
 
+.ui-masthead::before {
+  display: none;
+}
+
+.ui-masthead > .ui-scene.ui-scene-hero {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.ui-scene-hero .scene-poster {
+  object-position: 62% 60%;
+}
+
 .ui-masthead-copy {
-  grid-column: 1;
-  grid-row: 1;
-  align-self: end;
+  width: min(100% - 2 * var(--space-8), var(--content-max-width));
+  margin: 0 auto;
+  padding: clamp(40px, 7vh, 88px) 0 var(--space-16);
+  max-width: var(--content-max-width);
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 0;
 }
 
-.ui-masthead-grid > .ui-masthead-links {
-  grid-column: 1;
-  grid-row: 2;
-  align-self: start;
+.ui-masthead-copy > * {
+  max-width: min(560px, 48vw);
 }
 
-.ui-masthead-figure.fp-plate {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: center;
-  max-width: none;
-  margin: var(--space-4) 0 var(--space-10);
+.ui-masthead-eyebrow {
+  margin: 0 0 14px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  font-family: var(--font-label);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
 }
 
-/* ===== the plate ===== */
-.fp-plate {
-  position: relative;
-  display: block;
-  padding: 40px 18px 16px;
-  border-radius: var(--radius-xl);
-  background: var(--color-bg-card);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.8) inset,
-    0 0 0 1px rgba(28, 43, 32, 0.1),
-    0 24px 44px -22px rgba(16, 26, 19, 0.55);
+.ui-masthead-eyebrow::before,
+.ui-masthead-eyebrow::after {
+  display: none;
 }
 
-/* the inner drawing border, as on the figure plates */
-.fp-plate::before {
+.ui-masthead-title {
+  margin: 0 0 18px;
+  font-family: var(--font-display);
+  font-size: clamp(2.9rem, 1.6rem + 5vw, 5.6rem);
+  font-weight: 760;
+  font-stretch: 96%;
+  line-height: 0.96;
+  letter-spacing: -0.028em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.ui-masthead-lede {
+  margin: 0 0 28px;
+  font-size: clamp(1.05rem, 0.98rem + 0.35vw, 1.22rem);
+  line-height: 1.55;
+  color: #23332a;
+  max-width: 46ch;
+}
+
+.ui-masthead-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 12px;
+}
+
+.ui-masthead-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+/* Night: the sky is deep blue, so the words turn to moonlight. */
+.ui-masthead[data-light="night"] .ui-masthead-title {
+  color: #f4eedd;
+}
+
+.ui-masthead[data-light="night"] .ui-masthead-lede {
+  color: #d6dcea;
+}
+
+.ui-masthead[data-light="night"] .ui-masthead-eyebrow {
+  color: var(--birch-300);
+}
+
+/* A wash of the scene's own sky behind the words, so they stay legible over pines and fog. */
+.ui-masthead {
+  --sky-wash: 205, 214, 220;
+}
+
+.ui-masthead[data-light="dawn"] {
+  --sky-wash: 226, 222, 216;
+}
+
+.ui-masthead[data-light="night"] {
+  --sky-wash: 40, 48, 82;
+}
+
+.ui-masthead::after {
   content: "";
   position: absolute;
-  inset: 7px;
-  border: 1px solid var(--rule, rgba(28, 43, 32, 0.16));
-  border-radius: calc(var(--radius-xl) - 5px);
+  inset: 0;
+  z-index: -1;
+  width: auto;
+  height: auto;
+  background: linear-gradient(90deg, rgba(var(--sky-wash), 0.88) 0%, rgba(var(--sky-wash), 0.72) 34%, rgba(var(--sky-wash), 0) 58%);
+  -webkit-mask: none;
+  mask: none;
   pointer-events: none;
 }
 
-.fp-corner {
-  position: absolute;
-  top: 17px;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-text-tertiary);
+@media (max-width: 760px) {
+  .ui-masthead::after {
+    background: linear-gradient(180deg, rgba(var(--sky-wash), 0.9) 0%, rgba(var(--sky-wash), 0.75) 44%, rgba(var(--sky-wash), 0) 62%);
+  }
 }
 
-.fp-corner[data-corner="fig"] {
-  left: 20px;
-  color: var(--color-pine);
-}
-
-.fp-corner[data-corner="title"] {
-  right: 20px;
-}
-
-.fp-frame {
+/* ===== INTRO CARD: portrait + facts, pinned over the scene's foot ======================= */
+.ui-intro {
   position: relative;
-  margin-left: 22px; /* room for the scale */
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(150px, 210px) minmax(0, 1fr);
+  gap: clamp(18px, 3vw, 34px);
+  align-items: center;
+  margin: clamp(-120px, -8vw, -72px) 0 var(--space-16);
+  padding: clamp(16px, 2.4vw, 24px);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-card);
+  box-shadow: var(--shade-band), var(--lift);
 }
 
-.fp-plate .fp-photo {
+.ui-intro-portrait {
+  margin: 0;
+}
+
+.ui-intro-portrait img {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 738 / 1107;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
-  border-radius: var(--radius-sm);
-  background: var(--fog-300);
-  /* the masthead's shared img rule draws a mat; the plate already is one */
-  border: 0 !important;
-  box-shadow: 0 0 0 1px rgba(16, 26, 19, 0.18) !important;
+  object-position: 50% 30%;
+  border-radius: 12px;
+  border: 2px solid var(--ink);
 }
 
-/* A scale down the left edge: a tick every 2 %, a longer one every 10 %. No numbers: it frames the
-   picture, it does not claim to measure it. */
-.fp-scale {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -18px;
-  width: 12px;
-  border-right: 1.5px solid var(--color-pine);
-  opacity: 0.55;
-  background:
-    repeating-linear-gradient(to bottom, var(--color-pine) 0 1px, transparent 1px 10%) 100% 0 / 12px 100% no-repeat,
-    repeating-linear-gradient(to bottom, var(--color-pine) 0 1px, transparent 1px 2%) 100% 0 / 6px 100% no-repeat;
-}
-
-.fp-caption {
-  margin: 12px 2px 2px;
-  font-size: var(--text-xs);
-  line-height: 1.5;
+.ui-intro-portrait figcaption {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  line-height: 1.4;
   color: var(--color-text-tertiary);
-  text-align: left;
 }
 
-/* ===== callouts ===== */
-/* Each callout is anchored at (--x, --y) on the photo: a birch dot there, a leader line --len long
-   running to the right or the left (data-side), and a stone label plate at its end. */
-.fp-callouts {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+.ui-intro .ui-masthead-facts {
+  margin: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
 }
 
-.fp-callout {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  display: flex;
-  align-items: center;
-  transform: translate(-3.5px, -50%);
+.ui-intro .ui-masthead-fact {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1.5px solid var(--ink-soft);
 }
 
-.fp-callout[data-side="left"] {
-  flex-direction: row-reverse;
-  transform: translate(calc(-100% + 3.5px), -50%);
+.ui-intro .ui-masthead-fact:first-child {
+  border-top: 0;
 }
 
-/* the anchor: a birch dot with a stone ring, readable on dark needles and on pale sky */
-.fp-callout::before {
-  content: "";
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--color-lit);
-  box-shadow: 0 0 0 2px var(--stone-50), 0 1px 3px rgba(16, 26, 19, 0.5);
+.ui-intro .ui-masthead-fact-term {
+  color: var(--color-accent);
 }
 
-/* the leader line */
-.fp-callout::after {
-  content: "";
-  flex: none;
-  order: 1;
-  width: var(--len);
-  height: 1.5px;
-  background: var(--stone-50);
-  box-shadow: 0 0 0 0.5px rgba(16, 26, 19, 0.3);
-  transform-origin: left center;
+.ui-intro .ui-masthead-fact-value {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.45;
+  color: var(--ink);
 }
 
-.fp-callout[data-side="left"]::after {
-  transform-origin: right center;
+.ui-intro .ui-masthead-fact-value a {
+  color: var(--color-accent);
+  text-underline-offset: 3px;
 }
 
-.fp-callout b {
-  order: 2;
-  padding: 4px 7px 3px;
-  border-radius: 3px;
-  background: var(--stone-50);
-  box-shadow: 0 1px 4px rgba(16, 26, 19, 0.35);
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--color-pine);
-}
-
-/* draw-in, once */
-@media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="lite"]) .fp-callout b,
-  html:not([data-motion="lite"]) .fp-callout::before {
-    animation: fp-label 500ms ease-out both;
-    animation-delay: calc(700ms + var(--i, 0) * 220ms);
-  }
-
-  html:not([data-motion="lite"]) .fp-callout::after {
-    animation: fp-lead 600ms cubic-bezier(0.3, 0.9, 0.3, 1) both;
-    animation-delay: calc(500ms + var(--i, 0) * 220ms);
-  }
-
-  .fp-callout:nth-child(2) { --i: 1; }
-  .fp-callout:nth-child(3) { --i: 2; }
-}
-
-@keyframes fp-lead {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
-@keyframes fp-label {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-/* ===== small screens ===== */
-@media (max-width: 900px) {
-  .ui-masthead-grid {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--space-6);
-  }
-
-  .ui-masthead-figure.fp-plate {
-    grid-column: 1;
-    grid-row: 1;
-    width: 100%;
-    max-width: 320px;
-    margin: var(--space-6) auto 0;
+/* ===== PHONES: the tall picture, words over its sky ===================================== */
+@media (max-width: 760px) {
+  .ui-masthead {
+    min-height: min(820px, max(600px, 100svh - var(--navbar-height)));
   }
 
   .ui-masthead-copy {
-    grid-row: 2;
-    align-self: auto;
+    width: calc(100% - 40px);
+    padding-top: 28px;
   }
 
-  .ui-masthead-grid > .ui-masthead-links {
-    grid-row: 3;
-  }
-}
-
-@media (max-width: 480px) {
-  .fp-callout b {
-    font-size: 0.58rem;
-    letter-spacing: 0.05em;
+  .ui-masthead-copy > * {
+    max-width: 100%;
   }
 
-  .fp-callout {
-    --len: 16px !important;
+  .ui-masthead-title {
+    font-size: clamp(2.6rem, 12vw, 3.4rem);
+    margin-bottom: 12px;
+  }
+
+  .ui-masthead-lede {
+    font-size: 1rem;
+    margin-bottom: 20px;
+  }
+
+  .ui-masthead-links a {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 0.95rem;
+  }
+
+  .ui-intro {
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: start;
+    margin-top: -40px;
+  }
+
+  .ui-intro-portrait figcaption {
+    display: none;
+  }
+
+  .ui-intro .ui-masthead-fact {
+    grid-template-columns: 1fr;
+    gap: 2px;
+    padding: 10px 0;
+  }
+
+  .ui-intro .ui-masthead-fact-value {
+    font-size: 0.97rem;
   }
 }
 
 @media print {
-  .fp-callouts,
-  .fp-scale {
+  .ui-scene-hero {
     display: none;
+  }
+
+  .ui-masthead {
+    min-height: 0;
   }
 }

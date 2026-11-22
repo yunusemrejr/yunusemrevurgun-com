@@ -5,15 +5,10 @@
 <style>
   /* Fonts are the same self-hosted files the site serves. */
   @font-face {
-    font-family: 'Barlow Semi Condensed';
-    src: url('FONT_DIR_PLACEHOLDER/barlow-semicondensed-700-latin.woff2') format('woff2');
-    font-weight: 700;
-    font-display: block;
-  }
-  @font-face {
-    font-family: 'Barlow Semi Condensed';
-    src: url('FONT_DIR_PLACEHOLDER/barlow-semicondensed-600-latin.woff2') format('woff2');
-    font-weight: 600;
+    font-family: 'Bricolage Grotesque';
+    src: url('FONT_DIR_PLACEHOLDER/bricolage-latin.woff2') format('woff2');
+    font-weight: 200 800;
+    font-stretch: 75% 100%;
     font-display: block;
   }
   @font-face {
@@ -23,113 +18,95 @@
     font-display: block;
   }
 
-  html, body { margin: 0; padding: 0; background: #cddcea; }
+  html, body { margin: 0; padding: 0; background: #e4ecf2; }
 
   /* Open Graph / Twitter share card: 1200x630 (1.91:1).
-     The site's survey sheet: fog field with contours and a drafting grid, the hill line from the fog
-     photograph along its foot, a pine band whose top edge is a steel-rule scale, and the owner's field
-     portrait mounted as a plate on the right. Title, subtitle and label are filled in by
-     build-og-image.sh. Same language as assets/css/blueprint.css and hero.css. */
+     The homepage masthead in miniature: the lookout scene (the studio on the knoll above the sea of
+     cloud, at dawn) with the words over a wash of its own sky on the left. Title, subtitle and label
+     are filled in by build-og-image.sh. Same language as assets/css/hero.css and scenery.css. */
   #card {
     position: relative;
     width: 1200px; height: 630px;
-    box-sizing: border-box;
-    background-color: #cddcea;
-    background-image: url('FIELD_DIR_PLACEHOLDER/contours.svg'), url('GRID_PLACEHOLDER');
-    background-size: 360px 360px, 120px 120px;
     overflow: hidden;
+    background: #e4ecf2;
     font-family: 'Atkinson Hyperlegible Next', sans-serif;
-    color: #142019;
+    color: #17201b;
   }
-  #ridge {
-    position: absolute; left: 0; right: 0; bottom: 92px; width: 1200px; height: 120px;
-  }
-  /* pine band; its top edge carries the scale: a tick every 8 px, a taller one every 40 px */
-  #band {
-    position: absolute; left: 0; right: 0; bottom: 0; height: 92px;
-    background: #142019;
-  }
-  #ticks, #ticks2 { position: absolute; left: 0; right: 0; }
-  #ticks {
-    bottom: 92px; height: 6px;
-    background: repeating-linear-gradient(90deg, #142019 0 1px, transparent 1px 8px);
-  }
-  #ticks2 {
-    bottom: 92px; height: 12px;
-    background: repeating-linear-gradient(90deg, #142019 0 2px, transparent 2px 40px);
-  }
-  #url {
-    position: absolute; left: 76px; bottom: 28px;
-    font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 32px; letter-spacing: 0.01em;
-    color: #f7f8f6;
-  }
-  #url b { color: #e3a227; font-weight: 600; }
 
-  #text { position: absolute; left: 76px; top: 78px; width: 640px; }
-  /* the label plate: pine, a birch rivet at each end, engraved capitals (as the eyebrow on the site) */
+  #scene {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: 70% 55%;
+  }
+
+  #wash {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(232, 228, 222, 0.94) 0%, rgba(232, 228, 222, 0.82) 38%, rgba(232, 228, 222, 0) 62%);
+  }
+
+  #text {
+    position: absolute;
+    left: 72px; top: 92px;
+    width: 600px;
+  }
+
   #label {
-    position: relative; display: inline-block;
-    font-family: ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas, monospace; font-weight: 700; font-size: 22px;
-    letter-spacing: 0.16em; text-transform: uppercase;
-    color: #eef0ec; background: #1c2b20;
-    padding: 12px 40px 11px; border-radius: 6px; margin-bottom: 28px;
-    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.1), inset 0 2px 0 rgba(255, 255, 255, 0.18), 0 3px 0 rgba(16, 26, 19, 0.38);
+    display: flex; align-items: center; gap: 14px;
+    margin: 0 0 26px;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 700; font-size: 22px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: #2f5a3a;
   }
-  #label::before, #label::after {
-    content: ""; position: absolute; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #fff8e4 0 16%, #eeb53a 46%, #8f5d06 100%);
-    box-shadow: 0 0 0 1.5px rgba(8, 14, 10, 0.55);
-  }
-  #label::before { left: 15px; }
-  #label::after { right: 15px; }
-  #title {
-    margin: 0 0 20px;
-    font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: TITLE_SIZE_PLACEHOLDERpx; line-height: 0.98; letter-spacing: -0.01em;
-    color: #142019;
-  }
-  #sub { margin: 0; font-size: 32px; line-height: 1.32; color: #1c2b20; max-width: 610px; }
 
-  /* the portrait plate */
-  #plate {
-    position: absolute; right: 70px; top: 40px; width: 318px;
-    padding: 34px 14px 14px 32px; box-sizing: border-box;
-    background: #f7f8f6; border-radius: 10px;
-    box-shadow: 0 0 0 1px rgba(28, 43, 32, 0.12), 0 26px 40px -20px rgba(16, 26, 19, 0.6);
-    transform: rotate(1.5deg);
+  #label img {
+    width: 52px; height: 52px;
+    border-radius: 12px;
+    border: 2px solid #17201b;
   }
-  #plate::before {
-    content: ""; position: absolute; inset: 6px; border: 1px solid rgba(28, 43, 32, 0.16); border-radius: 6px;
+
+  #title {
+    margin: 0 0 22px;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 760; font-stretch: 96%;
+    font-size: TITLE_SIZE_PLACEHOLDERpx; line-height: 0.96; letter-spacing: -0.028em;
   }
-  #plate img { display: block; width: 100%; height: 410px; object-fit: cover; object-position: 50% 30%; border-radius: 3px; }
-  #plate .c { position: absolute; top: 14px; font: 700 13px/1 ui-monospace, 'DejaVu Sans Mono', monospace; letter-spacing: 0.14em; color: #4d6450; }
-  #plate .c1 { left: 16px; color: #1c2b20; }
-  #plate .c2 { right: 16px; }
-  #plate .scale {
-    position: absolute; left: 12px; top: 34px; bottom: 14px; width: 12px; opacity: .55;
-    border-right: 1.5px solid #1c2b20;
-    background:
-      repeating-linear-gradient(to bottom, #1c2b20 0 1px, transparent 1px 10%) 100% 0 / 12px 100% no-repeat,
-      repeating-linear-gradient(to bottom, #1c2b20 0 1px, transparent 1px 2%) 100% 0 / 6px 100% no-repeat;
+
+  #sub {
+    margin: 0;
+    max-width: 30ch;
+    font-size: 29px; line-height: 1.4;
+    color: #23332a;
+  }
+
+  #url {
+    position: absolute;
+    left: 72px; bottom: 54px;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 650; font-size: 25px;
+    color: #17201b;
+  }
+
+  #url b { color: #e3a227; }
+
+  #rule {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    height: 10px;
+    background: #17201b;
   }
 </style>
 </head>
 <body>
   <div id="card">
-    <img id="ridge" src="FIELD_DIR_PLACEHOLDER/ridge.svg" alt="">
+    <img id="scene" src="SCENE_DIR_PLACEHOLDER/lookout-dawn-wide.webp" alt="">
+    <div id="wash"></div>
     <div id="text">
-      <span id="label">LABEL_PLACEHOLDER</span>
+      <div id="label"><img src="BRAND_DIR_PLACEHOLDER/logo-mark.svg" alt="">LABEL_PLACEHOLDER</div>
       <h1 id="title">TITLE_PLACEHOLDER</h1>
       <p id="sub">SUB_PLACEHOLDER</p>
     </div>
-    <div id="plate">
-      <span class="c c1">FIG. 0</span><span class="c c2">FIELD PORTRAIT</span>
-      <span class="scale"></span>
-      <img src="FIELD_DIR_PLACEHOLDER/portrait-738.jpg" alt="">
-    </div>
-    <div id="ticks"></div>
-    <div id="ticks2"></div>
-    <div id="band"></div>
     <div id="url">yunusemrevurgun<b>.</b>com</div>
+    <div id="rule"></div>
   </div>
 </body>
 </html>

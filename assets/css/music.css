@@ -374,7 +374,7 @@
 .ui-music-link-title {
   font-size: 0.9rem;
   font-weight: 600;
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-family: var(--font-label);
   color: var(--color-ink-body);
 }
 
@@ -389,7 +389,7 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--color-text-secondary, var(--color-accent-secondary));
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-family: var(--font-label);
   margin-top: 0.15rem;
 }
 

@@ -309,52 +309,6 @@ h6,
   color: var(--color-text-inverse);
 }
 
-/* ===== PAGE HEADER — the fog sheet ===== */
-/* Every inner page opens with one section (eyebrow, title, intro). That
-   section is drawn as a full-bleed band of fog; blueprint.css lays the survey
-   sheet over it (contours, grid, the ridge from the fog photograph, the scale)
-   and stands the pine stand from the portrait at its right edge. */
-.ui-main > .ui-section:first-of-type {
-  position: relative;
-  isolation: isolate;
-  padding-bottom: var(--space-4);
-  margin-bottom: calc(var(--space-16) + var(--lobe));
-}
-
-.ui-main > .ui-section:first-of-type::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: -400px;
-  bottom: calc(-1 * var(--space-8));
-  left: 50%;
-  width: 100vw;
-  transform: translateX(-50%);
-  background: var(--color-fog-soft);
-}
-
-.ui-main > .ui-section:first-of-type .ui-section-text,
-.ui-main > .ui-section:first-of-type .ui-section-text a {
-  color: var(--color-pine);
-}
-
-.ui-main > .ui-section:first-of-type .ui-section-text a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* In the page header the eyebrow is a pine label (blueprint.css turns it into a riveted plate). */
-.ui-main > .ui-section:first-of-type > .ui-eyebrow {
-  display: inline-block;
-  background: var(--color-pine);
-  color: var(--color-text-inverse);
-  text-transform: none;
-  letter-spacing: 0.02em;
-  font-weight: 500;
-  padding: 4px 16px 5px;
-  border-radius: var(--radius-sm);
-}
-
 /* ===== BUTTONS ===== */
 .ui-btn {
   font-family: var(--font-display);

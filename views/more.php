@@ -97,6 +97,7 @@ ui_render_head(
     <?php ui_render_navbar('more'); ?>
 
     <main class="ui-main" id="main-content" tabindex="-1">
+    <?php ui_render_scene_band(); ?>
         <section class="ui-section">
             <p class="ui-eyebrow">Explore</p>
             <h1 class="ui-section-title">Explore</h1>

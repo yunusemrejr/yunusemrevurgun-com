@@ -6,6 +6,7 @@ require_once __DIR__ . '/ebook.php';
 require_once __DIR__ . '/icons.php';
 require_once __DIR__ . '/figure.php';
 require_once __DIR__ . '/seo.php';
+require_once __DIR__ . '/scene.php';
 
 if (!function_exists('ui_render_head')) {
     function ui_render_head(string $title, string $description, array $extraMeta = []): void
@@ -29,14 +30,19 @@ if (!function_exists('ui_render_head')) {
         // is requested once.
         $cssHref = static fn(string $file): string => FULL_BASE_PATH . 'assets/css/' . $file . '?v=' . filemtime(__DIR__ . '/../../assets/css/' . $file);
         $fontHref = static fn(string $file): string => FULL_BASE_PATH . 'assets/fonts/' . $file;
-        $coreCss = array_map($cssHref, ['variables.css', 'ui-rebuild.css', 'ebook.css', 'field.css', 'blueprint.css', 'detail.css']);
-        $coreFonts = array_map($fontHref, ['barlow-semicondensed-600-latin.woff2', 'atkinson-next-latin.woff2']);
+        $coreCss = array_map($cssHref, ['variables.css', 'ui-rebuild.css', 'ebook.css', 'field.css', 'blueprint.css', 'detail.css', 'scenery.css']);
+        $coreFonts = array_map($fontHref, ['bricolage-latin.woff2', 'atkinson-next-latin.woff2']);
         $lcpImage = is_array($extraMeta['lcp_image'] ?? null) ? $extraMeta['lcp_image'] : null;
         // The first path segment names the "sheet" (about, portfolio, yunobot ...). It rides on <html>
         // so the drafting layer can key a rule to one page without every view adding a body class.
         $sheetPath = trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
         $sheetKey = $sheetPath === '' ? 'home' : strtolower((string)preg_replace('/[^a-z0-9-]/i', '', strtok($sheetPath, '/')));
         if (http_response_code() >= 400) $sheetKey = 'error';
+        // A section index with a painted scene band (views/includes/scene.php): its poster is the LCP.
+        if (!$lcpImage && $sheetKey !== 'home' && substr_count($sheetPath, '/') === 0 && ($sceneFamily = ui_scene_for_page($sheetKey))) {
+            $scenePoster = ui_scene_poster($sceneFamily, ui_scene_daypart(), 'wide');
+            if ($scenePoster) $lcpImage = ['src' => $scenePoster];
+        }
         if (!headers_sent()) {
             // Time the application spent before the first byte of HTML (queries are done
             // by the time a view renders its head); visible in DevTools and Lighthouse.
@@ -563,6 +569,7 @@ if (!function_exists('ui_render_footer')) {
    tags), leaving the mobile menu dead for the first seconds. */ ?>
 <script data-cfasync="false" src="<?= FULL_BASE_PATH ?>assets/js/navigation.js?v=<?= filemtime(__DIR__ . '/../../assets/js/navigation.js') ?>"></script>
 <script data-cfasync="false" src="<?= FULL_BASE_PATH ?>assets/js/ui-interactions.js?v=<?= filemtime(__DIR__ . '/../../assets/js/ui-interactions.js') ?>"></script>
+<?php ui_scene_boot_script(); ?>
 <?php
     }
 }

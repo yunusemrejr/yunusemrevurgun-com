@@ -32,6 +32,7 @@ ui_render_head(
     <?php ui_render_navbar('downloads'); ?>
 
     <main class="ui-main" id="main-content" tabindex="-1">
+    <?php ui_render_scene_band(); ?>
         <section class="ui-section">
             <p class="ui-eyebrow">Software</p>
             <h1 class="ui-section-title">Open-source Linux games, tools and coding agents</h1>

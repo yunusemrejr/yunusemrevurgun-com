@@ -51,6 +51,7 @@ ui_render_head(
     <?php ui_render_navbar('Work'); ?>
 
     <main class="ui-main" id="main-content" tabindex="-1">
+    <?php ui_render_scene_band(); ?>
         <section class="ui-section">
             <p class="ui-eyebrow">Archive</p>
             <h1 class="ui-section-title">Software developer portfolio: project archive</h1>

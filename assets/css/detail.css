@@ -24,7 +24,7 @@ names); motion is transform/opacity only and stops under prefers-reduced-motion.
   --key-face: linear-gradient(180deg, #fcfdfb 0%, #eef0ec 100%);
   --key-face-hover: linear-gradient(180deg, #ffffff 0%, #e4ecf2 100%);
   --action-skirt: color-mix(in srgb, var(--moss-700) 64%, var(--pine-900));
-  --label: 600 0.72rem/1.2 var(--font-mono);
+  --label: 600 0.72rem/1.2 var(--font-label);
 }
 
 /* ===== KEYS =========================================================================== */
@@ -204,42 +204,6 @@ select.ui-input {
   letter-spacing: 0.005em;
 }
 
-/* ===== REGISTRATION MARKS on the panels the blueprint pass missed ======================= */
-.ui-glass-panel,
-.ui-update-card,
-.ebook-aside,
-.ui-author-card {
-  position: relative;
-}
-
-.ui-glass-panel::after,
-.ui-update-card::after,
-.ebook-aside::after,
-.ui-author-card::after {
-  content: "";
-  position: absolute;
-  inset: 9px;
-  pointer-events: none;
-  opacity: 0.2;
-  background:
-    linear-gradient(var(--ink), var(--ink)) 0 0 / 9px 1.5px no-repeat,
-    linear-gradient(var(--ink), var(--ink)) 0 0 / 1.5px 9px no-repeat,
-    linear-gradient(var(--ink), var(--ink)) 100% 0 / 9px 1.5px no-repeat,
-    linear-gradient(var(--ink), var(--ink)) 100% 0 / 1.5px 9px no-repeat,
-    linear-gradient(var(--ink), var(--ink)) 0 100% / 9px 1.5px no-repeat,
-    linear-gradient(var(--ink), var(--ink)) 0 100% / 1.5px 9px no-repeat,
-    linear-gradient(var(--ink), var(--ink)) 100% 100% / 9px 1.5px no-repeat,
-    linear-gradient(var(--ink), var(--ink)) 100% 100% / 1.5px 9px no-repeat;
-  transition: opacity 200ms ease, inset 260ms var(--press);
-}
-
-.ui-update-card:hover::after,
-.ui-author-card:hover::after,
-.ebook-aside:hover::after {
-  opacity: 0.6;
-  inset: 6px;
-}
-
 /* ===== LABELS ========================================================================= */
 /* Counts, dates and small classifications read as instrument labels: the label face, capitals,
    tracked out. */
@@ -366,7 +330,7 @@ select.ui-input {
   border-radius: 6px;
   background: #fff;
   color: var(--ink);
-  font: 600 0.75rem/1.3 var(--font-mono);
+  font: 600 0.75rem/1.3 var(--font-label);
   letter-spacing: 0.02em;
   box-shadow: 0 1px 0 rgba(28, 43, 32, 0.12);
 }
@@ -1115,7 +1079,7 @@ select.ui-input {
   border-radius: 10px;
   background: linear-gradient(180deg, var(--pine-800) 0%, var(--pine-700) 100%);
   color: #eef0ec;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 1.05rem;
   font-weight: 600;
   letter-spacing: 0.04em;

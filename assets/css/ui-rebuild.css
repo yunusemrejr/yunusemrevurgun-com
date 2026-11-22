@@ -753,7 +753,7 @@ textarea.ui-input {
 
 .ui-more-icon {
   grid-row: span 2;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: var(--text-base);
   font-weight: 400;
   color: var(--color-ink-slate);
@@ -1886,7 +1886,7 @@ textarea.ui-input {
   transform: translateX(-50%);
   color: rgba(255, 255, 255, 0.7);
   font-size: var(--text-sm);
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   z-index: 1;
   background: rgba(0, 0, 0, 0.4);
   padding: var(--space-2) var(--space-3);

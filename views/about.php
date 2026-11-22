@@ -44,6 +44,7 @@ ui_render_head(
     <?php ui_render_navbar('About'); ?>
 
     <main class="ui-main" id="main-content" tabindex="-1">
+    <?php ui_render_scene_band(); ?>
         <section class="ui-section">
             <p class="ui-eyebrow">Profile</p>
             <h1 class="ui-section-title">Yunus Emre Vurgun&nbsp;— Developer &amp; IT Specialist</h1>

@@ -96,6 +96,7 @@ ui_render_head(
     <?php ui_render_navbar('Travel'); ?>
 
     <main class="ui-main" id="main-content" tabindex="-1">
+    <?php ui_render_scene_band(); ?>
         <section class="ui-section">
             <p class="ui-eyebrow">Travel Log</p>
             <h1 class="ui-section-title">World Exploration</h1>

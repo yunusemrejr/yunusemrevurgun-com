@@ -175,6 +175,7 @@ ui_render_head(
     <?php ui_render_navbar('Contact'); ?>
 
     <main class="ui-main" id="main-content" tabindex="-1">
+    <?php ui_render_scene_band(); ?>
         <section class="ui-section">
             <p class="ui-eyebrow">Connect</p>
             <h1 class="ui-section-title">Get in Touch</h1>
