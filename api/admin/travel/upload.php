@@ -180,29 +180,35 @@ function convertHeicToJpeg(string $sourcePath): string|false
             if (in_array(strtoupper($format), ['HEIC', 'HEIF'])) {
                 $imagick->setImageFormat('jpeg');
                 $imagick->setImageCompressionQuality(90);
-                // tempnam() creates the bare file; only the .jpg beside it is used
-                $tempBase = tempnam(sys_get_temp_dir(), 'heic_');
-                @unlink($tempBase);
-                $tempPath = $tempBase . '.jpg';
-                $imagick->writeImage($tempPath);
+                // Write into the file tempnam() reserved; the jpeg: prefix sets the format without an extension.
+                $tempPath = tempnam(sys_get_temp_dir(), 'heic_');
+                if ($tempPath === false) {
+                    $imagick->clear();
+                    return false;
+                }
+                $imagick->writeImage('jpeg:' . $tempPath);
                 $imagick->clear();
                 return $tempPath;
             }
         } catch (Exception $e) {
-            // Fall through
+            // Fall through to the command-line converter; drop a half-written file first.
+            if (isset($tempPath) && is_string($tempPath) && file_exists($tempPath)) {
+                @unlink($tempPath);
+            }
         }
     }
 
     $whichConvert = trim(shell_exec('which convert 2>/dev/null') ?? '');
     if (!empty($whichConvert) && is_executable($whichConvert)) {
-        // tempnam() creates the bare file; only the .jpg beside it is used
-        $tempBase = tempnam(sys_get_temp_dir(), 'heic_');
-        @unlink($tempBase);
-        $tempPath = $tempBase . '.jpg';
+        // Write into the file tempnam() reserved; the jpeg: prefix sets the format without an extension.
+        $tempPath = tempnam(sys_get_temp_dir(), 'heic_');
+        if ($tempPath === false) {
+            return false;
+        }
         $cmd = escapeshellcmd($whichConvert) . ' '
             . escapeshellarg($sourcePath) . ' '
             . '-quality 90 '
-            . escapeshellarg($tempPath)
+            . escapeshellarg('jpeg:' . $tempPath)
             . ' 2>/dev/null';
         exec($cmd, $output, $returnCode);
         if ($returnCode === 0 && file_exists($tempPath) && filesize($tempPath) > 0) {
