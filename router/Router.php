@@ -113,7 +113,8 @@ class Router {
         } else {
             // Production mode: use GET parameter from .htaccess
             $url = $_GET['url'] ?? '';
-            $url = trim($url, '/');
+            // ?url[]=x would hand trim() an array
+            $url = is_string($url) ? trim($url, '/') : '';
         }
 
         // Dev parity for the .htaccess machine-readable rewrites: production

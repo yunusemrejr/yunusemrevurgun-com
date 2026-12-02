@@ -110,7 +110,8 @@ class Contact {
             if (!$mailSent) {
                 error_log("Contact mail() failed to send to {$to} (message still stored in contact_messages)");
             }
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
+            // mail() can be disabled on the host: that raises an Error, and the stored message must still count.
             error_log("mail() Error: " . $e->getMessage());
         }
 
