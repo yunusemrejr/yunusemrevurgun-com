@@ -14,8 +14,8 @@ $light = is_string($choice) && in_array($choice, ['dawn', 'day', 'night'], true)
   <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
   <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
-  <link rel="stylesheet" href="/assets/css/variables.css">
-  <link rel="stylesheet" href="/assets/css/atlas.css">
+  <link rel="stylesheet" href="/assets/css/variables.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/variables.css') ?>">
+  <link rel="stylesheet" href="/assets/css/atlas.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/atlas.css') ?>">
 </head>
 <body class="ui-static-error">
   <main>
