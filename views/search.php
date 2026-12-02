@@ -69,11 +69,11 @@ ui_render_head(
             </div>
 
             <?php if (empty($query)): ?>
-                <div class="ui-empty">Enter a search term to begin.</div>
+                <div class="ui-empty">Enter a search term to begin. <nav aria-label="Browse sections"><a href="<?= FULL_BASE_PATH ?>blog">Blog</a> · <a href="<?= FULL_BASE_PATH ?>updates">Updates</a> · <a href="<?= FULL_BASE_PATH ?>portfolio">Portfolio</a></nav></div>
             <?php elseif (!$isValidQuery): ?>
                 <div class="ui-empty">Invalid query. Use 2-60 letters, numbers, or spaces.</div>
             <?php elseif ($totalResults === 0): ?>
-                <div class="ui-empty">No results found for "<?= htmlspecialchars($sanitizedQuery) ?>".</div>
+                <div class="ui-empty">No results found for "<?= htmlspecialchars($sanitizedQuery) ?>". <nav aria-label="Browse sections"><a href="<?= FULL_BASE_PATH ?>blog">Blog</a> · <a href="<?= FULL_BASE_PATH ?>updates">Updates</a> · <a href="<?= FULL_BASE_PATH ?>portfolio">Portfolio</a></nav></div>
                 <?php ui_render_ebook_line('search'); ?>
             <?php else: ?>
                 <p class="ui-search-count">
@@ -81,28 +81,33 @@ ui_render_head(
                 </p>
 
                 <?php if (($type === 'all' || $type === 'blog') && !empty($results['blog'])): ?>
+                    <div class="ui-result-group">
                     <h2 class="ui-section-subtitle">Blog</h2>
-                    <ul class="ui-reading-list" role="list" style="margin-bottom: 2rem;">
+                    <ul class="ui-reading-list" role="list">
                         <?php foreach ($results['blog'] as $item): ?>
                             <li><a href="<?= htmlspecialchars($item['url']) ?>">
                                 <span><span class="ui-reading-title"><?= htmlspecialchars(html_entity_decode($item['title']), ENT_QUOTES) ?></span><span class="ui-reading-excerpt"><?= htmlspecialchars(mb_substr(strip_tags(html_entity_decode($item['excerpt'] ?? '')), 0, 140)) ?>...</span></span>
                             </a></li>
                         <?php endforeach; ?>
                     </ul>
+                    </div>
                 <?php endif; ?>
 
                 <?php if (($type === 'all' || $type === 'updates') && !empty($results['updates'])): ?>
+                    <div class="ui-result-group">
                     <h2 class="ui-section-subtitle">Updates</h2>
-                    <ul class="ui-reading-list" role="list" style="margin-bottom: 2rem;">
+                    <ul class="ui-reading-list" role="list">
                         <?php foreach ($results['updates'] as $item): ?>
                             <li><a href="<?= FULL_BASE_PATH . 'updates/' . intval($item['id']) ?>">
                                 <span><span class="ui-reading-title"><?= htmlspecialchars(html_entity_decode($item['title']), ENT_QUOTES) ?></span><span class="ui-reading-excerpt"><?= htmlspecialchars(mb_substr(strip_tags(html_entity_decode($item['content'] ?? '')), 0, 140)) ?>...</span></span>
                             </a></li>
                         <?php endforeach; ?>
                     </ul>
+                    </div>
                 <?php endif; ?>
 
                 <?php if (($type === 'all' || $type === 'portfolio') && !empty($results['portfolio'])): ?>
+                    <div class="ui-result-group">
                     <h2 class="ui-section-subtitle">Portfolio</h2>
                     <ul class="ui-reading-list" role="list">
                         <?php foreach ($results['portfolio'] as $item): ?>
@@ -111,6 +116,7 @@ ui_render_head(
                             </a></li>
                         <?php endforeach; ?>
                     </ul>
+                    </div>
                 <?php endif; ?>
             <?php endif; ?>
         </section>
