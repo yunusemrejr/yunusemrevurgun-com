@@ -5,7 +5,7 @@
    colours: moss and fog squares, stone and pine pieces. */
 
 .ck-page {
-  max-width: 1120px;
+  max-width: var(--content-max-width);
 }
 
 .ck-crumbs ol {
@@ -33,19 +33,21 @@
 }
 
 .ck-head {
-  max-width: 68ch;
+  max-width: none;
   margin-bottom: var(--space-8);
 }
 .ck-title {
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 4vw, 2.75rem);
-  line-height: 1.15;
-  letter-spacing: -0.015em;
+  max-width: 20ch;
+  font-size: clamp(2.5rem, 1.5rem + 4vw, 5.5rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
   color: var(--color-text-primary);
   margin: 0 0 var(--space-4);
   text-wrap: balance;
 }
 .ck-lead {
+  max-width: 68ch;
   font-size: 1.125rem;
   line-height: 1.6;
   color: var(--color-text-secondary);
@@ -80,8 +82,27 @@
 
 /* ---- sections below the game ---- */
 .ck-section {
-  max-width: 76ch;
-  margin: 0 0 var(--space-12);
+  max-width: none;
+  margin: 0;
+  padding: clamp(28px, 4vw, 52px) 0;
+  border-top: 1px solid var(--color-border-strong);
+}
+.ck-section > p { max-width: 68ch; }
+@media (min-width: 1000px) {
+  .ck-section {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    column-gap: clamp(32px, 4vw, 64px);
+    align-items: start;
+  }
+  .ck-section > h2 {
+    grid-column: 1;
+    grid-row: 1 / span 10;
+    position: sticky;
+    top: calc(var(--navbar-height) + var(--ebook-notice-h, 0px) + 28px);
+  }
+  .ck-section > :not(h2) { grid-column: 2; }
+  .ck-faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-8); }
 }
 .ck-section h2,
 .ck-body h2 {
@@ -159,15 +180,38 @@
 }
 
 /* ---- articles ---- */
-.ck-article {
-  max-width: 72ch;
+html[data-sheet="chessko"] .ck-article {
+  max-width: none;
   margin-bottom: var(--space-12);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+html[data-sheet="chessko"] .ck-article .ck-title {
+  max-width: 20ch;
+  font-size: clamp(2.5rem, 1.5rem + 4vw, 5.5rem);
+  line-height: 1;
+}
+.ck-body { max-width: 70ch; min-width: 0; }
+@media (min-width: 1000px) {
+  .ck-article {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    column-gap: clamp(32px, 4vw, 64px);
+    align-items: start;
+  }
+  .ck-article > .ck-head { grid-column: 1 / -1; }
+  .ck-article > .ck-toc { grid-column: 1; grid-row: 2 / span 2; position: sticky; top: calc(var(--navbar-height) + var(--ebook-notice-h, 0px) + 28px); }
+  .ck-article > .ck-body, .ck-article > .ck-cta { grid-column: 2; }
 }
 .ck-toc {
   margin: 0 0 var(--space-8);
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--color-border);
-  background: var(--color-bg-subtle);
+  padding: var(--space-4) 0;
+  border: 0;
+  border-top: 1px solid var(--color-border-strong);
+  background: transparent;
 }
 .ck-toc-title {
   margin: 0 0 var(--space-2);
@@ -282,8 +326,9 @@
   --straw-pale: #e6efe4;
   --currant: #1c2b20;
   --milk: #f7f8f6;
+  border: 1px solid var(--color-line-ink);
   border-radius: var(--radius-2xl);
-  box-shadow: var(--shadow-lg);
+  box-shadow: none;
 }
 
 /* Tile depth tones and piece gradients. The generated game file hard-codes

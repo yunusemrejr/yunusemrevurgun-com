@@ -4,7 +4,38 @@
    .ui-btn / .ui-rich-content components; nothing here restyles them. */
 
 .dx-page {
-  max-width: 1040px;
+  max-width: var(--content-max-width);
+}
+
+.dx-body pre { max-width: 100%; overflow-x: auto; }
+
+.ui-docs-page .dx-page > article {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+@media (min-width: 1000px) {
+  .dx-page article {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    column-gap: clamp(32px, 4vw, 64px);
+    align-items: start;
+  }
+  .dx-page article > * { grid-column: 2; min-width: 0; max-width: 72ch; }
+  .dx-page article > .dx-head { grid-column: 1 / -1; grid-row: 1; max-width: none; }
+  .dx-page article > .dx-answer { grid-row: 2; }
+  .dx-page article > .dx-figure { grid-row: 3; }
+  .dx-page article > .dx-toc {
+    grid-column: 1;
+    grid-row: 2 / 6;
+    position: sticky;
+    top: calc(var(--navbar-height) + var(--ebook-notice-h, 0px) + 28px);
+  }
+  .dx-page article > .dx-body { grid-row: 4; }
+  .dx-page article > .dx-section { grid-row: 5; }
 }
 
 .dx-crumbs ol {
@@ -33,14 +64,17 @@
 }
 
 .dx-head {
-  max-width: 70ch;
+  max-width: none;
   margin-bottom: var(--space-6);
+  padding-bottom: var(--space-6);
+  border-bottom: 1.5px solid var(--color-line-ink);
 }
 .dx-title {
+  max-width: 22ch;
   font-family: var(--font-display);
-  font-size: clamp(1.7rem, 3.8vw, 2.5rem);
-  line-height: 1.15;
-  letter-spacing: -0.015em;
+  font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
   color: var(--color-text-primary);
   margin: 0 0 var(--space-3);
   text-wrap: balance;
@@ -58,11 +92,11 @@
   gap: var(--space-5);
   max-width: 76ch;
   margin: 0 0 var(--space-8);
-  padding: var(--space-5) var(--space-6);
-  background: var(--color-bg-card);
-  border: var(--figure-border, 1px solid var(--color-border));
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-md);
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 .dx-answer > p {
   margin: 0;
@@ -72,11 +106,17 @@
 }
 .dx-facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
-  gap: var(--space-3) var(--space-6);
+  grid-template-columns: 1fr;
+  gap: 0;
   margin: 0;
+  border-top: 1px solid var(--color-border);
 }
 .dx-facts > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) minmax(0, 3fr);
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
   min-width: 0;
 }
 .dx-facts dt {
@@ -118,8 +158,8 @@
   display: block;
   width: 100%;
   height: auto;
-  border: var(--figure-border, 1px solid var(--color-border));
-  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-line-ink);
+  border-radius: 0;
   background: var(--color-bg-card);
 }
 .dx-figure figcaption {
@@ -132,9 +172,10 @@
 .dx-toc {
   max-width: 72ch;
   margin: 0 0 var(--space-8);
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--color-border);
-  background: var(--color-bg-subtle);
+  padding: 0 0 var(--space-4);
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: none;
 }
 .dx-toc-title {
   margin: 0 0 var(--space-2);
@@ -298,9 +339,6 @@
 }
 
 @media (max-width: 640px) {
-  .dx-answer {
-    padding: var(--space-4);
-  }
   .dx-body table {
     font-size: 0.875rem;
   }

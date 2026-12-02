@@ -182,6 +182,18 @@ $related = array_values(array_filter(array_map(static fn(string $r) => isset($re
                 <p class="dx-meta"><?= $p['kind'] === 'software' ? 'Open-source software' : 'Project documentation' ?> · <?= $minutes ?> min read · updated <time datetime="<?= $esc($p['modified']) ?>"><?= date('F j, Y', strtotime($p['modified'])) ?></time></p>
             </header>
 
+            <?php if (count($toc) > 3): ?>
+            <nav class="dx-toc" aria-label="On this page">
+                <p class="dx-toc-title">On this page</p>
+                <ol>
+                    <?php foreach ($toc as $t): ?>
+                    <li><a href="#<?= $esc($t['id']) ?>"><?= $esc($t['label']) ?></a></li>
+                    <?php endforeach; ?>
+                    <?php if (!empty($p['faq'])): ?><li><a href="#faq">Quick answers</a></li><?php endif; ?>
+                </ol>
+            </nav>
+            <?php endif; ?>
+
             <div class="dx-answer">
                 <?= $render($p['answer']) ?>
                 <?php if ($facts): ?>
@@ -205,18 +217,6 @@ $related = array_values(array_filter(array_map(static fn(string $r) => isset($re
                 <img src="<?= $esc($cover['src']) ?>" alt="<?= $esc($cover['alt']) ?>" width="<?= $cover['width'] ?>" height="<?= $cover['height'] ?>" loading="lazy" decoding="async">
                 <?php if (!empty($cover['caption'])): ?><figcaption><?= $esc($cover['caption']) ?></figcaption><?php endif; ?>
             </figure>
-            <?php endif; ?>
-
-            <?php if (count($toc) > 3): ?>
-            <nav class="dx-toc" aria-label="On this page">
-                <p class="dx-toc-title">On this page</p>
-                <ol>
-                    <?php foreach ($toc as $t): ?>
-                    <li><a href="#<?= $esc($t['id']) ?>"><?= $esc($t['label']) ?></a></li>
-                    <?php endforeach; ?>
-                    <?php if (!empty($p['faq'])): ?><li><a href="#faq">Quick answers</a></li><?php endif; ?>
-                </ol>
-            </nav>
             <?php endif; ?>
 
             <div class="ui-rich-content dx-body">

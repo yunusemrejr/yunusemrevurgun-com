@@ -19,7 +19,7 @@ ui_render_head(
         </section>
 
         <!-- Socials -->
-        <section class="ui-section">
+        <section class="ui-section comedy-record">
             <h2 class="ui-section-subtitle">Socials</h2>
             <div class="comedy-socials">
                 <a class="comedy-social-card" href="https://www.tiktok.com/@showerthoughtsamp" target="_blank" rel="noopener">
@@ -33,8 +33,9 @@ ui_render_head(
         </section>
 
         <!-- Memes -->
-        <section class="ui-section">
+        <section class="ui-section comedy-record">
             <h2 class="ui-section-subtitle">Memes</h2>
+            <div class="comedy-record-body">
             <div class="ui-media-intro"><p>Load the animated collection when you’re ready.</p><button class="ui-btn ui-btn-primary" type="button" data-load-memes>Load memes</button></div>
             <div class="comedy-memes">
                 <div class="tenor-gif-embed" data-postid="10218248190964058871" data-share-method="host" data-aspect-ratio="1" data-width="100%"><a href="https://tenor.com/view/10218248190964058871" target="_blank" rel="noopener noreferrer">View this meme on Tenor ↗</a></div>
@@ -43,6 +44,7 @@ ui_render_head(
                 <div class="tenor-gif-embed" data-postid="4871515084258742720" data-share-method="host" data-aspect-ratio="1.05508" data-width="100%"><a href="https://tenor.com/view/4871515084258742720" target="_blank" rel="noopener noreferrer">View this meme on Tenor ↗</a></div>
                 <div class="tenor-gif-embed" data-postid="14578253283354428711" data-share-method="host" data-aspect-ratio="0.98996" data-width="100%"><a href="https://tenor.com/view/14578253283354428711" target="_blank" rel="noopener noreferrer">View this meme on Tenor ↗</a></div>
                 <div class="tenor-gif-embed" data-postid="7328295092409424487" data-share-method="host" data-aspect-ratio="0.803213" data-width="100%"><a href="https://tenor.com/view/7328295092409424487" target="_blank" rel="noopener noreferrer">View this meme on Tenor ↗</a></div>
+            </div>
             </div>
         </section>
     </main>
