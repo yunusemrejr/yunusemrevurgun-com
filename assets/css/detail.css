@@ -420,112 +420,6 @@ select.ui-input {
   color: var(--color-text-secondary);
 }
 
-/* The photo sits in a stone mat; the border is outside the clipping box, so the neighbouring
-   slides never show through it. */
-.ui-slideshow-viewport {
-  border: 8px solid var(--color-bg-card);
-  border-radius: 22px;
-  background: var(--pine-900);
-  box-shadow:
-    0 0 0 1px rgba(28, 43, 32, 0.1),
-    var(--shadow-md);
-}
-
-.ui-slideshow-arrow {
-  border: 1.5px solid var(--color-line-ink);
-  border-radius: 50%;
-  color: var(--ink);
-  background: var(--key-face);
-  box-shadow:
-    inset 0 0 0 2.5px rgba(var(--rim), 0.72),
-    inset 0 0 0 3.5px var(--key-dish),
-    0 1.5px 0 var(--key-chamfer),
-    0 3px 0 var(--color-shade),
-    0 9px 12px -8px rgba(16, 26, 19, 0.5);
-  transition: transform 220ms var(--press), box-shadow 160ms ease, background-color 160ms ease;
-}
-
-.ui-slideshow-arrow:hover,
-.ui-slideshow-arrow:focus-visible {
-  color: var(--ink);
-  background: var(--key-face-hover);
-}
-
-.ui-slideshow-arrow:active {
-  transform: translateY(3px);
-  box-shadow: inset 0 2px 3px rgba(28, 43, 32, 0.18), 0 0 0 var(--color-shade);
-}
-
-.ui-slideshow-arrow svg {
-  width: 22px;
-  height: 22px;
-}
-
-/* The caption runs under the photo, not across the arrows: counter plate, then the title. */
-.ui-slideshow-meta {
-  justify-content: flex-start;
-  align-items: center;
-  gap: 12px;
-  margin: 16px calc(48px + var(--space-3)) 0;
-  padding: 0;
-}
-
-.ui-slideshow-counter {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 11px 5px;
-  border-radius: 7px;
-  background: var(--color-pine);
-  color: #eef0ec;
-  font: var(--label);
-  letter-spacing: 0.12em;
-  box-shadow:
-    inset 0 0 0 1px rgba(var(--rim), 0.1),
-    inset 0 1px 0 rgba(var(--rim), 0.18),
-    0 2px 0 rgba(16, 26, 19, 0.38);
-}
-
-.ui-slideshow-of {
-  color: var(--fog-300);
-}
-
-.ui-slideshow-caption {
-  min-width: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  text-align: left;
-  white-space: normal;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-.ui-slideshow-caption:empty {
-  display: none;
-}
-
-@media (max-width: 600px) {
-  .ui-slideshow-meta {
-    margin-inline: calc(40px + var(--space-2));
-  }
-
-  .ui-slideshow-viewport {
-    border-width: 5px;
-    border-radius: 16px;
-  }
-}
-
-@media (max-width: 420px) {
-  .ui-slideshow-meta {
-    flex-direction: row;
-    align-items: center;
-    margin-inline: calc(36px + var(--space-2));
-  }
-}
-
 /* ===== ARTICLE END: share keys ======================================================== */
 /* The rule above the bar is a scale: a hairline with a tick every 10px and a longer one every 50. */
 .ui-share-bar,
@@ -1196,7 +1090,6 @@ select.ui-input {
   .ui-share-key:active,
   .ui-project-links .ui-case-link:hover,
   .ui-project-links .ui-case-link:active,
-  .ui-slideshow-arrow:active,
   .ui-captcha-refresh:active,
   .ui-captcha-refresh:hover svg,
   .ui-avatar-bezel:hover::before,
@@ -1215,7 +1108,6 @@ select.ui-input {
 /* Windows high contrast drops backgrounds and shadows: keys and plates keep a border. */
 @media (forced-colors: active) {
   .ui-share-key,
-  .ui-slideshow-counter,
   .ui-captcha-question,
   .ui-avatar-bezel,
   .ui-tech-tag,

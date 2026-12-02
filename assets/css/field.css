@@ -851,11 +851,6 @@ select.ui-input {
   background: var(--color-bg-card) !important;
 }
 
-/* Gallery slideshow */
-.ui-slideshow-arrow {
-  border-radius: var(--radius-md);
-}
-
 /* ===== RICH CONTENT (blog posts, updates — including archived production posts) ===== */
 /* Arbitrary author-written HTML lands here, so every element the sanitizer
    permits gets a considered style: p, headings, lists, blockquote, code, pre,
