@@ -88,7 +88,7 @@ ui_render_head(
     $extraMeta
 );
 ?>
-<body>
+<body class="ui-reading-post">
 <div class="ui-page">
     <?php ui_render_navbar('Journal'); ?>
 
@@ -96,18 +96,11 @@ ui_render_head(
         <section class="ui-section">
             <p class="ui-eyebrow">Journal</p>
             <h1 class="ui-section-title"><?= htmlspecialchars($post['title']) ?></h1>
-            <p class="ui-section-text"><a href="<?= FULL_BASE_PATH ?>about">Yunus Emre Vurgun</a> · <?= $readingTime ?> min read<br>Published <?= date('F j, Y', strtotime($post['created_at'] ?? 'now')) ?><?= $modifiedDate !== $publishedDate ? ' · updated ' . date('F j, Y', strtotime($post['updated_at'])) : '' ?></p>
         </section>
 
-        <section class="ui-section">
-            <article>
-                <?php if (!empty($post['featured_image'])): ?>
-                    <figure class="ui-figure" style="margin-bottom: var(--space-6);">
-                        <img src="<?= htmlspecialchars(seo_asset_url((string)$post['featured_image'])) ?>" alt="<?= htmlspecialchars($post['title']) ?>">
-                    </figure>
-                <?php endif; ?>
-                <div class="ui-rich-content"><?= ui_sanitize_html($post['content'] ?? '') ?></div>
-            </article>
+        <section class="ui-section ui-reading-layout">
+            <aside class="ui-reading-rail">
+                <p class="ui-section-text"><a href="<?= FULL_BASE_PATH ?>about">Yunus Emre Vurgun</a> · <?= $readingTime ?> min read<br>Published <?= date('F j, Y', strtotime($post['created_at'] ?? 'now')) ?><?= $modifiedDate !== $publishedDate ? ' · updated ' . date('F j, Y', strtotime($post['updated_at'])) : '' ?></p>
             <nav class="ui-share-bar" aria-label="Post actions">
                 <a class="ui-share-back" href="<?= FULL_BASE_PATH ?>blog"><span aria-hidden="true">←</span> Back to Blog</a>
                 <div class="ui-share-keys" role="group" aria-labelledby="shareLabel">
@@ -117,6 +110,15 @@ ui_render_head(
                     <button class="ui-share-key" type="button" onclick="navigator.clipboard.writeText('<?= htmlspecialchars($postUrl, ENT_QUOTES) ?>');this.lastElementChild.textContent='Copied';this.classList.add('is-done');"><?= Socials::iconSvg('link', 'ui-share-icon') ?><span>Copy link</span></button>
                 </div>
             </nav>
+            </aside>
+            <article>
+                <?php if (!empty($post['featured_image'])): ?>
+                    <figure class="ui-figure" style="margin-bottom: var(--space-6);">
+                        <img src="<?= htmlspecialchars(seo_asset_url((string)$post['featured_image'])) ?>" alt="<?= htmlspecialchars($post['title']) ?>">
+                    </figure>
+                <?php endif; ?>
+                <div class="ui-rich-content"><?= ui_sanitize_html($post['content'] ?? '') ?></div>
+            </article>
         </section>
 
         <?php

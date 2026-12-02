@@ -62,7 +62,7 @@ $pageMeta = [
 
 ui_render_head($title, $description, $pageMeta);
 ?>
-<body>
+<body class="ui-reading-update">
 <div class="ui-page">
     <?php ui_render_navbar('Journal'); ?>
 

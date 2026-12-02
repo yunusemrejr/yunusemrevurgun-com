@@ -14,12 +14,19 @@ ui_render_head('Privacy Policy | Yunus Emre Vurgun', 'Privacy policy for yunusem
             <p class="ui-section-text">Last updated: <?= date('F j, Y', (int)filemtime(__FILE__)) ?></p>
         </section>
         <section class="ui-section">
+            <nav class="ui-section-nav" aria-label="Section navigation">
+                <ul>
+                    <li><a href="#information-we-collect">Information We Collect</a></li>
+                    <li><a href="#how-we-use-data">How We Use Data</a></li>
+                    <li><a href="#your-rights">Your Rights</a></li>
+                </ul>
+            </nav>
             <article class="ui-rich-content">
-                <h2>Information We Collect</h2>
+                <h2 id="information-we-collect">Information We Collect</h2>
                 <p>We collect technical usage data (IP, browser/device details, timestamps, referrer) and contact form submissions (name, email, message).</p>
-                <h2>How We Use Data</h2>
+                <h2 id="how-we-use-data">How We Use Data</h2>
                 <p>Data is used to operate and secure the site, improve performance, and respond to inquiries.</p>
-                <h2>Your Rights</h2>
+                <h2 id="your-rights">Your Rights</h2>
                 <p>You may request access, correction, or deletion of your personal data through the contact page.</p>
             </article>
         </section>

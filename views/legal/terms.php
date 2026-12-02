@@ -14,12 +14,19 @@ ui_render_head('Terms of Use | Yunus Emre Vurgun', 'Terms of use for yunusemrevu
             <p class="ui-section-text">Last updated: <?= date('F j, Y', (int)filemtime(__FILE__)) ?></p>
         </section>
         <section class="ui-section">
+            <nav class="ui-section-nav" aria-label="Section navigation">
+                <ul>
+                    <li><a href="#agreement">Agreement</a></li>
+                    <li><a href="#intellectual-property">Intellectual Property</a></li>
+                    <li><a href="#limitations">Limitations</a></li>
+                </ul>
+            </nav>
             <article class="ui-rich-content">
-                <h2>Agreement</h2>
+                <h2 id="agreement">Agreement</h2>
                 <p>By using this website, you agree to these terms and applicable laws.</p>
-                <h2>Intellectual Property</h2>
+                <h2 id="intellectual-property">Intellectual Property</h2>
                 <p>Site content, media, and code are protected and may not be reused without permission.</p>
-                <h2>Limitations</h2>
+                <h2 id="limitations">Limitations</h2>
                 <p>This site is provided as-is. The owner is not liable for indirect damages from site use.</p>
             </article>
         </section>
