@@ -123,6 +123,16 @@ ui_render_head(
                 </div>
             <?php endif; ?>
         </section>
+        <?php if (!empty($travelLocations)): ?>
+        <section class="ui-section atlas-places">
+            <h2>Visited places</h2>
+            <ul>
+                <?php foreach ($travelLocations as $location): ?>
+                <li><?= htmlspecialchars((string)($location['city'] ?? '')) ?><?= !empty($location['city']) && !empty($location['country']) ? ', ' : '' ?><?= htmlspecialchars((string)($location['country'] ?? '')) ?></li>
+                <?php endforeach; ?>
+            </ul>
+        </section>
+        <?php endif; ?>
     </main>
 
     <?php ui_render_footer('footer-left'); ?>

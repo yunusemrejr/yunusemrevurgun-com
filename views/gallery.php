@@ -23,9 +23,9 @@ foreach ($albumData as $album) {
     }
 }
 
-// If no albums exist at all, fall back to single slideshow (backward compatible)
-$useSingleSlideshow = !$hasAlbums && !$hasUnassigned;
-if ($useSingleSlideshow) {
+// If no albums exist at all, fall back to single grid (backward compatible)
+$useSingleGrid = !$hasAlbums && !$hasUnassigned;
+if ($useSingleGrid) {
     $images = $gallery->getAllImages(false);
 }
 
@@ -46,41 +46,26 @@ $galleryMeta = $galleryItems !== [] ? [seo_collection_graph('Gallery', 'gallery'
 $galleryFresh = seo_newest_stamp($galleryImages, ['uploaded_at']);
 if ($galleryFresh !== null) $galleryMeta['date_modified'] = $galleryFresh;
 
-// One slideshow per set. "Untitled" is the upload default, not a caption, so it is not shown; the
-// alt text then names the set and the position instead.
-$renderSlideshow = static function (array $set, string $setName): void {
+// One grid of photographs per set; the viewer (assets/js/gallery-viewer.js) opens them on the same page. "Untitled" is the
+// upload default, not a caption, so it is not shown; the alt text then names the set and the position instead.
+$renderAlbumGrid = static function (array $set, string $setName, int $eager): void {
     $total = count($set);
     $captionOf = static function (array $image): string {
         $title = trim((string)($image['title'] ?? ''));
         return strcasecmp($title, 'Untitled') === 0 ? '' : $title;
     };
     ?>
-                    <div class="ui-slideshow" data-slideshow data-count="<?= $total ?>">
-                        <div class="ui-slideshow-stage">
-                            <button type="button" class="ui-slideshow-arrow ui-slideshow-prev" data-slideshow-prev aria-label="Previous image">
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            </button>
-                            <div class="ui-slideshow-viewport">
-                                <div class="ui-slideshow-track">
-                                    <?php foreach (array_values($set) as $i => $image):
-                                        $file = 'uploads/gallery/' . ltrim((string)($image['filename'] ?? ''), '/');
-                                        $caption = $captionOf($image);
-                                        $alt = $caption !== '' ? $caption : $setName . ', photo ' . ($i + 1) . ' of ' . $total;
-                                        ?>
-                                        <figure class="ui-slideshow-slide" data-title="<?= htmlspecialchars($caption) ?>">
-                                            <img class="ui-slideshow-image" src="<?= htmlspecialchars(FULL_BASE_PATH . $file) ?>"<?= ui_image_size_attrs($file) ?> alt="<?= htmlspecialchars($alt) ?>" loading="<?= $i === 0 ? 'eager' : 'lazy' ?>" decoding="async">
-                                        </figure>
-                                    <?php endforeach; ?>
-                                </div>
-                            </div>
-                            <button type="button" class="ui-slideshow-arrow ui-slideshow-next" data-slideshow-next aria-label="Next image">
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            </button>
-                        </div>
-                        <div class="ui-slideshow-meta">
-                            <span class="ui-slideshow-counter"><span data-slideshow-current>1</span><span class="ui-slideshow-of">/ <?= $total ?></span></span>
-                            <span class="ui-slideshow-caption" data-slideshow-caption><?= htmlspecialchars($captionOf($set[array_key_first($set)] ?? [])) ?></span>
-                        </div>
+                    <div class="atlas-gallery-grid">
+                        <?php foreach (array_values($set) as $i => $image):
+                            $file = 'uploads/gallery/' . ltrim((string)($image['filename'] ?? ''), '/');
+                            $caption = $captionOf($image);
+                            $alt = $caption !== '' ? $caption : $setName . ', photo ' . ($i + 1) . ' of ' . $total;
+                        ?>
+                        <figure>
+                            <a href="<?= htmlspecialchars(FULL_BASE_PATH . $file) ?>" data-gallery-photo><img src="<?= htmlspecialchars(FULL_BASE_PATH . $file) ?>"<?= ui_image_size_attrs($file) ?> alt="<?= htmlspecialchars($alt) ?>" loading="<?= $i < $eager ? 'eager' : 'lazy' ?>" decoding="async"></a>
+                            <?php if ($caption !== ''): ?><figcaption><?= htmlspecialchars($caption) ?></figcaption><?php endif; ?>
+                        </figure>
+                        <?php endforeach; ?>
                     </div>
     <?php
 };
@@ -96,12 +81,6 @@ ui_render_head(
     <?php ui_render_navbar('Gallery'); ?>
 
     <main class="ui-main" id="main-content" tabindex="-1">
-        <noscript><style>
-            /* Without JavaScript the sets degrade to plain stacked figures. */
-            .ui-slideshow-track { display: block; }
-            .ui-slideshow-slide { display: block; margin-bottom: var(--space-4); }
-            .ui-slideshow-arrow, .ui-slideshow-meta { display: none; }
-        </style></noscript>
     <?php ui_render_scene_band(); ?>
         <section class="ui-section">
             <p class="ui-eyebrow">Archive</p>
@@ -109,20 +88,21 @@ ui_render_head(
             <p class="ui-section-text">Photos and moments captured over time. Use the arrows or arrow keys to move through the set.</p>
         </section>
 
-        <?php if ($useSingleSlideshow): ?>
-            <!-- Backward compatible: single slideshow when no albums exist -->
-            <section class="ui-section">
+        <?php if ($useSingleGrid): ?>
+            <!-- Backward compatible: single grid when no albums exist -->
+            <section class="ui-section atlas-gallery-album atlas-gallery-album--plain" data-gallery-album data-album-name="Gallery">
                 <?php if (empty($images)): ?>
-                    <div class="ui-empty">No gallery images available yet.</div>
+                    <div class="ui-empty">No gallery images available yet. Explore <a href="<?= FULL_BASE_PATH ?>travel">travel</a> and <a href="<?= FULL_BASE_PATH ?>videos">videos</a>.</div>
                 <?php else: ?>
-                    <?php $renderSlideshow($images, 'Gallery'); ?>
+                    <?php $renderAlbumGrid($images, 'Gallery', 4); ?>
                 <?php endif; ?>
             </section>
         <?php else: ?>
             <!-- Album-based grouping -->
+            <?php $eagerPhotos = 4; ?>
             <?php foreach ($albumData as $album): ?>
                 <?php if ($album['image_count'] > 0): ?>
-                <section class="ui-section">
+                <section class="ui-section atlas-gallery-album" data-gallery-album data-album-name="<?= htmlspecialchars((string)$album['name']) ?>">
                     <div class="ui-album-header">
                         <h2 class="ui-album-title"><?= htmlspecialchars($album['name']) ?></h2>
                         <span class="ui-album-count"><?= (int)$album['image_count'] ?> <?= (int)$album['image_count'] === 1 ? 'photo' : 'photos' ?></span>
@@ -130,10 +110,28 @@ ui_render_head(
                         <p class="ui-album-description"><?= htmlspecialchars($album['description']) ?></p>
                         <?php endif; ?>
                     </div>
-                    <?php $renderSlideshow($album['images'], (string)$album['name']); ?>
+                    <?php $renderAlbumGrid($album['images'], (string)$album['name'], $eagerPhotos); $eagerPhotos = 0; ?>
                 </section>
                 <?php endif; ?>
             <?php endforeach; ?>
+        <?php endif; ?>
+        <?php if ($galleryItems !== []): ?>
+        <dialog class="atlas-viewer" data-gallery-viewer aria-label="Photo viewer">
+            <p class="atlas-viewer-status"><span data-viewer-count aria-live="polite"></span> <span class="atlas-viewer-album" data-viewer-album></span></p>
+            <button type="button" class="atlas-viewer-button atlas-viewer-close" data-viewer-close aria-label="Close viewer">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+            <button type="button" class="atlas-viewer-button atlas-viewer-prev" data-viewer-prev aria-label="Previous photo">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <figure class="atlas-viewer-figure">
+                <img data-viewer-image width="1600" height="1200" alt="" decoding="async">
+                <figcaption data-viewer-caption hidden></figcaption>
+            </figure>
+            <button type="button" class="atlas-viewer-button atlas-viewer-next" data-viewer-next aria-label="Next photo">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+        </dialog>
         <?php endif; ?>
     </main>
 
@@ -141,6 +139,7 @@ ui_render_head(
 </div>
 
 <?php ui_render_tracker_codes(dirname(__DIR__)); ?>
+<script data-cfasync="false" src="<?= FULL_BASE_PATH ?>assets/js/gallery-viewer.js?v=<?= filemtime(__DIR__ . '/../assets/js/gallery-viewer.js') ?>" defer></script>
 
 </body>
 </html>
