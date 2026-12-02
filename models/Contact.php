@@ -170,6 +170,22 @@ class Contact {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /**
+     * Message counts per status in one query: ['new' => n, 'read' => n, 'replied' => n].
+     * A row with no status counts as 'new', the column's default. Works on MySQL and SQLite.
+     */
+    public function countByStatus(): array {
+        $counts = ['new' => 0, 'read' => 0, 'replied' => 0];
+        $query = "SELECT COALESCE(NULLIF(status, ''), 'new') AS message_status, COUNT(*) AS total
+                  FROM contact_messages GROUP BY message_status";
+        $stmt = $this->db->prepare($query);
+        $stmt->execute();
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $counts[(string)$row['message_status']] = (int)$row['total'];
+        }
+        return $counts;
+    }
+
     public function markAsRead($id) {
         $query = "UPDATE contact_messages SET status = 'read' WHERE id = :id";
         $stmt = $this->db->prepare($query);

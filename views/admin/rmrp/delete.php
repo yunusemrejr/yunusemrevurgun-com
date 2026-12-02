@@ -1,5 +1,9 @@
 <?php
 require_once dirname(__DIR__, 3) . '/config/setPath.php';
+require_once __DIR__ . '/../partials/helpers.php';
+
+// Changes data: anything but POST is refused (405 + Allow) before any other work.
+adminRequirePost();
 
 // Prevent direct access to this file
 if (basename($_SERVER['PHP_SELF']) === basename(__FILE__)) {

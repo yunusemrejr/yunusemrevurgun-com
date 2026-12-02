@@ -1,115 +1,79 @@
 <?php
 require_once dirname(__DIR__, 3) . '/config/setPath.php';
-
-if (basename($_SERVER['PHP_SELF']) === basename(__FILE__)) {
-    header('Location: ' . FULL_BASE_PATH);
-    exit;
-}
-
 require_once dirname(__DIR__, 3) . '/global.php';
 restrictDirectAccess();
-?>
-<?php
-require_once __DIR__ . '/../../../global.php';
 verifyAdminAction();
-require_once __DIR__ . '/../../../models/Auth.php';
-require_once __DIR__ . '/../../../models/Tracker.php';
+require_once dirname(__DIR__, 3) . '/models/Auth.php';
+require_once dirname(__DIR__, 3) . '/models/Tracker.php';
+require_once dirname(__DIR__, 3) . '/includes/csrf.php';
+require_once __DIR__ . '/../partials/helpers.php';
 Auth::checkLogin();
 
 $tracker = new Tracker();
+$listUrl = FULL_BASE_PATH . 'admin/tracker-codes';
 
-// Handle form submission
+$error = '';
+$form = ['name' => '', 'code' => '', 'is_active' => 1];
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $data = [
-        'name' => trim($_POST['name'] ?? ''),
-        'code' => trim($_POST['code'] ?? ''),
-        'is_active' => isset($_POST['is_active']) ? 1 : 0
+    $form = [
+        'name' => trim((string)($_POST['name'] ?? '')),
+        'code' => trim((string)($_POST['code'] ?? '')),
+        'is_active' => isset($_POST['is_active']) ? 1 : 0,
     ];
-
-    if ($data['name'] === '' || $data['code'] === '') {
-        $_SESSION['error'] = "Name and code are required.";
-    } elseif ($tracker->createTrackerCode($data)) {
-        $_SESSION['success'] = "Tracker code created successfully.";
-        // Use proper admin path with FULL_BASE_PATH
-        header("Location: " . FULL_BASE_PATH . "admin/tracker-codes");
-        exit();
+    if (!CSRFProtection::validateToken($_POST['csrf_token'] ?? '')) {
+        $error = 'Your security token expired. Reload the page and try again.';
+    } elseif ($form['name'] === '' || $form['code'] === '') {
+        $error = 'Add a name and the tracking code.';
+    } elseif ($tracker->createTrackerCode($form)) {
+        adminFlash('success', 'Tracker code created.');
+        header('Location: ' . $listUrl, true, 303);
+        exit;
     } else {
-        $_SESSION['error'] = "Failed to create tracker code.";
+        $error = 'The tracker code could not be saved.';
     }
 }
-?>
-<?php
-// Set page title
-$page = "tracker-codes-create";
-$pageTitle = "Add Tracker Code";
-// Include header
-ob_start();
-?>
-<div class="admin-page-header">
-            <div class="admin-page-heading">
-                <h1 class="admin-page-title"><?= htmlspecialchars($pageTitle) ?></h1>
-                <p class="admin-page-subtitle">Create a new analytics or tracking code</p>
-            </div>
-            <div class="admin-page-actions">
-                <a href="<?= FULL_BASE_PATH ?>admin/tracker-codes" class="admin-btn admin-btn-secondary">
-                    <i class="bi bi-arrow-left me-2"></i>Back to Tracker Codes
-                </a>
-            </div>
-        </div>
-<?php
-$pageHeader = ob_get_clean();
+$nameInvalid = $error !== '' && $form['name'] === '' && $_SERVER['REQUEST_METHOD'] === 'POST';
+$codeInvalid = $error !== '' && $form['code'] === '' && $_SERVER['REQUEST_METHOD'] === 'POST';
+
+$page = 'tracker-codes-create';
+$pageTitle = 'Add Tracker Code';
+$actionButton = '<a href="' . adminH($listUrl) . '" class="admin-btn"><i class="bi bi-arrow-left" aria-hidden="true"></i>All tracker codes</a>';
 include __DIR__ . '/../includes/header.php';
 ?>
 
-
-
-        <?php if (isset($_SESSION['error'])): ?>
-            <div class="admin-alert admin-alert-danger">
-                <i class="bi bi-exclamation-triangle me-2"></i>
-                <?= htmlspecialchars($_SESSION['error']); unset($_SESSION['error']); ?>
-            </div>
-        <?php endif; ?>
+<?php if ($error !== ''): ?>
+    <div class="admin-alert admin-alert-danger" id="formError" role="alert"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span><?= adminH($error) ?></span></div>
+<?php endif; ?>
 
         <div class="admin-card admin-form-card">
-            <div class="admin-card-header">
-                <h5 class="admin-card-title">
-                    <i class="bi bi-code-slash me-2"></i>Tracker Code Details
-                </h5>
-            </div>
-            <div class="admin-card-body">
-                <form method="post" action="" class="admin-form">
-                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
+            <form method="post" action="" class="admin-form" novalidate>
+                <?= adminCsrfField() ?>
 
-                    <div class="admin-form-group">
-                        <label for="name" class="admin-form-label">Name</label>
-                        <input type="text" class="admin-form-control" id="name" name="name" placeholder="e.g., Google Analytics, Facebook Pixel" required>
-                        <div class="admin-form-text">Enter a descriptive name for this tracker code</div>
-                    </div>
+                <div class="admin-form-group">
+                    <label for="name" class="admin-form-label">Name</label>
+                    <input type="text" class="admin-form-control<?= $nameInvalid ? ' is-invalid' : '' ?>" id="name" name="name" value="<?= adminH($form['name']) ?>" placeholder="e.g. Google Analytics" maxlength="120" required aria-describedby="nameHelp<?= $nameInvalid ? ' formError' : '' ?>"<?= $nameInvalid ? ' aria-invalid="true"' : '' ?>>
+                    <div class="admin-form-text" id="nameHelp">A name you will recognise in this list.</div>
+                </div>
 
-                    <div class="admin-form-group">
-                        <label for="code" class="admin-form-label">Tracking Code</label>
-                        <textarea class="admin-form-control" id="code" name="code" rows="8" placeholder="Paste the full tracking code snippet here..." required></textarea>
-                        <div class="admin-form-text">Paste the complete tracking code snippet (script tags included)</div>
-                    </div>
+                <div class="admin-form-group">
+                    <label for="code" class="admin-form-label">Tracking code</label>
+                    <textarea class="admin-form-control admin-code-field<?= $codeInvalid ? ' is-invalid' : '' ?>" id="code" name="code" rows="8" spellcheck="false" placeholder="Paste the full snippet, script tags included" required aria-describedby="codeHelp<?= $codeInvalid ? ' formError' : '' ?>"<?= $codeInvalid ? ' aria-invalid="true"' : '' ?>><?= adminH($form['code']) ?></textarea>
+                    <div class="admin-form-text" id="codeHelp">Runs on every public page while the code is active.</div>
+                </div>
 
-                    <div class="admin-form-group">
-                        <div class="admin-form-check">
-                            <input type="checkbox" class="admin-form-check-input" id="is_active" name="is_active" checked>
-                            <label class="admin-form-check-label" for="is_active">Active</label>
-                        </div>
-                        <div class="admin-form-text">Uncheck to disable this tracking code without deleting it</div>
+                <div class="admin-form-group">
+                    <div class="admin-form-check">
+                        <input type="checkbox" class="admin-form-check-input" id="is_active" name="is_active" value="1"<?= $form['is_active'] ? ' checked' : '' ?>>
+                        <label class="admin-form-check-label" for="is_active">Active</label>
                     </div>
+                </div>
 
-                    <div class="admin-form-actions">
-                        <button type="submit" class="admin-btn admin-btn-primary">
-                            <i class="bi bi-check-circle me-2"></i>Save Tracker Code
-                        </button>
-                        <a href="<?= FULL_BASE_PATH ?>admin/tracker-codes" class="admin-btn admin-btn-secondary">
-                            Cancel
-                        </a>
-                    </div>
-                </form>
-            </div>
+                <div class="admin-form-actions">
+                    <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i>Add tracker code</button>
+                    <a href="<?= adminH($listUrl) ?>" class="admin-btn">Cancel</a>
+                </div>
+            </form>
         </div>
 
 <?php include __DIR__ . '/../includes/footer.php'; ?>

@@ -15,6 +15,8 @@ verifyAdminAction();
 require_once __DIR__ . '/../../../models/Auth.php';
 require_once __DIR__ . '/../../../models/Portfolio.php';
 Auth::checkLogin();
+require_once __DIR__ . '/../partials/helpers.php';
+require_once __DIR__ . '/../../../includes/csrf.php';
 
 // Get project ID from URL
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
@@ -31,7 +33,9 @@ $success = false;
 $error = '';
 
 // Process form submission
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['csrf_token']) && hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !CSRFProtection::validateToken($_POST['csrf_token'] ?? '')) {
+    $error = 'Your security token expired. Reload the page and try again.';
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Handle delete submission first
     if (isset($_POST['delete']) && !empty($_POST['delete'])) {
         $portfolio->deleteProject((int)$_POST['delete']);
@@ -116,21 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['csrf_token']) && hash
 $page = "portfolio-edit";
 $pageTitle = "Edit Portfolio Project";
 // Header row: title and subtitle on the left, the way back on the right (same as Create Update).
-ob_start();
-?>
-<div class="admin-page-header">
-            <div class="admin-page-heading">
-                <h1 class="admin-page-title"><?= htmlspecialchars($pageTitle) ?></h1>
-                <p class="admin-page-subtitle">Change a project in the public archive</p>
-            </div>
-            <div class="admin-page-actions">
-                <a href="<?= FULL_BASE_PATH ?>admin/portfolio" class="admin-btn admin-btn-secondary">
-                    <i class="bi bi-arrow-left me-2"></i>Back to Projects
-                </a>
-            </div>
-        </div>
-<?php
-$pageHeader = ob_get_clean();
+$actionButton = '<a href="' . adminH(FULL_BASE_PATH . 'admin/portfolio') . '" class="admin-btn"><i class="bi bi-arrow-left" aria-hidden="true"></i>All projects</a>';
 include __DIR__ . '/../includes/header.php';
 ?>
 
@@ -138,27 +128,27 @@ include __DIR__ . '/../includes/header.php';
         <div class="portfolio-admin-form-container">
 
             <?php if ($success): ?>
-                <div class="portfolio-admin-alert portfolio-admin-alert-success" role="alert">
-                    <i class="bi bi-check-circle"></i>
+                <div class="admin-alert admin-alert-success" role="status">
+                    <i class="bi bi-check-circle" aria-hidden="true"></i>
                     <span>Project updated successfully!</span>
                 </div>
             <?php endif; ?>
 
             <?php if ($error): ?>
-                <div class="portfolio-admin-alert portfolio-admin-alert-danger" role="alert">
-                    <i class="bi bi-exclamation-circle"></i>
-                    <span><?= htmlspecialchars($error) ?></span>
+                <div class="admin-alert admin-alert-danger" id="formError" role="alert">
+                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                    <span><?= adminH($error) ?></span>
                 </div>
             <?php endif; ?>
 
             <div class="portfolio-admin-form">
 
                 <form method="POST" enctype="multipart/form-data">
-                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
+                    <?= adminCsrfField() ?>
 
                     <div class="portfolio-admin-form-group">
                         <label for="title" class="portfolio-admin-form-label">Title</label>
-                        <input type="text" class="portfolio-admin-form-control" id="title" name="title" value="<?= htmlspecialchars($project['title']) ?>" required>
+                        <input type="text" class="portfolio-admin-form-control" id="title" name="title"<?= $error ? ' aria-invalid="true" aria-describedby="formError"' : '' ?> value="<?= htmlspecialchars($project['title']) ?>" required>
                     </div>
 
                     <div class="portfolio-admin-form-group">
@@ -202,27 +192,23 @@ include __DIR__ . '/../includes/header.php';
                         <label for="image" class="portfolio-admin-form-label">Project Image</label>
                         <?php if (!empty($project['image'])): ?>
                             <div class="portfolio-admin-image-preview">
-                                <img src="<?= FULL_BASE_PATH ?><?= htmlspecialchars($project['image']) ?>" alt="Project Image" class="portfolio-image-preview">
+                                <img src="<?= adminH(FULL_BASE_PATH . $project['image']) ?>" alt="Current project image" class="portfolio-image-preview">
                             </div>
                         <?php endif; ?>
                         <input type="file" class="portfolio-admin-form-control" id="image" name="image" accept="image/*">
                         <div class="portfolio-admin-form-text">Leave empty to keep the current image.</div>
                     </div>
 
-                    <div class="portfolio-admin-btn-group">
-                        <button type="submit" class="portfolio-admin-btn portfolio-admin-btn-primary">
-                            <i class="bi bi-check-circle me-2"></i>Update Project
+                    <div class="admin-form-actions">
+                        <button type="submit" class="admin-btn admin-btn-primary">
+                            <i class="bi bi-check-lg" aria-hidden="true"></i>Save changes
                         </button>
                     </div>
                 </form>
 
-                <form method="POST" class="portfolio-admin-btn-group" onsubmit="return confirm('Are you sure you want to delete this project?');" style="margin-top: 1rem;">
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
-                    <input type="hidden" name="delete" value="<?= $id ?>">
-                    <button type="submit" class="portfolio-admin-btn portfolio-admin-btn-danger">
-                        <i class="bi bi-trash me-2"></i>Delete Project
-                    </button>
-                </form>
+                <div class="admin-form-actions">
+                    <?= adminDeleteForm(FULL_BASE_PATH . 'admin/portfolio/edit?id=' . $id, ['delete' => $id], 'this project', 'Delete project') ?>
+                </div>
             </div>
         </div>
 

@@ -8,29 +8,31 @@ if (basename($_SERVER['PHP_SELF']) === basename(__FILE__)) {
 
 require_once dirname(__DIR__, 3) . '/global.php';
 restrictDirectAccess();
-?>
-<?php
-require_once __DIR__ . '/../../../global.php';
 verifyAdminAction();
-require_once __DIR__ . '/../../../models/Auth.php';
-require_once __DIR__ . '/../../../models/Updates.php';
+require_once dirname(__DIR__, 3) . '/models/Auth.php';
+require_once dirname(__DIR__, 3) . '/models/Updates.php';
 require_once dirname(__DIR__, 3) . '/services/MastodonService.php';
+require_once dirname(__DIR__, 3) . '/services/BlueskyService.php';
+require_once __DIR__ . '/../partials/helpers.php';
 Auth::checkLogin();
 
 $updates = new Updates();
-$success = false;
 $error = '';
+$titleInvalid = false;
 
 // Process form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
-        http_response_code(403);
-        $error = 'Invalid security token. Please refresh and try again.';
-    } elseif (isset($_POST['auto_save']) && $_POST['auto_save'] === '1') {
+    if (!isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], (string)($_POST['csrf_token'] ?? ''))) {
+        adminFlash('error', 'Invalid security token. Please refresh and try again.');
+        header('Location: ' . FULL_BASE_PATH . 'admin/updates/create');
+        exit;
+    }
+    if (isset($_POST['auto_save']) && $_POST['auto_save'] === '1') {
         header('Content-Type: application/json');
         echo json_encode(['status' => 'success', 'message' => 'Draft cached locally']);
         exit;
-    } else {
+    }
+
     $title = trim((string)($_POST['title'] ?? ''));
     $content = trim((string)($_POST['content'] ?? ''));
     $date = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($_POST['date'] ?? '')) ? $_POST['date'] : date('Y-m-d');
@@ -39,6 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($title === '') {
         $error = 'Title is required.';
+        $titleInvalid = true;
     }
 
     $data = [
@@ -55,7 +58,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $result = $updates->createUpdate($data);
             if ($result) {
-                $success = true;
                 $flashSuccess = [];
                 $flashError = [];
 
@@ -136,20 +138,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
 
                 if ($flashSuccess) {
-                    $_SESSION['success'] = 'Update created and published to ' . implode(' and ', $flashSuccess) . '.';
+                    adminFlash('success', 'Update created and published to ' . implode(' and ', $flashSuccess) . '.');
                 }
                 if ($flashError) {
-                    $_SESSION['error'] = 'Update saved, but cross-posting failed: ' . implode(' | ', $flashError);
+                    adminFlash('error', 'Update saved, but cross-posting failed: ' . implode(' | ', $flashError));
                 }
                 if (!$flashSuccess && !$flashError) {
-                    $_SESSION['success'] = 'Update created successfully.';
+                    adminFlash('success', 'Update created successfully.');
                 }
-                // Redirect to updates list after successful creation
                 header('Location: ' . FULL_BASE_PATH . 'admin/updates');
                 exit;
-            } else {
-                $error = 'Failed to create update.';
             }
+            $error = 'Failed to create update.';
         } catch (Exception $e) {
             if (getenv('MODE') === 'development') {
                 error_log("Updates create error: " . $e->getMessage());
@@ -157,185 +157,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'An error occurred while creating the update.';
         }
     }
-    }
 }
-?>
-<?php
-// Set page title
-$page = "updates-create";
-$pageTitle = "Create Update";
-// Include header
+
+$page = 'updates-create';
+$pageTitle = 'Create Update';
+$pageHeader = '<div class="admin-page-header"><div class="admin-page-actions">'
+    . '<a href="' . adminH(FULL_BASE_PATH . 'admin/updates') . '" class="admin-btn admin-btn-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back to Updates</a>'
+    . '</div></div>';
+
+$pageScripts = '';
 ob_start();
 ?>
-<div class="admin-page-header">
-            <div class="admin-page-heading">
-                <h1 class="admin-page-title"><?= htmlspecialchars($pageTitle) ?></h1>
-                <p class="admin-page-subtitle">Add a new site update or announcement</p>
-            </div>
-            <div class="admin-page-actions">
-                <a href="<?= FULL_BASE_PATH ?>admin/updates" class="admin-btn admin-btn-secondary">
-                    <i class="bi bi-arrow-left me-2"></i>Back to Updates
-                </a>
-            </div>
-        </div>
-<?php
-$pageHeader = ob_get_clean();
-include __DIR__ . '/../includes/header.php';
-?>
-
-
-
-
-        <?php if ($error): ?>
-            <div class="admin-alert admin-alert-danger">
-                <i class="bi bi-exclamation-triangle me-2"></i>
-                <?= htmlspecialchars($error) ?>
-            </div>
-        <?php endif; ?>
-
-        <div class="admin-card admin-form-card">
-            <div class="admin-card-header">
-                <h5 class="admin-card-title">
-                    <i class="bi bi-bell me-2"></i>Update Details
-                </h5>
-            </div>
-            <div class="admin-card-body">
-                <form method="POST" class="admin-form">
-                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
-
-                    <div class="admin-form-group">
-                        <label for="title" class="admin-form-label">Title</label>
-                        <input type="text" class="admin-form-control" id="title" name="title" placeholder="Enter update title" required>
-                    </div>
-
-                    <div class="admin-form-group">
-                        <label for="content" class="admin-form-label">Description</label>
-                        <div class="updates-md-editor">
-                            <div class="updates-md-toolbar" role="toolbar" aria-label="Formatting toolbar">
-                                <button type="button" data-md="bold" title="Bold" aria-label="Bold"><i class="bi bi-type-bold"></i></button>
-                                <button type="button" data-md="italic" title="Italic" aria-label="Italic"><i class="bi bi-type-italic"></i></button>
-                                <button type="button" data-md="link" title="Insert link" aria-label="Insert link"><i class="bi bi-link-45deg"></i></button>
-                                <span class="updates-md-sep" aria-hidden="true"></span>
-                                <button type="button" data-md="heading" title="Heading" aria-label="Heading"><i class="bi bi-heading"></i></button>
-                                <button type="button" data-md="bullet" title="Bullet list" aria-label="Bullet list"><i class="bi bi-list-ul"></i></button>
-                                <button type="button" data-md="quote" title="Quote" aria-label="Quote"><i class="bi bi-quote"></i></button>
-                                <span class="updates-md-sep" aria-hidden="true"></span>
-                                <button type="button" data-md="code" title="Inline code" aria-label="Inline code"><i class="bi bi-code-slash"></i></button>
-                                <button type="button" data-md="hr" title="Horizontal rule" aria-label="Horizontal rule"><i class="bi bi-hr"></i></button>
-                            </div>
-                            <textarea class="admin-form-control" id="content" name="content" rows="10" placeholder="Write your update in markdown — **bold**, *italic*, [links](https://…), lists, quotes, headings."></textarea>
-                            <div class="updates-md-preview" aria-live="polite"></div>
-                        </div>
-                        <div class="updates-md-help">
-                            Markdown supported: <code>**bold**</code>, <code>*italic*</code>, <code>[label](https://…)</code>,
-                            <code># Heading</code>, <code>- list</code>, <code>&gt; quote</code>, <code>`code`</code>.
-                            Single Enter = line skip, blank line = new paragraph. Links open in a new tab.
-                        </div>
-                    </div>
-
-                    <div class="admin-form-group">
-                        <label for="date" class="admin-form-label">Date</label>
-                        <input type="date" class="admin-form-control" id="date" name="date" value="<?= date('Y-m-d') ?>">
-                    </div>
-
-                    <div class="admin-form-group">
-                        <label for="category" class="admin-form-label">Category</label>
-                        <input type="text" class="admin-form-control" id="category" name="category" placeholder="e.g., Work, Education, Personal">
-                        <div class="admin-form-text">Optional: Categorize this update</div>
-                    </div>
-
-                    <div class="admin-form-group">
-                        <label for="importance" class="admin-form-label">Importance</label>
-                        <select class="admin-form-control" id="importance" name="importance">
-                            <option value="low">Low</option>
-                            <option value="medium" selected>Medium</option>
-                            <option value="high">High</option>
-                        </select>
-                        <div class="admin-form-text">Set the importance level for this update</div>
-                    </div>
-
-                    <div class="admin-form-group">
-                        <label class="admin-form-label">Mastodon cross-posting</label>
-                        <div class="admin-form-check" style="margin-bottom: 0.75rem;">
-                            <input type="checkbox" id="post_to_mastodon" name="post_to_mastodon" value="1" checked class="admin-form-check-input">
-                            <label for="post_to_mastodon" class="admin-form-check-label">Post to Mastodon</label>
-                        </div>
-                        <div id="mastodonOptions">
-                            <div class="admin-form-group">
-                                <label for="mastodon_visibility" class="admin-form-label">Visibility</label>
-                                <select class="admin-form-control" id="mastodon_visibility" name="mastodon_visibility">
-                                    <option value="public">Public</option>
-                                    <option value="unlisted">Unlisted</option>
-                                    <option value="private">Private (followers only)</option>
-                                </select>
-                            </div>
-                            <div class="admin-form-group">
-                                <label class="admin-form-label">Mastodon preview</label>
-                                <div class="admin-mastodon-preview" id="mastodonPreview" data-limit="500">—</div>
-                                <div class="admin-form-text" id="mastodonCharCount"></div>
-                            </div>
-                        </div>
-                        <div class="admin-form-text">The update is always saved on the website first. If Mastodon is unavailable, the post can be retried later from the Updates list.</div>
-                    </div>
-
-                    <div class="admin-form-group">
-                        <label class="admin-form-label">Bluesky cross-posting</label>
-                        <div class="admin-form-check" style="margin-bottom: 0.75rem;">
-                            <input type="checkbox" id="post_to_bluesky" name="post_to_bluesky" value="1" checked class="admin-form-check-input">
-                            <label for="post_to_bluesky" class="admin-form-check-label">Post to Bluesky</label>
-                        </div>
-                        <div id="blueskyOptions">
-                            <div class="admin-form-group">
-                                <label class="admin-form-label">Bluesky preview</label>
-                                <div class="admin-mastodon-preview" id="blueskyPreview" data-limit="300">—</div>
-                                <div class="admin-form-text" id="blueskyCharCount"></div>
-                            </div>
-                        </div>
-                        <div class="admin-form-text">The update is always saved on the website first. If Bluesky is unavailable, the post can be retried later from the Updates list.</div>
-                    </div>
-
-                    <div class="admin-form-actions">
-                        <button type="submit" class="admin-btn admin-btn-primary">
-                            <i class="bi bi-check-circle me-2"></i>Create Update
-                        </button>
-                        <a href="<?= FULL_BASE_PATH ?>admin/updates" class="admin-btn admin-btn-secondary">
-                            Cancel
-                        </a>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-
-
-     <?php
-$pageScripts = '
-<style>
-.admin-mastodon-preview {
-  background: var(--color-bg-subtle);
-  border: 1px solid var(--color-border);
-  padding: 12px 14px;
-  font-size: 0.875rem;
-  color: var(--color-ink-body);
-  white-space: pre-wrap;
-  word-break: break-word;
-  min-height: 70px;
-  margin-top: 6px;
-}
-.admin-mastodon-preview.is-over {
-  border-color: var(--color-danger);
-  color: var(--color-danger);
-}
-</style>
 <script>
-(function() {
+(function () {
     "use strict";
     var titleEl = document.getElementById("title");
     var contentEl = document.getElementById("content");
-    var postChk = document.getElementById("post_to_mastodon");
-    var optionsEl = document.getElementById("mastodonOptions");
-    var postBsky = document.getElementById("post_to_bluesky");
-    var optionsBsky = document.getElementById("blueskyOptions");
+    var postMastodon = document.getElementById("post_to_mastodon");
+    var mastodonOptions = document.getElementById("mastodonOptions");
+    var postBluesky = document.getElementById("post_to_bluesky");
+    var blueskyOptions = document.getElementById("blueskyOptions");
     // Canonical base matches Updates::canonicalUpdateUrl() (production domain).
     var CANONICAL_BASE = "https://yunusemrevurgun.com/updates/";
 
@@ -357,6 +198,7 @@ $pageScripts = '
     }
 
     function renderPreview(previewEl, countEl, checked, limit) {
+        if (!previewEl || !countEl) return;
         if (!checked) {
             previewEl.textContent = "—";
             countEl.textContent = "";
@@ -376,38 +218,157 @@ $pageScripts = '
     }
 
     function renderAll() {
-        renderPreview(
-            document.getElementById("mastodonPreview"),
-            document.getElementById("mastodonCharCount"),
-            postChk ? postChk.checked : false,
-            parseInt((document.getElementById("mastodonPreview") || {}).getAttribute ? (document.getElementById("mastodonPreview").getAttribute("data-limit") || "500") : "500", 10)
-        );
-        renderPreview(
-            document.getElementById("blueskyPreview"),
-            document.getElementById("blueskyCharCount"),
-            postBsky ? postBsky.checked : false,
-            parseInt((document.getElementById("blueskyPreview") || {}).getAttribute ? (document.getElementById("blueskyPreview").getAttribute("data-limit") || "300") : "300", 10)
-        );
+        var mPreview = document.getElementById("mastodonPreview");
+        var bPreview = document.getElementById("blueskyPreview");
+        renderPreview(mPreview, document.getElementById("mastodonCharCount"),
+            postMastodon ? postMastodon.checked : false,
+            parseInt(mPreview ? mPreview.getAttribute("data-limit") : "500", 10) || 500);
+        renderPreview(bPreview, document.getElementById("blueskyCharCount"),
+            postBluesky ? postBluesky.checked : false,
+            parseInt(bPreview ? bPreview.getAttribute("data-limit") : "300", 10) || 300);
     }
 
-    if (postChk && optionsEl) {
-        postChk.addEventListener("change", function() {
-            optionsEl.style.display = postChk.checked ? "" : "none";
+    if (postMastodon && mastodonOptions) {
+        postMastodon.addEventListener("change", function () {
+            mastodonOptions.hidden = !postMastodon.checked;
             renderAll();
         });
-        optionsEl.style.display = postChk.checked ? "" : "none";
+        mastodonOptions.hidden = !postMastodon.checked;
     }
-    if (postBsky && optionsBsky) {
-        postBsky.addEventListener("change", function() {
-            optionsBsky.style.display = postBsky.checked ? "" : "none";
+    if (postBluesky && blueskyOptions) {
+        postBluesky.addEventListener("change", function () {
+            blueskyOptions.hidden = !postBluesky.checked;
             renderAll();
         });
-        optionsBsky.style.display = postBsky.checked ? "" : "none";
+        blueskyOptions.hidden = !postBluesky.checked;
     }
     if (titleEl) titleEl.addEventListener("input", renderAll);
     if (contentEl) contentEl.addEventListener("input", renderAll);
     renderAll();
 })();
-</script>';
-include __DIR__ . '/../includes/footer.php';
+</script>
+<?php
+$pageScripts = ob_get_clean();
+
+include __DIR__ . '/../includes/header.php';
 ?>
+
+<?php if ($error !== '' && !$titleInvalid): ?>
+    <div class="admin-alert admin-alert-danger" role="alert"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span><?= adminH($error) ?></span></div>
+<?php endif; ?>
+
+<form method="POST" class="admin-form updates-form" action="<?= adminH(FULL_BASE_PATH . 'admin/updates/create') ?>">
+    <input type="hidden" name="csrf_token" value="<?= adminH($_SESSION['csrf_token']) ?>">
+
+    <section class="admin-card updates-panel updates-main" aria-labelledby="content-heading">
+        <div class="admin-card-header"><h2 class="admin-card-title" id="content-heading">Content</h2></div>
+        <div class="admin-card-body">
+            <div class="admin-form-group">
+                <label for="title" class="admin-form-label">Title</label>
+                <input type="text" class="admin-form-control" id="title" name="title" placeholder="Enter update title" required<?= $titleInvalid ? ' aria-invalid="true" aria-describedby="title-error"' : '' ?>>
+                <?php if ($titleInvalid): ?><div class="field-error" id="title-error"><?= adminH($error) ?></div><?php endif; ?>
+            </div>
+
+            <div class="admin-form-group">
+                <label for="content" class="admin-form-label">Description</label>
+                <div class="updates-md-editor">
+                    <div class="updates-md-toolbar" role="toolbar" aria-label="Formatting toolbar">
+                        <button type="button" data-md="bold" title="Bold" aria-label="Bold"><i class="bi bi-type-bold" aria-hidden="true"></i></button>
+                        <button type="button" data-md="italic" title="Italic" aria-label="Italic"><i class="bi bi-type-italic" aria-hidden="true"></i></button>
+                        <button type="button" data-md="link" title="Insert link" aria-label="Insert link"><i class="bi bi-link-45deg" aria-hidden="true"></i></button>
+                        <span class="updates-md-sep" aria-hidden="true"></span>
+                        <button type="button" data-md="heading" title="Heading" aria-label="Heading"><i class="bi bi-heading" aria-hidden="true"></i></button>
+                        <button type="button" data-md="bullet" title="Bullet list" aria-label="Bullet list"><i class="bi bi-list-ul" aria-hidden="true"></i></button>
+                        <button type="button" data-md="quote" title="Quote" aria-label="Quote"><i class="bi bi-quote" aria-hidden="true"></i></button>
+                        <span class="updates-md-sep" aria-hidden="true"></span>
+                        <button type="button" data-md="code" title="Inline code" aria-label="Inline code"><i class="bi bi-code-slash" aria-hidden="true"></i></button>
+                        <button type="button" data-md="hr" title="Horizontal rule" aria-label="Horizontal rule"><i class="bi bi-hr" aria-hidden="true"></i></button>
+                    </div>
+                    <textarea class="admin-form-control updates-source" id="content" name="content" rows="12" aria-describedby="content-help" placeholder="Write your update in markdown: **bold**, *italic*, [links](https://…), lists, quotes, headings."></textarea>
+                    <div class="updates-md-preview" aria-live="polite"></div>
+                </div>
+                <div class="updates-md-help" id="content-help">
+                    Markdown: <code>**bold**</code> <code>*italic*</code> <code>[label](https://…)</code>
+                    <code># Heading</code> <code>- list</code> <code>&gt; quote</code> <code>`code`</code>.
+                    A line break is a line skip; a blank line starts a new paragraph. Links open in a new tab.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="admin-card updates-panel updates-side" aria-labelledby="publish-heading">
+        <div class="admin-card-header"><h2 class="admin-card-title" id="publish-heading">Publishing</h2></div>
+        <div class="admin-card-body">
+            <div class="admin-form-group">
+                <label for="date" class="admin-form-label">Date</label>
+                <input type="date" class="admin-form-control" id="date" name="date" value="<?= adminH(date('Y-m-d')) ?>">
+            </div>
+
+            <div class="admin-form-group">
+                <label for="category" class="admin-form-label">Category</label>
+                <input type="text" class="admin-form-control" id="category" name="category" placeholder="e.g. Work, Education, Personal" aria-describedby="category-help">
+                <div class="admin-form-text" id="category-help">Optional.</div>
+            </div>
+
+            <div class="admin-form-group">
+                <label for="importance" class="admin-form-label">Importance</label>
+                <select class="admin-form-control" id="importance" name="importance" aria-describedby="importance-help">
+                    <option value="low">Low</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="high">High</option>
+                </select>
+                <div class="admin-form-text" id="importance-help">How prominent this update is.</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="admin-card updates-panel updates-cross" aria-labelledby="cross-heading">
+        <div class="admin-card-header"><h2 class="admin-card-title" id="cross-heading">Cross-posting</h2></div>
+        <div class="admin-card-body updates-cross-grid">
+            <div class="updates-network">
+                <div class="admin-form-check">
+                    <input type="checkbox" id="post_to_mastodon" name="post_to_mastodon" value="1" checked class="admin-form-check-input">
+                    <label for="post_to_mastodon" class="admin-form-check-label">Post to Mastodon</label>
+                </div>
+                <div id="mastodonOptions">
+                    <div class="admin-form-group">
+                        <label for="mastodon_visibility" class="admin-form-label">Visibility</label>
+                        <select class="admin-form-control" id="mastodon_visibility" name="mastodon_visibility">
+                            <option value="public">Public</option>
+                            <option value="unlisted">Unlisted</option>
+                            <option value="private">Private (followers only)</option>
+                        </select>
+                    </div>
+                    <div class="admin-form-group">
+                        <span class="admin-form-label" id="mastodonPreviewLabel">Mastodon preview</span>
+                        <div class="updates-preview" id="mastodonPreview" data-limit="500" aria-labelledby="mastodonPreviewLabel">—</div>
+                        <div class="admin-form-text" id="mastodonCharCount"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="updates-network">
+                <div class="admin-form-check">
+                    <input type="checkbox" id="post_to_bluesky" name="post_to_bluesky" value="1" checked class="admin-form-check-input">
+                    <label for="post_to_bluesky" class="admin-form-check-label">Post to Bluesky</label>
+                </div>
+                <div id="blueskyOptions">
+                    <div class="admin-form-group">
+                        <span class="admin-form-label" id="blueskyPreviewLabel">Bluesky preview</span>
+                        <div class="updates-preview" id="blueskyPreview" data-limit="300" aria-labelledby="blueskyPreviewLabel">—</div>
+                        <div class="admin-form-text" id="blueskyCharCount"></div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="admin-form-text updates-cross-note">The update is always saved on the website first. A failed post can be retried later from the Updates list.</p>
+        </div>
+    </section>
+
+    <div class="admin-form-actions updates-actions">
+        <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-check-circle" aria-hidden="true"></i>Create update</button>
+        <a href="<?= adminH(FULL_BASE_PATH . 'admin/updates') ?>" class="admin-btn admin-btn-secondary">Cancel</a>
+    </div>
+</form>
+
+<?php include __DIR__ . '/../includes/footer.php'; ?>

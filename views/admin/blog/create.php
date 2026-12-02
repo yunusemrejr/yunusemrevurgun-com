@@ -21,6 +21,7 @@ verifyAdminAction();
 require_once __DIR__ . '/../../../models/Auth.php';
 require_once __DIR__ . '/../../../models/Blog.php';
 Auth::checkLogin();
+require_once __DIR__ . '/../partials/helpers.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $csrfToken = $_POST['csrf_token'] ?? '';
@@ -98,21 +99,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // Set page title
 $page = "blog-create";
 $pageTitle = "Create Blog Post";
+$actionButton = '<a class="admin-btn" href="' . adminH(FULL_BASE_PATH . 'admin/blog') . '"><i class="bi bi-arrow-left" aria-hidden="true"></i>All posts</a>';
 // Include header
 include __DIR__ . '/../includes/header.php';
 ?>
 
     <div class="blog-admin-form-container">
         <?php if (isset($error)): ?>
-            <div class="blog-admin-alert blog-admin-alert-danger"><?= htmlspecialchars($error) ?></div>
+            <div class="admin-alert admin-alert-danger" id="formError" role="alert"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span><?= adminH($error) ?></span></div>
         <?php endif; ?>
 
         <form method="POST" action="<?=  FULL_BASE_PATH ?>admin/blog/create" enctype="multipart/form-data" class="blog-admin-form admin-form">
-            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
+            <?= adminCsrfField() ?>
 
             <div class="blog-admin-form-group">
                 <label for="title" class="blog-admin-form-label">Title</label>
-                <input type="text" class="blog-admin-form-control" id="title" name="title" required>
+                <input type="text" class="blog-admin-form-control" id="title" name="title"<?= !empty($error) ? ' aria-invalid="true" aria-describedby="formError"' : '' ?> required>
             </div>
 
             <div class="blog-admin-form-group">
@@ -122,38 +124,38 @@ include __DIR__ . '/../includes/header.php';
             </div>
 
             <div class="blog-admin-form-group">
-                <label class="blog-admin-form-label">Content</label>
-                <div class="blog-admin-editor-toolbar">
+                <label class="blog-admin-form-label" id="contentLabel">Content</label>
+                <div class="blog-admin-editor-toolbar" role="toolbar" aria-label="Formatting">
                     <div class="btn-group">
-                        <button type="button" data-command="bold" title="Bold">
-                            <i class="bi bi-type-bold"></i>
+                        <button type="button" data-command="bold" title="Bold" aria-label="Bold">
+                            <i class="bi bi-type-bold" aria-hidden="true"></i>
                         </button>
-                        <button type="button" data-command="italic" title="Italic">
-                            <i class="bi bi-type-italic"></i>
+                        <button type="button" data-command="italic" title="Italic" aria-label="Italic">
+                            <i class="bi bi-type-italic" aria-hidden="true"></i>
                         </button>
-                        <button type="button" data-command="underline" title="Underline">
-                            <i class="bi bi-type-underline"></i>
+                        <button type="button" data-command="underline" title="Underline" aria-label="Underline">
+                            <i class="bi bi-type-underline" aria-hidden="true"></i>
                         </button>
                     </div>
                     <div class="btn-group">
-                        <button type="button" data-command="insertUnorderedList" title="Bullet List">
-                            <i class="bi bi-list-ul"></i>
+                        <button type="button" data-command="insertUnorderedList" title="Bullet List" aria-label="Bullet List">
+                            <i class="bi bi-list-ul" aria-hidden="true"></i>
                         </button>
-                        <button type="button" data-command="insertOrderedList" title="Numbered List">
-                            <i class="bi bi-list-ol"></i>
+                        <button type="button" data-command="insertOrderedList" title="Numbered List" aria-label="Numbered List">
+                            <i class="bi bi-list-ol" aria-hidden="true"></i>
                         </button>
                     </div>
                     <div class="btn-group">
-                        <button type="button" data-command="createLink" title="Insert Link">
-                            <i class="bi bi-link"></i>
+                        <button type="button" data-command="createLink" title="Insert Link" aria-label="Insert Link">
+                            <i class="bi bi-link" aria-hidden="true"></i>
                         </button>
-                        <button type="button" data-command="insertImage" title="Insert Image">
-                            <i class="bi bi-image"></i>
+                        <button type="button" data-command="insertImage" title="Insert Image" aria-label="Insert Image">
+                            <i class="bi bi-image" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
-                <div contenteditable="true" class="blog-admin-content-editor" id="content" data-placeholder="Start writing your blog post..."></div>
-                <textarea name="content" id="hidden-content" style="display: none;" aria-hidden="true"></textarea>
+                <div contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="contentLabel" class="blog-admin-content-editor" id="content" data-placeholder="Start writing your blog post..."></div>
+                <textarea name="content" id="hidden-content" hidden aria-hidden="true"></textarea>
             </div>
 
             <div class="blog-admin-form-group">
@@ -190,13 +192,13 @@ include __DIR__ . '/../includes/header.php';
             </div>
 
             <div class="blog-admin-form-group">
-                <label class="blog-admin-form-label">Preview</label>
-                <div class="blog-admin-preview" id="preview"></div>
+                <span class="blog-admin-form-label" id="previewLabel">Preview</span>
+                <div class="blog-admin-preview" id="preview" role="region" aria-labelledby="previewLabel"></div>
             </div>
 
-            <div class="blog-admin-btn-group">
-                <button type="submit" class="blog-admin-btn blog-admin-btn-primary">Create Post</button>
-                <a href="<?=  FULL_BASE_PATH ?>admin/blog" class="blog-admin-btn blog-admin-btn-secondary">Cancel</a>
+            <div class="admin-form-actions">
+                <button type="submit" class="admin-btn admin-btn-primary">Create post</button>
+                <a href="<?=  FULL_BASE_PATH ?>admin/blog" class="admin-btn">Cancel</a>
             </div>
         </form>
     </div>

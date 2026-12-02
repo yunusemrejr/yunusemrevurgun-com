@@ -1,0 +1,56 @@
+/* Socials admin: one row per profile, the brand icon first. Shell, buttons, tables and dialogs come from admin-space.css,
+   admin-lists.css and admin.css; this sheet adds the profile row, the inactive state and the icon picker. */
+
+body.admin-container .soc-entry { display: flex; align-items: center; gap: 12px; min-width: 0; }
+body.admin-container .soc-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--adm-line);
+  border-radius: var(--adm-r-control);
+  background: var(--adm-panel-quiet);
+  color: var(--adm-ink);
+}
+body.admin-container .soc-icon svg { width: 18px; height: 18px; }
+body.admin-container .soc-text { display: flex; flex-direction: column; min-width: 0; }
+body.admin-container .soc-name { color: var(--adm-ink); font-family: var(--font-label); font-size: var(--text-base); font-weight: 600; }
+body.admin-container .soc-handle { color: var(--adm-ink-3); font-size: var(--text-xs); overflow-wrap: anywhere; }
+body.admin-container .soc-url {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--adm-ink);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  text-decoration: none;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+body.admin-container .soc-url:hover { color: var(--adm-action); text-decoration: underline; text-underline-offset: 2px; }
+body.admin-container .soc-sort { font-variant-numeric: tabular-nums; }
+
+/* Inactive profiles recede; the status badge still says it in words. */
+body.admin-container tr.is-inactive > td { color: var(--adm-ink-3); }
+body.admin-container tr.is-inactive .soc-name,
+body.admin-container tr.is-inactive .soc-url { color: var(--adm-ink-3); }
+body.admin-container tr.is-inactive .soc-icon { color: var(--adm-ink-3); }
+
+/* Icon picker: the select and a live preview side by side. */
+body.admin-container .soc-icon-picker { display: flex; align-items: center; gap: 12px; }
+body.admin-container .soc-icon-picker select { flex: 1; min-width: 0; }
+body.admin-container .soc-icon-preview {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--adm-line);
+  border-radius: var(--adm-r-control);
+  background: var(--adm-panel-quiet);
+  color: var(--adm-ink);
+}
+body.admin-container .soc-icon-preview svg { width: 22px; height: 22px; }

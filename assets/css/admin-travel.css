@@ -1,8 +1,4 @@
-/*
-================================================================================
-ADMIN TRAVEL PAGE — DARK THEME
-================================================================================
-*/
+/* Travel: the photo modals and the location summary. */
 
 /* ===== PHOTO GRID IN MODAL ===== */
 .admin-photos-modal-content {
@@ -77,3 +73,11 @@ ADMIN TRAVEL PAGE — DARK THEME
 .admin-table code {
   color: var(--color-ink-body);
 }
+
+.travel-summary strong { color: var(--adm-ink); font-variant-numeric: tabular-nums; }
+#photoUploadProgress { display: none; }
+.travel-existing { margin-top: var(--space-lg); }
+.travel-existing .admin-section-title { font-size: var(--text-sm); }
+#photoGrid { margin-top: var(--space-md); }
+#galleryPickerGrid { margin-top: 0; }
+.travel-picker-content { max-width: 720px; }

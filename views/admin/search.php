@@ -26,7 +26,7 @@ $search = new Search();
 // Perform search based on type with admin mode enabled
 $results = [];
 $page = "search";
-$pageTitle = "Search Results";
+$pageTitle = "Search";
 
 $totalResults = 0;
 
@@ -65,153 +65,62 @@ if (!empty($query) && strlen($query) >= 2) {
 
 // Include admin header
 include __DIR__ . '/includes/header.php';
+
+$searchTypes = ['all' => 'All', 'blog' => 'Blog', 'updates' => 'Updates', 'portfolio' => 'Portfolio'];
+$searchGroups = [
+    'blog' => ['title' => 'Blog posts', 'live' => 'is_published', 'on' => 'Published', 'off' => 'Draft', 'view' => fn($r) => isset($r['slug']) ? FULL_BASE_PATH . 'blog/' . rawurlencode($r['slug']) : null],
+    'updates' => ['title' => 'Updates', 'live' => 'is_published', 'on' => 'Published', 'off' => 'Draft', 'view' => fn($r) => FULL_BASE_PATH . 'updates'],
+    'portfolio' => ['title' => 'Portfolio', 'live' => 'is_visible', 'on' => 'Visible', 'off' => 'Hidden', 'view' => fn($r) => FULL_BASE_PATH . 'portfolio'],
+];
+$e = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 ?>
-    <div class="admin-card">
-        <div class="admin-card-body">
-            <?php if (empty($query) || strlen($query) < 2): ?>
-                <div class="admin-alert admin-alert-info">
-                    <i class="bi bi-info-circle"></i>
-                    Please enter a search term with at least 2 characters.
-                </div>
-            <?php elseif ($totalResults === 0): ?>
-                <div class="admin-alert admin-alert-warning">
-                    <i class="bi bi-exclamation-triangle"></i>
-                    No results found for "<?= htmlspecialchars($query) ?>".
-                </div>
-            <?php else: ?>
-                <div style="margin-bottom: var(--space-lg);">
-                    <p style="margin-bottom: var(--space-md); color: var(--admin-text-primary); font-family: var(--admin-font-body);">Found <?= $totalResults ?> result<?= $totalResults !== 1 ? 's' : '' ?> for "<?= htmlspecialchars($query) ?>"</p>
-                    
-                    <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-lg);">
-                        <a href="<?= FULL_BASE_PATH ?>admin/search?q=<?= urlencode($query) ?>" class="admin-btn admin-btn-secondary admin-btn-sm <?= $type === 'all' ? 'active' : '' ?>" style="<?= $type === 'all' ? 'background: var(--admin-accent-subtle); border-color: var(--admin-accent);' : '' ?>">All</a>
-                        <a href="<?= FULL_BASE_PATH ?>admin/search?q=<?= urlencode($query) ?>&type=blog" class="admin-btn admin-btn-secondary admin-btn-sm <?= $type === 'blog' ? 'active' : '' ?>" style="<?= $type === 'blog' ? 'background: var(--admin-accent-subtle); border-color: var(--admin-accent);' : '' ?>">Blog</a>
-                        <a href="<?= FULL_BASE_PATH ?>admin/search?q=<?= urlencode($query) ?>&type=updates" class="admin-btn admin-btn-secondary admin-btn-sm <?= $type === 'updates' ? 'active' : '' ?>" style="<?= $type === 'updates' ? 'background: var(--admin-accent-subtle); border-color: var(--admin-accent);' : '' ?>">Updates</a>
-                        <a href="<?= FULL_BASE_PATH ?>admin/search?q=<?= urlencode($query) ?>&type=portfolio" class="admin-btn admin-btn-secondary admin-btn-sm <?= $type === 'portfolio' ? 'active' : '' ?>" style="<?= $type === 'portfolio' ? 'background: var(--admin-accent-subtle); border-color: var(--admin-accent);' : '' ?>">Portfolio</a>
-                    </div>
-                </div>
-                
-                <?php if ($type === 'all' || $type === 'blog'): ?>
-                    <?php if (!empty($results['blog'])): ?>
-                        <h2 style="font-family: var(--admin-font-display); font-weight: 500; color: var(--admin-text-primary); margin-bottom: var(--space-md); font-size: 1.25rem;">Blog Posts</h2>
-                        <div class="admin-list admin-table-scroll">
-                            <table class="admin-table">
-                                <thead>
-                                    <tr>
-                                        <th>Title</th>
-                                        <th>Status</th>
-                                        <th>Created</th>
-                                        <th>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php foreach ($results['blog'] as $post): ?>
-                                        <tr>
-                                            <td><?= htmlspecialchars($post['title']) ?></td>
-                                            <td>
-                                                <?php if (isset($post['is_published']) && $post['is_published']): ?>
-                                                    <span class="admin-badge admin-badge-success">Published</span>
-                                                <?php else: ?>
-                                                    <span class="admin-badge admin-badge-warning">Draft</span>
-                                                <?php endif; ?>
-                                            </td>
-                                            <td class="admin-nowrap"><?= !empty($post['created_at']) ? date('M j, Y', strtotime($post['created_at'])) : 'N/A' ?></td>
-                                            <td>
-                                                <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;">
-                                                    <a href="<?= $post['url'] ?>" class="admin-btn admin-btn-primary admin-btn-sm">Edit</a>
-                                                    <?php if (isset($post['slug'])): ?>
-                                                        <a href="<?= FULL_BASE_PATH ?>blog/<?= $post['slug'] ?>" class="admin-btn admin-btn-secondary admin-btn-sm" target="_blank">View</a>
-                                                    <?php endif; ?>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                    <?php endif; ?>
-                <?php endif; ?>
-                
-                <?php if ($type === 'all' || $type === 'updates'): ?>
-                    <?php if (!empty($results['updates'])): ?>
-                        <h2 style="font-family: var(--admin-font-display); font-weight: 500; color: var(--admin-text-primary); margin-bottom: var(--space-md); margin-top: var(--space-lg); font-size: 1.25rem;">Updates</h2>
-                        <div class="admin-list admin-table-scroll">
-                            <table class="admin-table">
-                                <thead>
-                                    <tr>
-                                        <th>Title</th>
-                                        <th>Status</th>
-                                        <th>Created</th>
-                                        <th>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php foreach ($results['updates'] as $update): ?>
-                                        <tr>
-                                            <td><?= htmlspecialchars($update['title']) ?></td>
-                                            <td>
-                                                <?php if (isset($update['is_published']) && $update['is_published']): ?>
-                                                    <span class="admin-badge admin-badge-success">Published</span>
-                                                <?php else: ?>
-                                                    <span class="admin-badge admin-badge-warning">Draft</span>
-                                                <?php endif; ?>
-                                            </td>
-                                            <td class="admin-nowrap"><?= !empty($update['created_at']) ? date('M j, Y', strtotime($update['created_at'])) : 'N/A' ?></td>
-                                            <td>
-                                                <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;">
-                                                    <a href="<?= $update['url'] ?>" class="admin-btn admin-btn-primary admin-btn-sm">Edit</a>
-                                                    <a href="<?= FULL_BASE_PATH ?>updates" class="admin-btn admin-btn-secondary admin-btn-sm" target="_blank">View</a>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                    <?php endif; ?>
-                <?php endif; ?>
-                
-                <?php if ($type === 'all' || $type === 'portfolio'): ?>
-                    <?php if (!empty($results['portfolio'])): ?>
-                        <h2 style="font-family: var(--admin-font-display); font-weight: 500; color: var(--admin-text-primary); margin-bottom: var(--space-md); margin-top: var(--space-lg); font-size: 1.25rem;">Portfolio Items</h2>
-                        <div class="admin-list admin-table-scroll">
-                            <table class="admin-table">
-                                <thead>
-                                    <tr>
-                                        <th>Title</th>
-                                        <th>Status</th>
-                                        <th>Created</th>
-                                        <th>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php foreach ($results['portfolio'] as $item): ?>
-                                        <tr>
-                                            <td><?= htmlspecialchars($item['title']) ?></td>
-                                            <td>
-                                                <?php if (isset($item['is_visible']) && $item['is_visible']): ?>
-                                                    <span class="admin-badge admin-badge-success">Visible</span>
-                                                <?php else: ?>
-                                                    <span class="admin-badge admin-badge-warning">Hidden</span>
-                                                <?php endif; ?>
-                                            </td>
-                                            <td class="admin-nowrap"><?= !empty($item['created_at']) ? date('M j, Y', strtotime($item['created_at'])) : 'N/A' ?></td>
-                                            <td>
-                                                <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;">
-                                                    <a href="<?= $item['url'] ?>" class="admin-btn admin-btn-primary admin-btn-sm">Edit</a>
-                                                    <a href="<?= FULL_BASE_PATH ?>portfolio" class="admin-btn admin-btn-secondary admin-btn-sm" target="_blank">View</a>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                    <?php endif; ?>
-                <?php endif; ?>
-            <?php endif; ?>
+    <?php if ($query === '' || strlen($query) < 2): ?>
+        <div class="search-empty"><p>Type at least two characters in the search field.</p></div>
+    <?php elseif ($totalResults === 0): ?>
+        <div class="search-empty"><p>Nothing found for &ldquo;<?= $e($query) ?>&rdquo;.</p></div>
+    <?php else: ?>
+        <div class="search-bar">
+            <p class="search-found"><strong><?= (int)$totalResults ?></strong> result<?= $totalResults !== 1 ? 's' : '' ?> for &ldquo;<?= $e($query) ?>&rdquo;</p>
+            <nav class="search-types" aria-label="Result type">
+                <?php foreach ($searchTypes as $key => $label): ?>
+                    <a href="<?= FULL_BASE_PATH ?>admin/search?q=<?= urlencode($query) ?><?= $key === 'all' ? '' : '&amp;type=' . $key ?>"<?= $type === $key || ($key === 'all' && !isset($searchTypes[$type])) ? ' aria-current="true"' : '' ?>><?= $label ?></a>
+                <?php endforeach; ?>
+            </nav>
         </div>
-    </div>
+
+        <?php foreach ($searchGroups as $key => $group): ?>
+            <?php if (($type === 'all' || $type === $key) && !empty($results[$key])): ?>
+                <section class="search-section" aria-labelledby="search-<?= $key ?>">
+                    <h2 class="search-section-title" id="search-<?= $key ?>"><?= $group['title'] ?></h2>
+                    <div class="admin-list admin-table-scroll">
+                        <table class="admin-table">
+                            <thead>
+                                <tr><th>Title</th><th>Status</th><th>Created</th><th><span class="visually-hidden">Actions</span></th></tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($results[$key] as $row): $viewUrl = $group['view']($row); ?>
+                                    <tr>
+                                        <td><strong><?= $e($row['title'] ?? '') ?></strong></td>
+                                        <td><span class="admin-badge admin-badge-<?= !empty($row[$group['live']]) ? 'success' : 'warning' ?>"><?= !empty($row[$group['live']]) ? $group['on'] : $group['off'] ?></span></td>
+                                        <td class="admin-nowrap"><?= !empty($row['created_at']) ? $e(date('M j, Y', strtotime($row['created_at']))) : '' ?></td>
+                                        <td>
+                                            <div class="search-actions">
+                                                <a href="<?= $e($row['url'] ?? '') ?>" class="admin-btn admin-btn-primary admin-btn-sm">Edit</a>
+                                                <?php if ($viewUrl): ?>
+                                                    <a href="<?= $e($viewUrl) ?>" class="admin-btn admin-btn-secondary admin-btn-sm" target="_blank" rel="noopener noreferrer">View</a>
+                                                <?php endif; ?>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            <?php endif; ?>
+        <?php endforeach; ?>
+    <?php endif; ?>
 <?php
 // Include admin footer
 include __DIR__ . '/includes/footer.php';
-?> 
+?>

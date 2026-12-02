@@ -6,65 +6,35 @@ restrictDirectAccess();
 require_once __DIR__ . '/../../../models/Auth.php';
 require_once __DIR__ . '/../../../models/Travel.php';
 Auth::checkLogin();
+require_once __DIR__ . '/../partials/helpers.php';
 
 $travel = new Travel();
 $locations = $travel->getAllLocations();
 
 $page = "travel";
 $pageTitle = "Travel";
-ob_start();
-?>
-<div class="admin-page-header">
-            <div class="admin-page-heading">
-                <h1 class="admin-page-title">Travel</h1>
-                <p class="admin-page-subtitle">Manage travel locations and photos</p>
-            </div>
-            <div class="admin-page-actions">
-                <button type="button" class="admin-btn admin-btn-primary" id="addLocationBtn">
-                    <i class="bi bi-plus-lg me-2"></i>Add Location
-                </button>
-            </div>
-        </div>
-<?php
-$pageHeader = ob_get_clean();
+$actionButton = '<button type="button" class="admin-btn admin-btn-primary" id="addLocationBtn"><i class="bi bi-plus-lg" aria-hidden="true"></i>Add location</button>';
 include __DIR__ . '/../includes/header.php';
 ?>
 
 
 
 
-        <!-- Stats -->
-        <div class="admin-section">
-            <div class="admin-stats-grid">
-                <div class="admin-stat-card">
-                    <div class="admin-stat-value"><?= $travel->getTotalLocations() ?></div>
-                    <div class="admin-stat-label">Locations</div>
-                </div>
-                <div class="admin-stat-card">
-                    <div class="admin-stat-value"><?= $travel->getTotalCountries() ?></div>
-                    <div class="admin-stat-label">Countries</div>
-                </div>
-            </div>
-        </div>
+        <p class="admin-list-note travel-summary"><strong><?= (int)$travel->getTotalLocations() ?></strong> locations in <strong><?= (int)$travel->getTotalCountries() ?></strong> countries</p>
 
-        <!-- Locations Table -->
         <div class="admin-section">
-            <div class="admin-section-header">
-                <h2 class="admin-section-title">All Locations</h2>
-            </div>
-
             <?php if (count($locations) > 0): ?>
-            <div class="admin-list admin-table-scroll">
-                <table class="admin-table">
+            <div class="admin-list">
+                <table class="admin-table admin-table-stack">
                     <thead>
                         <tr>
-                            <th>Country</th>
-                            <th>City</th>
-                            <th>Lat</th>
-                            <th>Lng</th>
-                            <th>Visited</th>
-                            <th>Photos</th>
-                            <th>Actions</th>
+                            <th scope="col">Country</th>
+                            <th scope="col">City</th>
+                            <th scope="col">Lat</th>
+                            <th scope="col">Lng</th>
+                            <th scope="col">Visited</th>
+                            <th scope="col">Photos</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -72,23 +42,23 @@ include __DIR__ . '/../includes/header.php';
                             $imageCount = (int)$location['image_count'];
                             $visitedDate = !empty($location['visited']) ? date('M d, Y', strtotime($location['visited'])) : '—';
                         ?>
-                            <tr data-location-id="<?= $location['id'] ?>">
-                                <td><?= htmlspecialchars($location['country']) ?></td>
-                                <td><?= htmlspecialchars($location['city']) ?></td>
-                                <td><code><?= htmlspecialchars($location['lat']) ?></code></td>
-                                <td><code><?= htmlspecialchars($location['lng']) ?></code></td>
-                                <td class="admin-nowrap"><?= $visitedDate ?></td>
-                                <td><?= $imageCount ?></td>
-                                <td>
-                                    <div class="admin-table-actions">
-                                        <button class="admin-btn admin-btn-secondary admin-btn-sm" data-action="manage-photos" data-id="<?= $location['id'] ?>" data-country="<?= htmlspecialchars($location['country'], ENT_QUOTES, 'UTF-8') ?>" data-city="<?= htmlspecialchars($location['city'], ENT_QUOTES, 'UTF-8') ?>">
-                                            <i class="bi bi-images"></i> Photos
+                            <tr data-location-id="<?= (int)$location['id'] ?>">
+                                <td class="admin-cell-title"><strong><?= adminH($location['country']) ?></strong></td>
+                                <td data-label="City"><?= adminH($location['city']) ?></td>
+                                <td data-label="Lat"><?= adminH($location['lat']) ?></td>
+                                <td data-label="Lng"><?= adminH($location['lng']) ?></td>
+                                <td class="admin-nowrap" data-label="Visited"><?= adminH($visitedDate) ?></td>
+                                <td data-label="Photos"><?= $imageCount ?></td>
+                                <td class="admin-cell-actions">
+                                    <div class="admin-action-buttons">
+                                        <button class="admin-btn admin-btn-secondary admin-btn-sm" data-action="manage-photos" data-id="<?= (int)$location['id'] ?>" data-country="<?= adminH($location['country']) ?>" data-city="<?= adminH($location['city']) ?>">
+                                            <i class="bi bi-images" aria-hidden="true"></i>Photos<span class="visually-hidden"> of <?= adminH($location['city']) ?></span>
                                         </button>
-                                        <button class="admin-btn admin-btn-secondary admin-btn-sm" data-action="edit-location" data-id="<?= $location['id'] ?>" data-country="<?= htmlspecialchars($location['country'], ENT_QUOTES, 'UTF-8') ?>" data-city="<?= htmlspecialchars($location['city'], ENT_QUOTES, 'UTF-8') ?>" data-lat="<?= htmlspecialchars($location['lat']) ?>" data-lng="<?= htmlspecialchars($location['lng']) ?>" data-visited="<?= htmlspecialchars($location['visited'] ?? '') ?>">
-                                            <i class="bi bi-pencil"></i> Edit
+                                        <button class="admin-btn admin-btn-secondary admin-btn-sm" data-action="edit-location" data-id="<?= (int)$location['id'] ?>" data-country="<?= adminH($location['country']) ?>" data-city="<?= adminH($location['city']) ?>" data-lat="<?= adminH($location['lat']) ?>" data-lng="<?= adminH($location['lng']) ?>" data-visited="<?= adminH($location['visited'] ?? '') ?>">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>Edit<span class="visually-hidden"> <?= adminH($location['city']) ?></span>
                                         </button>
-                                        <button class="admin-btn admin-btn-danger admin-btn-sm" data-action="delete-location" data-id="<?= $location['id'] ?>">
-                                            <i class="bi bi-trash"></i> Delete
+                                        <button class="admin-btn admin-btn-danger admin-btn-sm" data-action="delete-location" data-id="<?= (int)$location['id'] ?>">
+                                            <i class="bi bi-trash" aria-hidden="true"></i>Delete<span class="visually-hidden"> <?= adminH($location['city']) ?></span>
                                         </button>
                                     </div>
                                 </td>
@@ -98,21 +68,21 @@ include __DIR__ . '/../includes/header.php';
                 </table>
             </div>
             <?php else: ?>
-            <div class="admin-card admin-empty-state">
-                <i class="bi bi-geo-alt"></i>
+            <div class="admin-card"><div class="admin-empty-state">
+                <i class="bi bi-geo-alt" aria-hidden="true"></i>
                 <p>No travel locations yet.</p>
-                <button type="button" class="admin-btn admin-btn-primary" id="emptyAddLocationBtn">Add your first location</button>
-            </div>
+                <button type="button" class="admin-btn admin-btn-primary" id="emptyAddLocationBtn"><i class="bi bi-plus-lg" aria-hidden="true"></i>Add the first location</button>
+            </div></div>
             <?php endif; ?>
         </div>
 
 
 <!-- Add/Edit Location Modal -->
-<div class="admin-upload-modal" id="locationModal" tabindex="-1">
+<div class="admin-upload-modal" id="locationModal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="locationModalTitle">
     <div class="admin-upload-modal-content">
         <div class="admin-modal-header">
             <h5 class="admin-modal-title" id="locationModalTitle">Add Location</h5>
-            <button type="button" class="admin-btn-close" id="closeLocationModalBtn">&times;</button>
+            <button type="button" class="admin-btn-close" id="closeLocationModalBtn" aria-label="Close"><span aria-hidden="true">&times;</span></button>
         </div>
         <form id="locationForm">
         <div class="admin-modal-body">
@@ -149,35 +119,36 @@ include __DIR__ . '/../includes/header.php';
 </div>
 
 <!-- Manage Photos Modal -->
-<div class="admin-upload-modal" id="photosModal" tabindex="-1">
+<div class="admin-upload-modal" id="photosModal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="photosModalTitle">
     <div class="admin-upload-modal-content admin-photos-modal-content">
         <div class="admin-modal-header">
             <h5 class="admin-modal-title" id="photosModalTitle">Manage Photos</h5>
-            <button type="button" class="admin-btn-close" id="closePhotosModalBtn">&times;</button>
+            <button type="button" class="admin-btn-close" id="closePhotosModalBtn" aria-label="Close"><span aria-hidden="true">&times;</span></button>
         </div>
         <div class="admin-modal-body">
             <input type="hidden" id="photoLocationId" value="">
 
             <!-- Upload Section -->
             <div class="admin-upload-dropzone" id="photoDropzone">
-                <i class="bi bi-cloud-upload admin-upload-dropzone-icon"></i>
+                <i class="bi bi-cloud-upload admin-upload-dropzone-icon" aria-hidden="true"></i>
                 <p class="admin-upload-dropzone-text">Drag and drop photos here or click to browse</p>
+                <label for="photoFiles" class="visually-hidden">Choose photos to upload</label>
                 <input type="file" id="photoFiles" multiple accept="image/*" class="admin-upload-input">
             </div>
-            <div class="admin-upload-progress" id="photoUploadProgress" style="display: none;">
+            <div class="admin-upload-progress" id="photoUploadProgress">
                 <div class="admin-upload-progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
             </div>
 
             <!-- Existing Photos Grid -->
-            <div class="admin-section" style="margin-top: var(--space-6);">
-                <h6 class="admin-section-title" style="font-size: var(--text-sm);">Existing Photos</h6>
-                <div class="admin-gallery-grid" id="photoGrid" style="margin-top: var(--space-3);">
+            <div class="admin-section travel-existing">
+                <h6 class="admin-section-title">Existing Photos</h6>
+                <div class="admin-gallery-grid" id="photoGrid">
                 </div>
             </div>
         </div>
         <div class="admin-modal-footer">
             <div class="admin-upload-buttons">
-                <button type="button" class="admin-btn" id="linkFromGalleryBtn" style="background:var(--color-bg-elevated);color:var(--color-ink-body);border:1px solid var(--color-border);"><i class="bi bi-link-45deg"></i> Link from Gallery</button>
+                <button type="button" class="admin-btn" id="linkFromGalleryBtn"><i class="bi bi-link-45deg" aria-hidden="true"></i>Link from gallery</button>
                 <button type="button" class="admin-btn admin-btn-secondary" id="closePhotosBtn">Close</button>
                 <button type="button" class="admin-btn admin-btn-primary" id="uploadPhotosBtn" disabled>Upload Photos</button>
             </div>
@@ -186,15 +157,15 @@ include __DIR__ . '/../includes/header.php';
 </div>
 
 <!-- Gallery Picker Modal -->
-<div class="admin-upload-modal" id="galleryPickerModal" tabindex="-1">
-    <div class="admin-upload-modal-content" style="max-width:720px;">
+<div class="admin-upload-modal" id="galleryPickerModal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="galleryPickerTitle">
+    <div class="admin-upload-modal-content travel-picker-content">
         <div class="admin-modal-header">
-            <h5 class="admin-modal-title">Select Gallery Image</h5>
-            <button type="button" class="admin-btn-close" id="closeGalleryPickerBtn">&times;</button>
+            <h5 class="admin-modal-title" id="galleryPickerTitle">Select Gallery Image</h5>
+            <button type="button" class="admin-btn-close" id="closeGalleryPickerBtn" aria-label="Close"><span aria-hidden="true">&times;</span></button>
         </div>
         <div class="admin-modal-body">
-            <p style="font-size:0.85rem;color:var(--color-accent);margin-bottom:1rem;">Click an image to link it to this travel location. The file is not copied — it remains in the gallery.</p>
-            <div class="admin-gallery-grid" id="galleryPickerGrid" style="margin-top:0;">
+            <p class="admin-list-note">Click an image to link it to this travel location. The file is not copied — it remains in the gallery.</p>
+            <div class="admin-gallery-grid" id="galleryPickerGrid">
             </div>
         </div>
     </div>

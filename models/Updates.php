@@ -406,6 +406,18 @@ class Updates {
         return $stmt->fetchColumn();
     }
 
+    /**
+     * Updates whose post to Mastodon or Bluesky failed (an update that failed on both counts once).
+     * One COUNT query; works on MySQL and SQLite.
+     */
+    public function countFailedSyncs(): int {
+        $query = "SELECT COUNT(*) FROM updates
+                  WHERE mastodon_sync_status = 'failed' OR bluesky_sync_status = 'failed'";
+        $stmt = $this->db->prepare($query);
+        $stmt->execute();
+        return (int)$stmt->fetchColumn();
+    }
+
     // Add this method back for dashboard compatibility
     public function getUpdates($limit = 10) {
 

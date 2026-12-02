@@ -1,150 +1,98 @@
-/*
-================================================================================
-ADMIN RMRP PAGE — "Random Memories for Random People" (polished dark theme).
-Base cards/tables/buttons/badges/forms come from admin.css; this file only
-adds the markdown editor kit (mirror of the updates-md-* block in
-admin-updates.css, with rmrp class names) plus small rmrp-specific accents.
-================================================================================
-*/
+/* Random memories pages: the form grid and the markdown editor. Tokens come from admin-space.css
+   (--adm-*); no colours of its own. The editor mirrors admin-updates.css with rmrp class names. */
 
-/* ===== MARKDOWN EDITOR (create/edit) ===== */
-.rmrp-md-editor {
-  display: flex;
-  flex-direction: column;
+/* ----- Form grid: the text on the left, details and actions on the right ----- */
+body.admin-container .rmrp-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  grid-template-areas:
+    "main side"
+    "actions actions";
+  gap: var(--adm-gap);
+  align-items: start;
+}
+body.admin-container .rmrp-form > .rmrp-main { grid-area: main; margin: 0; }
+body.admin-container .rmrp-form > .rmrp-side { grid-area: side; margin: 0; }
+body.admin-container .rmrp-form > .rmrp-actions { grid-area: actions; margin: 0; padding: 0; border: 0; }
+body.admin-container .rmrp-form .admin-form-group:last-child { margin-bottom: 0; }
+
+body.admin-container section.rmrp-danger { margin: 24px 0 0; }
+body.admin-container .rmrp-danger-body { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+body.admin-container .rmrp-danger-body .admin-card-title { margin: 0 0 4px; }
+body.admin-container .rmrp-danger-body .admin-form-text { margin: 0; }
+
+@media (max-width: 900px) {
+  body.admin-container .rmrp-form {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "main" "side" "actions";
+  }
 }
 
+/* ----- Markdown editor (create and edit) ----- */
+.rmrp-md-editor { display: flex; flex-direction: column; }
 .rmrp-md-toolbar {
   display: flex;
   flex-wrap: wrap;
   gap: 2px;
   padding: 4px;
-  background: var(--color-bg-elevated);
-  border-bottom: 1px solid var(--color-border);
+  background: var(--adm-panel-quiet);
+  border: 1px solid var(--adm-line);
+  border-bottom: 0;
+  border-radius: var(--adm-r-control) var(--adm-r-control) 0 0;
 }
-
 .rmrp-md-toolbar button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 34px;
-  height: 34px;
+  min-width: 36px;
+  min-height: 36px;
   padding: 0 10px;
   background: transparent;
   border: 1px solid transparent;
-  color: var(--color-ink-body);
-  font-size: 0.8rem;
+  border-radius: 8px;
+  color: var(--adm-ink-2);
+  font-size: var(--text-sm);
   cursor: pointer;
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast);
+  transition: background-color var(--adm-t-state) ease, color var(--adm-t-state) ease;
 }
-
-.rmrp-md-toolbar button:hover {
-  background: var(--color-bg-subtle);
-  color: var(--color-ink-slate);
-}
-
-.rmrp-md-toolbar .rmrp-md-sep {
-  width: 1px;
-  margin: 6px 4px;
-  background: var(--color-border);
-}
-
-.rmrp-md-editor textarea {
-  min-height: 240px;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.85rem;
-  line-height: 1.6;
-  resize: vertical;
-}
-
-.rmrp-md-editor textarea:focus {
-  border-color: var(--color-border-strong);
-  outline: none;
-}
+.rmrp-md-toolbar button:hover { background: var(--adm-row-hover); color: var(--adm-ink); }
+.rmrp-md-toolbar button:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+.rmrp-md-toolbar .rmrp-md-sep { width: 1px; margin: 6px 4px; background: var(--adm-line); }
+.rmrp-md-editor .rmrp-source { border-radius: 0 0 var(--adm-r-control) var(--adm-r-control); }
 
 .rmrp-md-preview {
-  margin-top: var(--space-3);
-  border: 1px dashed var(--color-border-strong);
-  background: var(--color-bg-subtle);
-  padding: var(--space-5);
+  margin-top: 12px;
   min-height: 80px;
-  color: var(--color-ink-body);
-  font-size: 0.9rem;
+  padding: 16px 18px;
+  border: 1px solid var(--adm-line);
+  border-radius: var(--adm-r-control);
+  background: var(--adm-panel-quiet);
+  color: var(--adm-ink);
+  font-size: var(--text-sm);
   line-height: 1.7;
 }
-
-.rmrp-md-preview p {
-  margin: 0 0 1em;
-}
-
-.rmrp-md-preview p:last-child {
-  margin-bottom: 0;
-}
-
+.rmrp-md-preview:empty::before { content: "Preview appears here as you write."; color: var(--adm-ink-3); }
+.rmrp-md-preview > :first-child { margin-top: 0; }
+.rmrp-md-preview > :last-child { margin-bottom: 0; }
+.rmrp-md-preview p { margin: 0 0 1em; }
 .rmrp-md-preview h2,
 .rmrp-md-preview h3,
-.rmrp-md-preview h4 {
-  font-family: var(--font-display) !important;
-  font-weight: var(--font-normal) !important;
-  color: var(--color-text-tertiary) !important;
-  margin: 1.25em 0 0.6em;
-}
-
-.rmrp-md-preview a {
-  color: var(--color-ink-slate);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
+.rmrp-md-preview h4 { margin: 1.25em 0 0.5em; color: var(--adm-ink); font-family: var(--font-label); font-weight: 600; line-height: 1.25; }
+.rmrp-md-preview a { color: var(--adm-action); text-decoration: underline; text-underline-offset: 2px; }
 .rmrp-md-preview ul,
-.rmrp-md-preview ol {
-  margin: 0 0 1em;
-  padding-left: 1.5em;
-}
-
-.rmrp-md-preview blockquote {
-  margin: 1em 0;
-  padding-left: 1em;
-  border-left: 2px solid var(--color-border-strong);
-  color: var(--color-ink-slate);
-  font-style: italic;
-}
-
-.rmrp-md-preview code {
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.85em;
-  background: var(--color-bg-elevated);
-  padding: 0.15em 0.4em;
-}
-
-.rmrp-md-preview pre {
-  background: var(--color-bg-elevated);
-  padding: 1em;
-  overflow-x: auto;
-  margin: 1em 0;
-}
-
-.rmrp-md-preview pre code {
-  background: none;
-  padding: 0;
-}
-
-.rmrp-md-preview hr {
-  border: none;
-  border-top: 1px solid var(--color-border-strong);
-  margin: 1.5em 0;
-}
-
-.rmrp-md-help {
-  margin-top: var(--space-2);
-  font-size: 0.75rem;
-  color: var(--color-ink-slate);
-  line-height: 1.6;
-}
-
+.rmrp-md-preview ol { margin: 0 0 1em; padding-left: 1.5em; }
+.rmrp-md-preview blockquote { margin: 1em 0; padding-left: 1em; border-left: 2px solid var(--adm-line-strong); color: var(--adm-ink-2); }
+.rmrp-md-preview hr { border: 0; border-top: 1px solid var(--adm-line); margin: 1.5em 0; }
+.rmrp-md-preview code,
 .rmrp-md-help code {
-  font-family: var(--font-mono, ui-monospace, monospace);
-  background: var(--color-bg-elevated);
+  color: var(--adm-ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
   padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--adm-panel);
 }
+.rmrp-md-preview pre { margin: 1em 0; padding: 12px; overflow-x: auto; border-radius: var(--adm-r-control); background: var(--adm-panel); }
+.rmrp-md-preview pre code { padding: 0; background: none; }
+
+.rmrp-md-help { margin-top: 8px; color: var(--adm-ink-3); font-size: var(--text-xs); line-height: 1.7; }

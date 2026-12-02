@@ -30,8 +30,9 @@ function getRequiredAdminModules() {
     $requiredModules = [];
 
     $adminModules = [
-        'core' => ['admin-core.js', 'admin-notifications.js'],
-        'dashboard' => ['admin-system.js'],
+        'core' => ['admin-core.js', 'admin-notifications.js', 'admin-dialogs.js'],
+        'dashboard' => [],
+        'messages' => [],
         'blog' => ['admin-forms.js', 'admin-tables.js', 'admin-content.js'],
         'blog-create' => ['admin-forms.js', 'admin-editor.js', 'admin-media.js'],
         'blog-edit' => ['admin-forms.js', 'admin-editor.js', 'admin-media.js'],

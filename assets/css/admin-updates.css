@@ -1,203 +1,143 @@
-/*
-================================================================================
-ADMIN UPDATES PAGE — POLISHED DARK THEME (matches the rest of the admin panel)
-================================================================================
-*/
+/* Updates pages: list cross-post cells, the publish form grid, the markdown editor and the
+   cross-post status list. Tokens come from admin-space.css (--adm-*); no colours of its own. */
 
-:root {
-  --updates-accent: var(--color-brand);
-  --updates-accent-hover: var(--color-brand-hover);
-  --updates-accent-subtle: var(--color-brand-subtle);
+/* ----- List: cross-post status cells ----- */
+body.admin-container .updates-sync > * { margin: 2px 8px 2px 0; }
+body.admin-container .updates-sync .updates-retry { margin-left: 0; }
+body.admin-container .updates-status-link { font-size: var(--text-xs); }
+
+/* ----- Form grid: content on the left, publishing and cross-posting on the right ----- */
+body.admin-container .updates-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  grid-template-areas:
+    "main side"
+    "main cross"
+    "actions actions";
+  gap: var(--adm-gap);
+  align-items: start;
 }
+body.admin-container .updates-form > .updates-main { grid-area: main; margin: 0; }
+body.admin-container .updates-form > .updates-side { grid-area: side; margin: 0; }
+body.admin-container .updates-form > .updates-cross { grid-area: cross; margin: 0; }
+body.admin-container .updates-form > .updates-actions { grid-area: actions; margin: 0; padding: 0; border: 0; }
+body.admin-container .updates-form .admin-form-group:last-child { margin-bottom: 0; }
 
-/* ===== BADGES ===== */
-.admin-badge {
-  font-family: var(--font-display) !important;
-  font-weight: var(--font-normal);
-  padding: 0.25rem 0.5rem;
-  font-size: 0.625rem;
-  line-height: 1;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  display: inline-flex;
-  align-items: center;
-}
+body.admin-container .updates-cross-grid { display: grid; gap: 4px; }
+body.admin-container .updates-network + .updates-network { padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--adm-line); }
+body.admin-container .updates-cross-note { margin: 16px 0 0; }
 
-.admin-badge-danger {
-  background: var(--color-danger-bg) !important;
-  color: var(--color-danger) !important;
-  border: 1px solid var(--color-danger-border) !important;
-}
-
-.admin-badge-warning {
-  background: var(--color-warning-bg) !important;
-  color: var(--color-warning) !important;
-  border: 1px solid var(--color-warning-border) !important;
-}
-
-.admin-badge-info {
-  background: var(--updates-accent-subtle) !important;
-  color: var(--updates-accent) !important;
-  border: 1px solid var(--color-brand-border) !important;
-}
-
-/* ===== ALERTS ===== */
-.admin-alert {
-  font-family: var(--font-body) !important;
-  font-weight: var(--font-normal);
-  padding: var(--space-4) var(--space-5);
-  margin-bottom: var(--space-4);
-  border: 1px solid;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+/* Preview of the text that goes to a network: a plain panel, red when over the limit. */
+body.admin-container .updates-preview {
+  margin-top: 6px;
+  min-height: 70px;
+  padding: 12px 14px;
+  border: 1px solid var(--adm-line);
+  border-radius: var(--adm-r-control);
+  background: var(--adm-panel-quiet);
+  color: var(--adm-ink);
   font-size: var(--text-sm);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
+body.admin-container .updates-preview.is-over { border-color: var(--adm-danger); color: var(--adm-danger); }
 
-.admin-alert-success {
-  background: var(--color-success-bg) !important;
-  border-color: var(--color-success-border) !important;
-  color: var(--color-success) !important;
+/* ----- Edit page: cross-post status list ----- */
+body.admin-container .updates-status { margin: 0; }
+body.admin-container .updates-status-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--adm-line);
 }
+body.admin-container .updates-status-row:first-child { padding-top: 0; }
+body.admin-container .updates-status-row:last-child { border-bottom: 0; }
+body.admin-container .updates-status-row dt { color: var(--adm-ink); font-weight: 600; font-size: var(--text-sm); }
+body.admin-container .updates-status-row dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+body.admin-container .updates-status-error { flex-basis: 100%; color: var(--adm-danger); font-size: var(--text-xs); overflow-wrap: anywhere; }
 
-/* ===== MARKDOWN EDITOR (create/edit) ===== */
-.updates-md-editor {
-  display: flex;
-  flex-direction: column;
-}
+/* ----- Delete (edit page) ----- */
+body.admin-container section.updates-danger { margin: 24px 0 0; }
+body.admin-container .updates-danger-body { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+body.admin-container .updates-danger-body .admin-card-title { margin: 0 0 4px; }
+body.admin-container .updates-danger-body .admin-form-text { margin: 0; }
 
+/* ----- Markdown editor (create and edit) ----- */
+.updates-md-editor { display: flex; flex-direction: column; }
 .updates-md-toolbar {
   display: flex;
   flex-wrap: wrap;
   gap: 2px;
   padding: 4px;
-  background: var(--color-bg-elevated);
-  border-bottom: 1px solid var(--color-border);
+  background: var(--adm-panel-quiet);
+  border: 1px solid var(--adm-line);
+  border-bottom: 0;
+  border-radius: var(--adm-r-control) var(--adm-r-control) 0 0;
 }
-
 .updates-md-toolbar button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 34px;
-  height: 34px;
+  min-width: 36px;
+  min-height: 36px;
   padding: 0 10px;
   background: transparent;
   border: 1px solid transparent;
-  color: var(--color-ink-body);
-  font-size: 0.8rem;
+  border-radius: 8px;
+  color: var(--adm-ink-2);
+  font-size: var(--text-sm);
   cursor: pointer;
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast);
+  transition: background-color var(--adm-t-state) ease, color var(--adm-t-state) ease;
 }
-
-.updates-md-toolbar button:hover {
-  background: var(--color-bg-subtle);
-  color: var(--color-ink-slate);
-}
-
-.updates-md-toolbar .updates-md-sep {
-  width: 1px;
-  margin: 6px 4px;
-  background: var(--color-border);
-}
-
-.updates-md-editor textarea {
-  min-height: 240px;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.85rem;
-  line-height: 1.6;
-  resize: vertical;
-}
-
-.updates-md-editor textarea:focus {
-  border-color: var(--color-border-strong);
-  outline: none;
-}
+.updates-md-toolbar button:hover { background: var(--adm-row-hover); color: var(--adm-ink); }
+.updates-md-toolbar button:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+.updates-md-toolbar .updates-md-sep { width: 1px; margin: 6px 4px; background: var(--adm-line); }
+.updates-md-editor .updates-source { border-radius: 0 0 var(--adm-r-control) var(--adm-r-control); }
 
 .updates-md-preview {
-  margin-top: var(--space-3);
-  border: 1px dashed var(--color-border-strong);
-  background: var(--color-bg-subtle);
-  padding: var(--space-5);
+  margin-top: 12px;
   min-height: 80px;
-  color: var(--color-ink-body);
-  font-size: 0.9rem;
+  padding: 16px 18px;
+  border: 1px solid var(--adm-line);
+  border-radius: var(--adm-r-control);
+  background: var(--adm-panel-quiet);
+  color: var(--adm-ink);
+  font-size: var(--text-sm);
   line-height: 1.7;
 }
-
-.updates-md-preview p {
-  margin: 0 0 1em;
-}
-
-.updates-md-preview p:last-child {
-  margin-bottom: 0;
-}
-
+.updates-md-preview:empty::before { content: "Preview appears here as you write."; color: var(--adm-ink-3); }
+.updates-md-preview > :first-child { margin-top: 0; }
+.updates-md-preview > :last-child { margin-bottom: 0; }
+.updates-md-preview p { margin: 0 0 1em; }
 .updates-md-preview h2,
 .updates-md-preview h3,
-.updates-md-preview h4 {
-  font-family: var(--font-display) !important;
-  font-weight: var(--font-normal) !important;
-  color: var(--color-text-tertiary) !important;
-  margin: 1.25em 0 0.6em;
-}
-
-.updates-md-preview a {
-  color: var(--color-ink-slate);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
+.updates-md-preview h4 { margin: 1.25em 0 0.5em; color: var(--adm-ink); font-family: var(--font-label); font-weight: 600; line-height: 1.25; }
+.updates-md-preview a { color: var(--adm-action); text-decoration: underline; text-underline-offset: 2px; }
 .updates-md-preview ul,
-.updates-md-preview ol {
-  margin: 0 0 1em;
-  padding-left: 1.5em;
-}
-
-.updates-md-preview blockquote {
-  margin: 1em 0;
-  padding-left: 1em;
-  border-left: 2px solid var(--color-border-strong);
-  color: var(--color-ink-slate);
-  font-style: italic;
-}
-
-.updates-md-preview code {
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.85em;
-  background: var(--color-bg-elevated);
-  padding: 0.15em 0.4em;
-}
-
-.updates-md-preview pre {
-  background: var(--color-bg-elevated);
-  padding: 1em;
-  overflow-x: auto;
-  margin: 1em 0;
-}
-
-.updates-md-preview pre code {
-  background: none;
-  padding: 0;
-}
-
-.updates-md-preview hr {
-  border: none;
-  border-top: 1px solid var(--color-border-strong);
-  margin: 1.5em 0;
-}
-
-.updates-md-help {
-  margin-top: var(--space-2);
-  font-size: 0.75rem;
-  color: var(--color-ink-slate);
-  line-height: 1.6;
-}
-
+.updates-md-preview ol { margin: 0 0 1em; padding-left: 1.5em; }
+.updates-md-preview blockquote { margin: 1em 0; padding-left: 1em; border-left: 2px solid var(--adm-line-strong); color: var(--adm-ink-2); }
+.updates-md-preview hr { border: 0; border-top: 1px solid var(--adm-line); margin: 1.5em 0; }
+.updates-md-preview code,
 .updates-md-help code {
-  font-family: var(--font-mono, ui-monospace, monospace);
-  background: var(--color-bg-elevated);
+  color: var(--adm-ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
   padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--adm-panel);
+}
+.updates-md-preview pre { margin: 1em 0; padding: 12px; overflow-x: auto; border-radius: var(--adm-r-control); background: var(--adm-panel); }
+.updates-md-preview pre code { padding: 0; background: none; }
+
+.updates-md-help { margin-top: 8px; color: var(--adm-ink-3); font-size: var(--text-xs); line-height: 1.7; }
+
+/* ----- Phone: one column, in reading order ----- */
+@media (max-width: 900px) {
+  body.admin-container .updates-form {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "main" "side" "cross" "actions";
+  }
 }

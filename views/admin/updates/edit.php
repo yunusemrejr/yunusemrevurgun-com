@@ -8,45 +8,50 @@ if (basename($_SERVER['PHP_SELF']) === basename(__FILE__)) {
 
 require_once dirname(__DIR__, 3) . '/global.php';
 restrictDirectAccess();
-?>
-<?php
-require_once __DIR__ . '/../../../global.php';
 verifyAdminAction();
-require_once __DIR__ . '/../../../models/Auth.php';
-require_once __DIR__ . '/../../../models/Updates.php';
+require_once dirname(__DIR__, 3) . '/models/Auth.php';
+require_once dirname(__DIR__, 3) . '/models/Updates.php';
+require_once __DIR__ . '/../partials/helpers.php';
 Auth::checkLogin();
 
 // Get update ID from URL
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
-// Check if update exists
 $updates = new Updates();
-$update = $updates->getUpdateById($id);
+$update = $id > 0 ? $updates->getUpdateById($id) : null;
 if (!$update) {
+    adminFlash('error', 'That update no longer exists.');
     header('Location: ' . FULL_BASE_PATH . 'admin/updates');
     exit;
 }
 
-$success = false;
 $error = '';
+$titleInvalid = false;
+$editUrl = FULL_BASE_PATH . 'admin/updates/edit?id=' . $id;
 
 // Process form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
-        http_response_code(403);
-        $error = 'Invalid security token. Please refresh and try again.';
-    } elseif (isset($_POST['auto_save']) && $_POST['auto_save'] === '1') {
+    if (!isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], (string)($_POST['csrf_token'] ?? ''))) {
+        adminFlash('error', 'Invalid security token. Please refresh and try again.');
+        header('Location: ' . $editUrl);
+        exit;
+    }
+    if (isset($_POST['auto_save']) && $_POST['auto_save'] === '1') {
         header('Content-Type: application/json');
         echo json_encode(['status' => 'success', 'message' => 'Draft cached locally']);
         exit;
-    } elseif (isset($_POST['delete'])) {
+    }
+    if (isset($_POST['delete'])) {
         if ($updates->deleteUpdate($id)) {
+            adminFlash('success', 'Update deleted.');
             header('Location: ' . FULL_BASE_PATH . 'admin/updates');
             exit;
-        } else {
-            $error = 'Failed to delete update.';
         }
-    } else {
+        adminFlash('error', 'Failed to delete update.');
+        header('Location: ' . $editUrl);
+        exit;
+    }
+
     $title = trim((string)($_POST['title'] ?? ''));
     $content = trim((string)($_POST['content'] ?? ''));
     $date = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($_POST['date'] ?? '')) ? $_POST['date'] : date('Y-m-d');
@@ -55,6 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($title === '') {
         $error = 'Title is required.';
+        $titleInvalid = true;
     }
 
     $data = [
@@ -67,14 +73,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$error) {
         try {
-            $result = $updates->updateUpdate($id, $data);
-            if ($result) {
-                $success = true;
-                // Refresh update data
-                $update = $updates->getUpdateById($id);
-            } else {
-                $error = 'Failed to update.';
+            if ($updates->updateUpdate($id, $data)) {
+                adminFlash('success', 'Update saved.');
+                header('Location: ' . $editUrl);
+                exit;
             }
+            $error = 'Failed to update.';
         } catch (Exception $e) {
             if (getenv('MODE') === 'development') {
                 error_log("Updates edit error: " . $e->getMessage());
@@ -82,176 +86,152 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'An error occurred while updating.';
         }
     }
-    }
+    // Keep what was typed visible when validation or saving failed.
+    $update = array_merge($update, [
+        'title' => $title,
+        'description' => $content,
+        'update_date' => $date,
+        'category' => $category,
+        'importance' => $importance,
+    ]);
 }
-?>
-<?php
-// Set page title
-$page = "updates-edit";
-$pageTitle = "Edit Update";
-// Include header
-ob_start();
-?>
-<div class="admin-page-header">
-            <div class="admin-page-heading">
-                <h1 class="admin-page-title"><?= htmlspecialchars($pageTitle) ?></h1>
-                <p class="admin-page-subtitle">Update announcement details</p>
-            </div>
-            <div class="admin-page-actions">
-                <a href="<?= FULL_BASE_PATH ?>admin/updates" class="admin-btn admin-btn-secondary">
-                    <i class="bi bi-arrow-left me-2"></i>Back to Updates
-                </a>
-            </div>
-        </div>
-<?php
-$pageHeader = ob_get_clean();
+
+$mSync = (string)($update['mastodon_sync_status'] ?? 'not_requested');
+$mUrl = (string)($update['mastodon_status_url'] ?? '');
+$mErr = (string)($update['mastodon_last_error'] ?? '');
+$bSync = (string)($update['bluesky_sync_status'] ?? 'not_requested');
+$bUrl = (string)($update['bluesky_status_url'] ?? '');
+$bErr = (string)($update['bluesky_last_error'] ?? '');
+
+// One platform's status line: label, state badge, link and a shortened error.
+$statusRow = static function (string $label, string $sync, string $url, string $err): string {
+    $html = '<div class="updates-status-row"><dt>' . adminH($label) . '</dt><dd>';
+    if ($sync === 'published') {
+        $html .= '<span class="admin-badge admin-badge-success">Published</span>';
+        if ($url !== '') {
+            $html .= ' <a class="admin-link" href="' . adminH($url) . '" target="_blank" rel="noopener noreferrer">Open post <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a>';
+        }
+    } elseif ($sync === 'pending') {
+        $html .= '<span class="admin-badge admin-badge-info">Pending</span>';
+    } elseif ($sync === 'failed') {
+        $html .= '<span class="admin-badge admin-badge-danger" title="' . adminH($err) . '">Failed</span>';
+        if ($err !== '') {
+            $html .= '<span class="updates-status-error">' . adminH(mb_strimwidth($err, 0, 140, '…')) . '</span>';
+        }
+    } else {
+        $html .= '<span class="admin-badge">Not posted</span>';
+    }
+    return $html . '</dd></div>';
+};
+
+$page = 'updates-edit';
+$pageTitle = 'Edit Update';
+$pageHeader = '<div class="admin-page-header"><div class="admin-page-actions">'
+    . '<a href="' . adminH(FULL_BASE_PATH . 'admin/updates') . '" class="admin-btn admin-btn-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back to Updates</a>'
+    . '</div></div>';
+
 include __DIR__ . '/../includes/header.php';
 ?>
 
+<?php adminRenderFlash(); ?>
 
+<?php if ($error !== '' && !$titleInvalid): ?>
+    <div class="admin-alert admin-alert-danger" role="alert"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span><?= adminH($error) ?></span></div>
+<?php endif; ?>
 
-        <?php if ($success): ?>
-            <div class="admin-alert admin-alert-success">
-                <i class="bi bi-check-circle me-2"></i>
-                Update saved successfully!
+<form method="POST" class="admin-form updates-form" action="<?= adminH($editUrl) ?>">
+    <input type="hidden" name="csrf_token" value="<?= adminH($_SESSION['csrf_token']) ?>">
+
+    <section class="admin-card updates-panel updates-main" aria-labelledby="content-heading">
+        <div class="admin-card-header"><h2 class="admin-card-title" id="content-heading">Content</h2></div>
+        <div class="admin-card-body">
+            <div class="admin-form-group">
+                <label for="title" class="admin-form-label">Title</label>
+                <input type="text" class="admin-form-control" id="title" name="title" value="<?= adminH($update['title']) ?>" placeholder="Enter update title" required<?= $titleInvalid ? ' aria-invalid="true" aria-describedby="title-error"' : '' ?>>
+                <?php if ($titleInvalid): ?><div class="field-error" id="title-error"><?= adminH($error) ?></div><?php endif; ?>
             </div>
-        <?php endif; ?>
 
-        <?php if ($error): ?>
-            <div class="admin-alert admin-alert-danger">
-                <i class="bi bi-exclamation-triangle me-2"></i>
-                <?= htmlspecialchars($error) ?>
-            </div>
-        <?php endif; ?>
-
-        <div class="admin-card admin-form-card">
-            <div class="admin-card-header">
-                <h5 class="admin-card-title">
-                    <i class="bi bi-bell me-2"></i>Update Details
-                </h5>
-            </div>
-            <div class="admin-card-body">
-                <form method="POST" class="admin-form">
-                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
-
-                    <div class="admin-form-group">
-                        <label for="title" class="admin-form-label">Title</label>
-                        <input type="text" class="admin-form-control" id="title" name="title" value="<?= htmlspecialchars($update['title']) ?>" placeholder="Enter update title" required>
+            <div class="admin-form-group">
+                <label for="content" class="admin-form-label">Description</label>
+                <div class="updates-md-editor">
+                    <div class="updates-md-toolbar" role="toolbar" aria-label="Formatting toolbar">
+                        <button type="button" data-md="bold" title="Bold" aria-label="Bold"><i class="bi bi-type-bold" aria-hidden="true"></i></button>
+                        <button type="button" data-md="italic" title="Italic" aria-label="Italic"><i class="bi bi-type-italic" aria-hidden="true"></i></button>
+                        <button type="button" data-md="link" title="Insert link" aria-label="Insert link"><i class="bi bi-link-45deg" aria-hidden="true"></i></button>
+                        <span class="updates-md-sep" aria-hidden="true"></span>
+                        <button type="button" data-md="heading" title="Heading" aria-label="Heading"><i class="bi bi-heading" aria-hidden="true"></i></button>
+                        <button type="button" data-md="bullet" title="Bullet list" aria-label="Bullet list"><i class="bi bi-list-ul" aria-hidden="true"></i></button>
+                        <button type="button" data-md="quote" title="Quote" aria-label="Quote"><i class="bi bi-quote" aria-hidden="true"></i></button>
+                        <span class="updates-md-sep" aria-hidden="true"></span>
+                        <button type="button" data-md="code" title="Inline code" aria-label="Inline code"><i class="bi bi-code-slash" aria-hidden="true"></i></button>
+                        <button type="button" data-md="hr" title="Horizontal rule" aria-label="Horizontal rule"><i class="bi bi-hr" aria-hidden="true"></i></button>
                     </div>
-
-                    <div class="admin-form-group">
-                        <label for="content" class="admin-form-label">Description</label>
-                        <div class="updates-md-editor">
-                            <div class="updates-md-toolbar" role="toolbar" aria-label="Formatting toolbar">
-                                <button type="button" data-md="bold" title="Bold" aria-label="Bold"><i class="bi bi-type-bold"></i></button>
-                                <button type="button" data-md="italic" title="Italic" aria-label="Italic"><i class="bi bi-type-italic"></i></button>
-                                <button type="button" data-md="link" title="Insert link" aria-label="Insert link"><i class="bi bi-link-45deg"></i></button>
-                                <span class="updates-md-sep" aria-hidden="true"></span>
-                                <button type="button" data-md="heading" title="Heading" aria-label="Heading"><i class="bi bi-heading"></i></button>
-                                <button type="button" data-md="bullet" title="Bullet list" aria-label="Bullet list"><i class="bi bi-list-ul"></i></button>
-                                <button type="button" data-md="quote" title="Quote" aria-label="Quote"><i class="bi bi-quote"></i></button>
-                                <span class="updates-md-sep" aria-hidden="true"></span>
-                                <button type="button" data-md="code" title="Inline code" aria-label="Inline code"><i class="bi bi-code-slash"></i></button>
-                                <button type="button" data-md="hr" title="Horizontal rule" aria-label="Horizontal rule"><i class="bi bi-hr"></i></button>
-                            </div>
-                            <textarea class="admin-form-control" id="content" name="content" rows="10" placeholder="Write your update in markdown — **bold**, *italic*, [links](https://…), lists, quotes, headings."><?= htmlspecialchars($update['description']) ?></textarea>
-                            <div class="updates-md-preview" aria-live="polite"></div>
-                        </div>
-                        <div class="updates-md-help">
-                            Markdown supported: <code>**bold**</code>, <code>*italic*</code>, <code>[label](https://…)</code>,
-                            <code># Heading</code>, <code>- list</code>, <code>&gt; quote</code>, <code>`code`</code>.
-                            Single Enter = line skip, blank line = new paragraph. Links open in a new tab.
-                        </div>
-                    </div>
-
-                    <div class="admin-form-group">
-                        <label for="date" class="admin-form-label">Date</label>
-                        <input type="date" class="admin-form-control" id="date" name="date" value="<?= htmlspecialchars($update['update_date']) ?>">
-                    </div>
-
-                    <div class="admin-form-group">
-                        <label for="category" class="admin-form-label">Category</label>
-                        <input type="text" class="admin-form-control" id="category" name="category" value="<?= htmlspecialchars($update['category'] ?? '') ?>" placeholder="e.g., Work, Education, Personal">
-                        <div class="admin-form-text">Optional: Categorize this update</div>
-                    </div>
-
-                    <div class="admin-form-group">
-                        <label for="importance" class="admin-form-label">Importance</label>
-                        <select class="admin-form-control" id="importance" name="importance">
-                            <option value="low" <?= $update['importance'] === 'low' ? 'selected' : '' ?>>Low</option>
-                            <option value="medium" <?= $update['importance'] === 'medium' ? 'selected' : '' ?>>Medium</option>
-                            <option value="high" <?= $update['importance'] === 'high' ? 'selected' : '' ?>>High</option>
-                        </select>
-                        <div class="admin-form-text">Set the importance level for this update</div>
-                    <div class="admin-form-group">
-                        <label class="admin-form-label">Mastodon cross-posting</label>
-                        <?php
-                        $mSync = $update['mastodon_sync_status'] ?? 'not_requested';
-                        $mUrl = $update['mastodon_status_url'] ?? '';
-                        $mErr = $update['mastodon_last_error'] ?? '';
-                        $bSync = $update['bluesky_sync_status'] ?? 'not_requested';
-                        $bUrl = $update['bluesky_status_url'] ?? '';
-                        $bErr = $update['bluesky_last_error'] ?? '';
-                        ?>
-                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-                            <span class="admin-form-text" style="margin:0;">Mastodon:</span>
-                            <?php if ($mSync === 'published'): ?>
-                                <span class="admin-badge admin-badge-success">Published</span>
-                                <?php if ($mUrl !== ''): ?>
-                                    <a class="dl-source-link" href="<?= htmlspecialchars($mUrl, ENT_QUOTES) ?>" target="_blank" rel="noopener noreferrer">Open post ↗</a>
-                                <?php endif; ?>
-                            <?php elseif ($mSync === 'pending'): ?>
-                                <span class="admin-badge admin-badge-info">Pending</span>
-                            <?php elseif ($mSync === 'failed'): ?>
-                                <span class="admin-badge admin-badge-danger" title="<?= htmlspecialchars($mErr, ENT_QUOTES) ?>">Failed</span>
-                                <?php if ($mErr !== ''): ?><span class="admin-form-text" style="color:var(--color-danger);"><?= htmlspecialchars(mb_strimwidth($mErr, 0, 100, '…')) ?></span><?php endif; ?>
-                            <?php else: ?>
-                                <span class="admin-badge admin-badge-secondary">Not posted</span>
-                            <?php endif; ?>
-                            <span class="admin-form-text" style="margin:0;margin-left:12px;">Bluesky:</span>
-                            <?php if ($bSync === 'published'): ?>
-                                <span class="admin-badge admin-badge-success">Published</span>
-                                <?php if ($bUrl !== ''): ?>
-                                    <a class="dl-source-link" href="<?= htmlspecialchars($bUrl, ENT_QUOTES) ?>" target="_blank" rel="noopener noreferrer">Open post ↗</a>
-                                <?php endif; ?>
-                            <?php elseif ($bSync === 'pending'): ?>
-                                <span class="admin-badge admin-badge-info">Pending</span>
-                            <?php elseif ($bSync === 'failed'): ?>
-                                <span class="admin-badge admin-badge-danger" title="<?= htmlspecialchars($bErr, ENT_QUOTES) ?>">Failed</span>
-                                <?php if ($bErr !== ''): ?><span class="admin-form-text" style="color:var(--color-danger);"><?= htmlspecialchars(mb_strimwidth($bErr, 0, 100, '…')) ?></span><?php endif; ?>
-                            <?php else: ?>
-                                <span class="admin-badge admin-badge-secondary">Not posted</span>
-                            <?php endif; ?>
-                        </div>
-                        <div class="admin-alert admin-alert-warning" style="margin:0;">
-                            <i class="bi bi-exclamation-triangle me-2"></i>
-                            Editing this website update will not automatically edit the existing Mastodon or Bluesky post.
-                        </div>
-                        <div class="admin-form-text" style="margin-top:6px;">To re-publish (e.g. after a failed attempt), use the Retry button on the Updates list.</div>
-                    </div>
-
-                    </div>
-
-                    <div class="admin-form-actions">
-                        <button type="submit" class="admin-btn admin-btn-primary">
-                            <i class="bi bi-check-circle me-2"></i>Update
-                        </button>
-                    </div>
-                </form>
-
-                <form method="POST" class="admin-form-actions" onsubmit="return confirm('Are you sure you want to delete this update?');" style="margin-top: 1rem;">
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
-                    <input type="hidden" name="delete" value="<?= $id ?>">
-                    <button type="submit" class="admin-btn admin-btn-danger">
-                        <i class="bi bi-trash me-2"></i>Delete
-                    </button>
-                </form>
+                    <textarea class="admin-form-control updates-source" id="content" name="content" rows="12" aria-describedby="content-help" placeholder="Write your update in markdown: **bold**, *italic*, [links](https://…), lists, quotes, headings."><?= adminH($update['description']) ?></textarea>
+                    <div class="updates-md-preview" aria-live="polite"></div>
+                </div>
+                <div class="updates-md-help" id="content-help">
+                    Markdown: <code>**bold**</code> <code>*italic*</code> <code>[label](https://…)</code>
+                    <code># Heading</code> <code>- list</code> <code>&gt; quote</code> <code>`code`</code>.
+                    A line break is a line skip; a blank line starts a new paragraph. Links open in a new tab.
+                </div>
             </div>
         </div>
+    </section>
 
+    <section class="admin-card updates-panel updates-side" aria-labelledby="publish-heading">
+        <div class="admin-card-header"><h2 class="admin-card-title" id="publish-heading">Publishing</h2></div>
+        <div class="admin-card-body">
+            <div class="admin-form-group">
+                <label for="date" class="admin-form-label">Date</label>
+                <input type="date" class="admin-form-control" id="date" name="date" value="<?= adminH($update['update_date']) ?>">
+            </div>
 
+            <div class="admin-form-group">
+                <label for="category" class="admin-form-label">Category</label>
+                <input type="text" class="admin-form-control" id="category" name="category" value="<?= adminH($update['category'] ?? '') ?>" placeholder="e.g. Work, Education, Personal" aria-describedby="category-help">
+                <div class="admin-form-text" id="category-help">Optional.</div>
+            </div>
 
-     <?php
-// Include footer
-include __DIR__ . '/../includes/footer.php';
-?>
+            <div class="admin-form-group">
+                <label for="importance" class="admin-form-label">Importance</label>
+                <select class="admin-form-control" id="importance" name="importance" aria-describedby="importance-help">
+                    <option value="low" <?= $update['importance'] === 'low' ? 'selected' : '' ?>>Low</option>
+                    <option value="medium" <?= $update['importance'] === 'medium' ? 'selected' : '' ?>>Medium</option>
+                    <option value="high" <?= $update['importance'] === 'high' ? 'selected' : '' ?>>High</option>
+                </select>
+                <div class="admin-form-text" id="importance-help">How prominent this update is.</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="admin-card updates-panel updates-cross" aria-labelledby="cross-heading">
+        <div class="admin-card-header"><h2 class="admin-card-title" id="cross-heading">Cross-posting</h2></div>
+        <div class="admin-card-body">
+            <dl class="updates-status">
+                <?= $statusRow('Mastodon', $mSync, $mUrl, $mErr) ?>
+                <?= $statusRow('Bluesky', $bSync, $bUrl, $bErr) ?>
+            </dl>
+            <div class="admin-alert admin-alert-warning updates-cross-note" role="note">
+                <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                <span>Editing this update does not edit the Mastodon or Bluesky post. To publish again after a failed attempt, use Retry on the Updates list.</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="admin-form-actions updates-actions">
+        <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-check-circle" aria-hidden="true"></i>Save update</button>
+        <a href="<?= adminH(FULL_BASE_PATH . 'admin/updates') ?>" class="admin-btn admin-btn-secondary">Cancel</a>
+    </div>
+</form>
+
+<section class="admin-card updates-panel updates-danger" aria-labelledby="danger-heading">
+    <div class="admin-card-body updates-danger-body">
+        <div>
+            <h2 class="admin-card-title" id="danger-heading">Delete this update</h2>
+            <p class="admin-form-text">The update is removed from the site. This cannot be undone.</p>
+        </div>
+        <?= adminDeleteForm($editUrl, ['delete' => $id], 'update "' . (string)$update['title'] . '"') ?>
+    </div>
+</section>
+
+<?php include __DIR__ . '/../includes/footer.php'; ?>

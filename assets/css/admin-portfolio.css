@@ -13,13 +13,15 @@ ADMIN PORTFOLIO PAGES — POLISHED DARK THEME
 /* ===== FORM ===== */
 .portfolio-admin-form-container {
   max-width: 860px;
-  margin: 0 auto;
-  padding: 0 var(--space-4);
+  margin: 0;
+  padding: 0;
 }
 
 .portfolio-admin-form {
-  background: var(--color-bg-subtle);
-  padding: var(--space-8);
+  background: var(--adm-panel);
+  border: 1px solid var(--adm-line);
+  border-radius: 12px;
+  padding: var(--space-6);
 }
 
 .portfolio-admin-form-group {

@@ -15,13 +15,17 @@ verifyAdminAction();
 require_once __DIR__ . '/../../../models/Auth.php';
 require_once __DIR__ . '/../../../models/Portfolio.php';
 Auth::checkLogin();
+require_once __DIR__ . '/../partials/helpers.php';
+require_once __DIR__ . '/../../../includes/csrf.php';
 
 $portfolio = new Portfolio();
 $success = false;
 $error = '';
 
 // Process form submission
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['csrf_token']) && hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !CSRFProtection::validateToken($_POST['csrf_token'] ?? '')) {
+    $error = 'Your security token expired. Reload the page and try again.';
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = trim($_POST['title'] ?? '');
     $description = trim($_POST['description'] ?? '');
     $project_url = trim($_POST['project_url'] ?? '');
@@ -133,21 +137,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['csrf_token']) && hash
 $page = "portfolio-create";
 $pageTitle = "Create Portfolio Project";
 // Header row: title and subtitle on the left, the way back on the right (same as Create Update).
-ob_start();
-?>
-<div class="admin-page-header">
-            <div class="admin-page-heading">
-                <h1 class="admin-page-title"><?= htmlspecialchars($pageTitle) ?></h1>
-                <p class="admin-page-subtitle">Add a project to the public archive</p>
-            </div>
-            <div class="admin-page-actions">
-                <a href="<?= FULL_BASE_PATH ?>admin/portfolio" class="admin-btn admin-btn-secondary">
-                    <i class="bi bi-arrow-left me-2"></i>Back to Projects
-                </a>
-            </div>
-        </div>
-<?php
-$pageHeader = ob_get_clean();
+$actionButton = '<a href="' . adminH(FULL_BASE_PATH . 'admin/portfolio') . '" class="admin-btn"><i class="bi bi-arrow-left" aria-hidden="true"></i>All projects</a>';
 include __DIR__ . '/../includes/header.php';
 ?>
 
@@ -155,20 +145,20 @@ include __DIR__ . '/../includes/header.php';
         <div class="portfolio-admin-form-container">
 
             <?php if ($error): ?>
-                <div class="portfolio-admin-alert portfolio-admin-alert-danger" role="alert">
-                    <i class="bi bi-exclamation-circle"></i>
-                    <span><?= htmlspecialchars($error) ?></span>
+                <div class="admin-alert admin-alert-danger" id="formError" role="alert">
+                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                    <span><?= adminH($error) ?></span>
                 </div>
             <?php endif; ?>
 
             <div class="portfolio-admin-form">
 
                 <form method="POST" enctype="multipart/form-data">
-                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
+                    <?= adminCsrfField() ?>
 
                     <div class="portfolio-admin-form-group">
                         <label for="title" class="portfolio-admin-form-label">Title</label>
-                        <input type="text" class="portfolio-admin-form-control" id="title" name="title" required>
+                        <input type="text" class="portfolio-admin-form-control" id="title" name="title"<?= $error ? ' aria-invalid="true" aria-describedby="formError"' : '' ?> required>
                     </div>
 
                     <div class="portfolio-admin-form-group">
@@ -213,9 +203,9 @@ include __DIR__ . '/../includes/header.php';
                         <input type="file" class="portfolio-admin-form-control" id="image" name="image" accept="image/*">
                     </div>
 
-                    <div class="portfolio-admin-btn-group">
-                        <button type="submit" class="portfolio-admin-btn portfolio-admin-btn-primary">
-                            <i class="bi bi-check-circle me-2"></i>Create Project
+                    <div class="admin-form-actions">
+                        <button type="submit" class="admin-btn admin-btn-primary">
+                            <i class="bi bi-check-lg" aria-hidden="true"></i>Create project
                         </button>
                     </div>
                 </form>

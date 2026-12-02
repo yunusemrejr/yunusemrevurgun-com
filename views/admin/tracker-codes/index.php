@@ -1,122 +1,76 @@
 <?php
-require_once __DIR__ . '/../../../config/setPath.php';
-
-require_once __DIR__ . '/../../../global.php';
+require_once dirname(__DIR__, 3) . '/config/setPath.php';
+require_once dirname(__DIR__, 3) . '/global.php';
 restrictDirectAccess();
 verifyAdminAction();
-
-require_once __DIR__ . '/../../../models/Auth.php';
-require_once __DIR__ . '/../../../models/Tracker.php';
+require_once dirname(__DIR__, 3) . '/models/Auth.php';
+require_once dirname(__DIR__, 3) . '/models/Tracker.php';
+require_once dirname(__DIR__, 3) . '/includes/csrf.php';
+require_once __DIR__ . '/../partials/helpers.php';
 Auth::checkLogin();
 
 $tracker = new Tracker();
+$listUrl = FULL_BASE_PATH . 'admin/tracker-codes';
+
+// Delete: POST with CSRF, then back here with a flash.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete'])) {
+    $deleteId = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
+    if (!CSRFProtection::validateToken($_POST['csrf_token'] ?? '')) {
+        adminFlash('error', 'Your security token expired. Reload the page and try again.');
+    } elseif ($deleteId === false || $deleteId < 1) {
+        adminFlash('error', 'No tracker code was chosen.');
+    } elseif ($tracker->deleteTrackerCode($deleteId)) {
+        adminFlash('success', 'Tracker code deleted.');
+    } else {
+        adminFlash('error', 'The tracker code could not be deleted.');
+    }
+    header('Location: ' . $listUrl, true, 303);
+    exit;
+}
+
 $trackerCodes = $tracker->getAllTrackerCodes();
 
-// Handle delete action via POST with CSRF
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete']) && isset($_POST['id'])) {
-    $token = $_POST['csrf_token'] ?? '';
-    if (!isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $token)) {
-        $_SESSION['error'] = 'Invalid security token. Please refresh and try again.';
-    } else {
-        $id = $_POST['id'];
-        if ($tracker->deleteTrackerCode($id)) {
-            $_SESSION['success'] = "Tracker code deleted successfully.";
-        } else {
-            $_SESSION['error'] = "Failed to delete tracker code.";
-        }
-    }
-    header("Location: " . FULL_BASE_PATH . "admin/tracker-codes");
-    exit();
-}
-?>
-<?php
-// Set page title
-$page = "tracker-codes";
-$pageTitle = "Tracker Codes";
-// Include header
-ob_start();
-?>
-<div class="admin-page-header">
-            <div class="admin-page-heading">
-                <h1 class="admin-page-title"><?= htmlspecialchars($pageTitle) ?></h1>
-                <p class="admin-page-subtitle">Manage your analytics and tracking codes</p>
-            </div>
-            <div class="admin-page-actions">
-                <a href="<?= FULL_BASE_PATH ?>admin/tracker-codes/create" class="admin-btn admin-btn-primary">
-                    <i class="bi bi-plus-circle me-2"></i>Add New Tracker Code
-                </a>
-            </div>
-        </div>
-<?php
-$pageHeader = ob_get_clean();
+$page = 'tracker-codes';
+$pageTitle = 'Tracker Codes';
+$actionButton = '<a href="' . adminH($listUrl . '/create') . '" class="admin-btn admin-btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i>Add tracker code</a>';
 include __DIR__ . '/../includes/header.php';
+adminRenderFlash();
 ?>
 
-
-
-
-        <?php if (isset($_SESSION['success'])): ?>
-            <div class="admin-alert admin-alert-success">
-                <i class="bi bi-check-circle me-2"></i>
-                <?= htmlspecialchars($_SESSION['success']); unset($_SESSION['success']); ?>
-            </div>
-        <?php endif; ?>
-
-        <?php if (isset($_SESSION['error'])): ?>
-            <div class="admin-alert admin-alert-danger">
-                <i class="bi bi-exclamation-triangle me-2"></i>
-                <?= htmlspecialchars($_SESSION['error']); unset($_SESSION['error']); ?>
-            </div>
-        <?php endif; ?>
-
-                <?php if (count($trackerCodes) > 0): ?>
-                    <div class="admin-list admin-tracker-table admin-table-scroll">
-                        <table class="admin-table">
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Name</th>
-                                    <th>Status</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($trackerCodes as $code): ?>
-                                <tr>
-                                    <td><?= htmlspecialchars($code['id']) ?></td>
-                                    <td><?= htmlspecialchars($code['name']) ?></td>
-                                    <td>
-                                        <?php if ($code['is_active']): ?>
-                                            <span class="admin-badge admin-badge-success">Active</span>
-                                        <?php else: ?>
-                                            <span class="admin-badge admin-badge-secondary">Inactive</span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td>
-                                        <div class="admin-action-buttons">
-                                            <a href="<?= FULL_BASE_PATH ?>admin/tracker-codes/edit?id=<?= $code['id'] ?>" class="admin-btn admin-btn-primary admin-btn-sm">
-                                                <i class="bi bi-pencil me-1"></i>Edit
-                                            </a>
-                                            <form method="post" class="admin-inline-form" onsubmit="return confirm('Are you sure you want to delete this tracker code?');" style="display:inline;">
-                                                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
-                                                <input type="hidden" name="id" value="<?= $code['id'] ?>">
-                                                <button type="submit" name="delete" class="admin-btn admin-btn-danger admin-btn-sm">
-                                                    <i class="bi bi-trash me-1"></i>Delete
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                <?php else: ?>
-                    <div class="admin-card admin-empty-state">
-                        <i class="bi bi-inbox"></i>
-                        <p>No tracker codes yet.</p>
-                        <a href="<?= FULL_BASE_PATH ?>admin/tracker-codes/create" class="admin-btn admin-btn-primary">Create your first tracker code</a>
-                    </div>
-                <?php endif; ?>
+<?php if (!$trackerCodes): ?>
+    <?= adminEmptyState('code-slash', 'No tracker codes yet.', $listUrl . '/create', 'Add the first tracker code') ?>
+<?php else: ?>
+    <div class="admin-list">
+        <table class="admin-table admin-table-stack">
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($trackerCodes as $code): $codeId = (int)$code['id']; ?>
+                <tr>
+                    <td class="admin-cell-title"><strong><?= adminH($code['name'] ?? '') ?></strong></td>
+                    <td data-label="Status">
+                        <?php if (!empty($code['is_active'])): ?>
+                            <span class="admin-badge admin-badge-success">Active</span>
+                        <?php else: ?>
+                            <span class="admin-badge">Inactive</span>
+                        <?php endif; ?>
+                    </td>
+                    <td class="admin-cell-actions">
+                        <div class="admin-action-buttons">
+                            <a href="<?= adminH($listUrl . '/edit?id=' . $codeId) ?>" class="admin-btn admin-btn-sm"><i class="bi bi-pencil" aria-hidden="true"></i>Edit<span class="visually-hidden">: <?= adminH($code['name'] ?? '') ?></span></a>
+                            <?= adminDeleteForm($listUrl, ['delete' => 1, 'id' => $codeId], '“' . ($code['name'] ?? 'this code') . '”') ?>
+                        </div>
+                    </td>
+                </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+<?php endif; ?>
 
 <?php include __DIR__ . '/../includes/footer.php'; ?>

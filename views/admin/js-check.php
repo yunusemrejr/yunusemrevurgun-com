@@ -14,13 +14,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// If global.php is not included, include it and restrict direct access
-if (file_exists('../../global.php')) {
-    require_once '../../global.php';
-    restrictDirectAccess();
-}
-
-require_once __DIR__ . '/../../global.php';
+require_once dirname(__DIR__, 2) . '/global.php';
 
 header('Content-Type: application/json');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');

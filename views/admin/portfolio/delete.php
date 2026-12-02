@@ -1,42 +1,42 @@
 <?php
 require_once dirname(__DIR__, 3) . '/config/setPath.php';
+require_once dirname(__DIR__, 3) . '/global.php';
+require_once dirname(__DIR__, 3) . '/models/Auth.php';
+require_once dirname(__DIR__, 3) . '/models/Portfolio.php';
+require_once dirname(__DIR__, 3) . '/includes/csrf.php';
+require_once __DIR__ . '/../partials/helpers.php';
 
-if (file_exists('../../../global.php')) {
-    require_once '../../../global.php';
-    restrictDirectAccess();
-}
-
-require_once __DIR__ . '/../../../global.php';
+// Deleting changes data: POST with the session's CSRF token only.
+adminRequirePost(false);
 verifyAdminAction();
-require_once __DIR__ . '/../../../models/Auth.php';
-require_once __DIR__ . '/../../../models/Portfolio.php';
 Auth::checkLogin();
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ' . FULL_BASE_PATH . 'admin/portfolio');
+$listUrl = FULL_BASE_PATH . 'admin/portfolio';
+
+if (!CSRFProtection::validateToken($_POST['csrf_token'] ?? '')) {
+    adminFlash('error', 'Your security token expired. Reload the page and try again.');
+    header('Location: ' . $listUrl, true, 303);
     exit;
 }
 
-$id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
-
-if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
-    header('Location: ' . FULL_BASE_PATH . 'admin/portfolio?error=csrf');
-    exit;
-}
-
+$id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
 $portfolio = new Portfolio();
-$project = $portfolio->getProjectById($id);
-
-if (!$project) {
-    header('Location: ' . FULL_BASE_PATH . 'admin/portfolio');
+if ($id === false || $id < 1 || !$portfolio->getProjectById($id)) {
+    adminFlash('error', 'That project no longer exists.');
+    header('Location: ' . $listUrl, true, 303);
     exit;
 }
 
 try {
-    $portfolio->deleteProject($id);
-    header('Location: ' . FULL_BASE_PATH . 'admin/portfolio?success=deleted');
-    exit;
-} catch (Exception $e) {
-    header('Location: ' . FULL_BASE_PATH . 'admin/portfolio?error=delete_failed');
-    exit;
+    $deleted = (bool)$portfolio->deleteProject($id);
+} catch (Throwable $e) {
+    error_log('Portfolio delete failed: ' . $e->getMessage());
+    $deleted = false;
 }
+if ($deleted) {
+    adminFlash('success', 'Project deleted.');
+} else {
+    adminFlash('error', 'The project could not be deleted.');
+}
+header('Location: ' . $listUrl, true, 303);
+exit;

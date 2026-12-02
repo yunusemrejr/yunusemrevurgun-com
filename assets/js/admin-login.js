@@ -93,6 +93,7 @@
             state.passwordVisible = !state.passwordVisible;
             password.type = state.passwordVisible ? 'text' : 'password';
             toggle.setAttribute('aria-label', state.passwordVisible ? 'Hide password' : 'Show password');
+            toggle.setAttribute('aria-pressed', state.passwordVisible ? 'true' : 'false');
             if (icon) {
                 icon.classList.toggle('bi-eye', !state.passwordVisible);
                 icon.classList.toggle('bi-eye-slash', state.passwordVisible);
@@ -119,9 +120,11 @@
         // Detect which step we're on
         var captchaStep = $('#captcha-step');
         var credentialsStep = $('#credentials-step');
-        state.isCaptchaStep = captchaStep && captchaStep.style.display !== 'none';
+        state.isCaptchaStep = !!captchaStep && !captchaStep.hidden;
 
-        var submit = form.querySelector('.admin-login-submit');
+        // The loading state belongs on the button of the step the visitor sees.
+        var activeStep = state.isCaptchaStep ? captchaStep : credentialsStep;
+        var submit = activeStep && activeStep.querySelector('.admin-login-submit');
         if (!submit) return;
 
         if (state.isCaptchaStep) {
@@ -156,16 +159,6 @@
             // Step 2: Credentials
             var username = $('#username');
             var password = $('#password');
-            var captchaAnswerHidden = $('#captcha_answer_final');
-
-            // Copy CAPTCHA answer to hidden field before submit
-            if (captchaAnswerHidden) {
-                var captchaInput = $('#captcha_answer');
-                if (captchaInput) {
-                    captchaAnswerHidden.value = captchaInput.value;
-                }
-            }
-
             if (username) {
                 username.addEventListener('input', function () {
                     clearFieldError(username);

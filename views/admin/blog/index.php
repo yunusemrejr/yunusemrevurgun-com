@@ -7,27 +7,34 @@ restrictDirectAccess();
 require_once __DIR__ . '/../../../models/Auth.php';
 require_once __DIR__ . '/../../../models/Blog.php';
 require_once __DIR__ . '/../includes/pagination.php';
+require_once __DIR__ . '/../partials/helpers.php';
 Auth::checkLogin();
 
 $blog = new Blog();
 
-// Handle delete action via POST with CSRF — MUST be before any output
-$response = null;
+// Delete: POST with CSRF. A form submit redirects back with a flash; a script request gets JSON.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['delete'] ?? '') === 'yes') {
-    header('Content-Type: application/json');
+    $wantsJson = strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest'
+        || str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json');
     $token = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
-    if (!$token || !isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $token)) {
-        echo json_encode(['success' => false, 'message' => 'Invalid security token']);
-    } elseif (!isset($_POST['id'])) {
-        echo json_encode(['success' => false, 'message' => 'No post ID provided']);
+    $postId = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
+    if (!is_string($token) || !isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $token)) {
+        $ok = false;
+        $message = 'Your security token expired. Reload the page and try again.';
+    } elseif ($postId === false || $postId < 1) {
+        $ok = false;
+        $message = 'No post was chosen.';
     } else {
-        $id = (int)$_POST['id'];
-        if ($blog->deletePost($id)) {
-            echo json_encode(['success' => true, 'message' => 'Post deleted successfully']);
-        } else {
-            echo json_encode(['success' => false, 'message' => 'Failed to delete post']);
-        }
+        $ok = (bool)$blog->deletePost($postId);
+        $message = $ok ? 'Post deleted.' : 'The post could not be deleted.';
     }
+    if ($wantsJson) {
+        header('Content-Type: application/json');
+        echo json_encode(['success' => $ok, 'message' => $message]);
+        exit;
+    }
+    adminFlash($ok ? 'success' : 'error', $message);
+    header('Location: ' . FULL_BASE_PATH . 'admin/blog', true, 303);
     exit;
 }
 
@@ -41,53 +48,59 @@ $posts = $blog->getPaginatedPosts($offset, $itemsPerPage);
 $totalPosts = $blog->getTotalPosts();
 $totalPages = ceil($totalPosts / $itemsPerPage);
 
-// Set page context, title and action button
-$page = "blog";
-$pageTitle = "Blog Posts";
-$actionButton = '<a href="' .  FULL_BASE_PATH . 'admin/blog/create" class="blog-admin-btn blog-admin-btn-primary"><i class="bi bi-cloud-upload"></i> Create New Post</a>';
+$page = 'blog';
+$pageTitle = 'Blog Posts';
+$actionButton = '<a href="' . adminH(FULL_BASE_PATH . 'admin/blog/create') . '" class="admin-btn admin-btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i>New post</a>';
 
-// Include header
 include __DIR__ . '/../includes/header.php';
+adminRenderFlash();
 ?>
 
-    <div class="blog-admin-table-container admin-list admin-table-scroll">
-        <table class="blog-admin-table admin-table">
+<?php if (!$posts): ?>
+    <?= adminEmptyState('journal-text', 'No blog posts yet.', FULL_BASE_PATH . 'admin/blog/create', 'Write the first post') ?>
+<?php else: ?>
+    <div class="admin-list">
+        <table class="admin-table admin-table-stack">
             <thead>
                 <tr>
-                    <th>Title</th>
-                    <th>Status</th>
-                    <th>Created</th>
-                    <th>Actions</th>
+                    <th scope="col">Title</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Created</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($posts as $post): ?>
-                <tr data-post-id="<?= $post['id'] ?>">
-                    <td>
-                        <strong><?= htmlspecialchars($post['title'] ?? '') ?></strong>
-                        <?php if (!empty($post['excerpt'])): ?>
-                            <small><?= htmlspecialchars(substr($post['excerpt'], 0, 100)) ?><?= strlen($post['excerpt']) > 100 ? '...' : '' ?></small>
+                <?php foreach ($posts as $post):
+                    $postId = (int)$post['id'];
+                    $excerpt = (string)($post['excerpt'] ?? '');
+                    $slug = (string)($post['slug'] ?? '');
+                    ?>
+                <tr data-post-id="<?= $postId ?>">
+                    <td class="admin-cell-title">
+                        <strong><?= adminH($post['title'] ?? '') ?></strong>
+                        <?php if ($excerpt !== ''): ?>
+                            <small><?= adminH(mb_strimwidth($excerpt, 0, 100, '...', 'UTF-8')) ?></small>
                         <?php endif; ?>
                     </td>
-                    <td>
-                        <?php if ($post['status'] === 'published'): ?>
-                            <span class="blog-admin-badge blog-admin-badge-published">Published</span>
+                    <td data-label="Status">
+                        <?php if (($post['status'] ?? '') === 'published'): ?>
+                            <span class="admin-badge admin-badge-success">Published</span>
                         <?php else: ?>
-                            <span class="blog-admin-badge blog-admin-badge-draft">Draft</span>
+                            <span class="admin-badge admin-badge-warning">Draft</span>
                         <?php endif; ?>
                     </td>
-                    <td class="admin-nowrap"><?= !empty($post['created_at']) ? date('M d, Y', strtotime($post['created_at'])) : 'N/A' ?></td>
-                    <td>
-                        <div class="blog-admin-action-buttons">
-                            <a href="<?=  FULL_BASE_PATH ?>blog/<?= $post['slug'] ?>" class="blog-admin-btn blog-admin-btn-secondary" target="_blank">
-                                <i class="bi bi-eye"></i> View
+                    <td class="admin-nowrap" data-label="Created"><?= !empty($post['created_at']) ? adminH(date('M d, Y', strtotime($post['created_at']))) : 'N/A' ?></td>
+                    <td class="admin-cell-actions">
+                        <div class="admin-action-buttons">
+                            <?php if ($slug !== ''): ?>
+                            <a href="<?= adminH(FULL_BASE_PATH . 'blog/' . rawurlencode($slug)) ?>" class="admin-btn admin-btn-sm" target="_blank" rel="noopener noreferrer">
+                                <i class="bi bi-eye" aria-hidden="true"></i>View<span class="visually-hidden">: <?= adminH($post['title'] ?? '') ?></span>
                             </a>
-                            <a href="<?=  FULL_BASE_PATH ?>admin/blog/edit?id=<?= $post['id'] ?>" class="blog-admin-btn blog-admin-btn-primary">
-                                <i class="bi bi-pencil"></i> Edit
+                            <?php endif; ?>
+                            <a href="<?= adminH(FULL_BASE_PATH . 'admin/blog/edit?id=' . $postId) ?>" class="admin-btn admin-btn-sm">
+                                <i class="bi bi-pencil" aria-hidden="true"></i>Edit<span class="visually-hidden">: <?= adminH($post['title'] ?? '') ?></span>
                             </a>
-                            <button class="blog-admin-btn blog-admin-btn-danger delete-blog-post" data-post-id="<?= $post['id'] ?>" data-post-title="<?= htmlspecialchars($post['title']) ?>">
-                                <i class="bi bi-trash"></i> Delete
-                            </button>
+                            <?= adminDeleteForm(FULL_BASE_PATH . 'admin/blog', ['delete' => 'yes', 'id' => $postId], 'this post') ?>
                         </div>
                     </td>
                 </tr>
@@ -96,16 +109,9 @@ include __DIR__ . '/../includes/header.php';
         </table>
     </div>
 
-    <div class="blog-admin-pagination">
-        <?php echo renderPagination($currentPage, $totalPages,  FULL_BASE_PATH . 'admin/blog'); ?>
+    <div class="admin-pagination-wrap">
+        <?= renderPagination($currentPage, $totalPages, FULL_BASE_PATH . 'admin/blog') ?>
     </div>
+<?php endif; ?>
 
-<?php
-// Set page-specific scripts
-$pageScripts = <<<EOT
- 
-EOT;
-
-// Include footer
-include __DIR__ . '/../includes/footer.php';
-?>  
+<?php include __DIR__ . '/../includes/footer.php'; ?>

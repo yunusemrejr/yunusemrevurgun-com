@@ -7,216 +7,187 @@ verifyAdminAction();
 require_once __DIR__ . '/../../../models/Auth.php';
 require_once __DIR__ . '/../../../models/Updates.php';
 require_once __DIR__ . '/../includes/pagination.php';
+require_once __DIR__ . '/../partials/helpers.php';
 Auth::checkLogin();
 
 $updates = new Updates();
 
-// Pagination settings
-$itemsPerPage = 10;
-$currentPage = isset($_GET['page']) ? max(1, intval($_GET['page'])) : 1;
-$offset = ($currentPage - 1) * $itemsPerPage;
-
-// Get paginated updates
-$allUpdates = $updates->getPaginatedUpdates($offset, $itemsPerPage);
-$totalUpdates = $updates->getTotalUpdates();
-$totalPages = ceil($totalUpdates / $itemsPerPage);
-
-// Handle delete action via POST with CSRF
+// Delete from the list: POST with CSRF, then redirect so a reload never resends it.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete']) && is_numeric($_POST['delete'])) {
-    $token = $_POST['csrf_token'] ?? '';
+    $token = (string)($_POST['csrf_token'] ?? '');
     if (!isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $token)) {
-        $_SESSION['error'] = 'Invalid security token. Please refresh and try again.';
+        adminFlash('error', 'Invalid security token. Please refresh and try again.');
+    } elseif ($updates->deleteUpdate((int)$_POST['delete'])) {
+        adminFlash('success', 'Update deleted.');
     } else {
-        $id = (int)$_POST['delete'];
-        if ($updates->deleteUpdate($id)) {
-            $_SESSION['success'] = 'Update deleted successfully.';
-        } else {
-            $_SESSION['error'] = 'Failed to delete update.';
-        }
+        adminFlash('error', 'Failed to delete update.');
     }
     header('Location: ' . FULL_BASE_PATH . 'admin/updates');
     exit;
 }
-?>
-<?php
-// Set page title
-$page = "updates";
-$pageTitle = "Updates";
-// Include header
+
+$itemsPerPage = 10;
+$totalUpdates = (int)$updates->getTotalUpdates();
+$totalPages = max(1, (int)ceil($totalUpdates / $itemsPerPage));
+$currentPage = min($totalPages, max(1, (int)($_GET['page'] ?? 1)));
+$allUpdates = $updates->getPaginatedUpdates(($currentPage - 1) * $itemsPerPage, $itemsPerPage);
+
+// One cross-post status cell. $network is the storage prefix (mastodon, bluesky); $label is shown to people.
+$syncCell = static function (array $update, string $network, string $label): string {
+    $status = (string)($update[$network . '_sync_status'] ?? 'not_requested');
+    $url = (string)($update[$network . '_status_url'] ?? '');
+    $error = (string)($update[$network . '_last_error'] ?? '');
+    $retry = '<button type="button" class="admin-btn admin-btn-secondary admin-btn-sm updates-retry" data-' . $network . '-retry="' . (int)$update['id'] . '"'
+        . ' aria-label="Retry ' . adminH($label) . ' posting for this update">Retry</button>';
+
+    if ($status === 'published') {
+        $html = '<span class="admin-badge admin-badge-success">Published</span>';
+        if ($url !== '') {
+            $html .= '<a class="admin-link updates-status-link" href="' . adminH($url) . '" target="_blank" rel="noopener noreferrer">'
+                . 'Open on ' . adminH($label) . ' <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a>';
+        }
+        return $html;
+    }
+    if ($status === 'pending') {
+        return '<span class="admin-badge admin-badge-info">Pending</span>' . $retry;
+    }
+    if ($status === 'failed') {
+        return '<span class="admin-badge admin-badge-danger" title="' . adminH($error) . '">Failed</span>' . $retry;
+    }
+    return '<span class="admin-badge">Not posted</span>';
+};
+
+$page = 'updates';
+$pageTitle = 'Updates';
+$pageHeader = '<div class="admin-page-header"><div class="admin-page-actions">'
+    . '<a href="' . adminH(FULL_BASE_PATH . 'admin/updates/create') . '" class="admin-btn admin-btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i>New update</a>'
+    . '</div></div>';
+
+$pageScripts = '';
 ob_start();
 ?>
-<div class="admin-page-header">
-            <div class="admin-page-heading">
-                <h1 class="admin-page-title">Updates</h1>
-                <p class="admin-page-subtitle">Manage your site updates and announcements</p>
-            </div>
-            <div class="admin-page-actions">
-                <a href="<?= FULL_BASE_PATH ?>admin/updates/create" class="admin-btn admin-btn-primary">
-                    <i class="bi bi-plus-circle me-2"></i>Add New Update
-                </a>
-            </div>
-        </div>
+<script>
+(function () {
+    "use strict";
+    var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    var csrfToken = csrfMeta ? csrfMeta.getAttribute("content") : "";
+    var base = window.FULL_BASE_PATH || "/";
+    var endpoints = {
+        mastodon: base + "api/admin/mastodon/retry.php",
+        bluesky: base + "api/admin/bluesky/retry.php"
+    };
+
+    function toast(message, type) {
+        if (window.AdminPanel && typeof AdminPanel.toast === "function") AdminPanel.toast(message, type);
+    }
+
+    function ask(options) {
+        if (window.AdminPanel && typeof AdminPanel.confirm === "function") return AdminPanel.confirm(options);
+        return Promise.resolve(false);
+    }
+
+    function retry(button, network) {
+        var id = button.getAttribute("data-" + network + "-retry");
+        var label = network === "mastodon" ? "Mastodon" : "Bluesky";
+        ask({
+            title: "Publish to " + label + "?",
+            message: "Publish update #" + id + " to " + label + " now?",
+            confirmLabel: "Publish"
+        }).then(function (ok) {
+            if (!ok) return;
+            button.disabled = true;
+            button.setAttribute("aria-busy", "true");
+            button.textContent = "Posting…";
+            var fd = new FormData();
+            fd.append("id", id);
+            fd.append("csrf_token", csrfToken);
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", endpoints[network], true);
+            xhr.setRequestHeader("X-Requested-With", "XMLHttpRequest");
+            function finish(success, message) {
+                toast(message, success ? "success" : "error");
+                setTimeout(function () { location.reload(); }, success ? 800 : 1500);
+            }
+            xhr.addEventListener("load", function () {
+                var resp = null;
+                try { resp = JSON.parse(xhr.responseText); } catch (e) { resp = null; }
+                if (resp && resp.success) finish(true, label + " post published.");
+                else finish(false, label + " posting failed: " + ((resp && resp.message) || "Unknown error"));
+            });
+            xhr.addEventListener("error", function () {
+                finish(false, "Network error while posting to " + label + ".");
+            });
+            xhr.send(fd);
+        });
+    }
+
+    document.querySelectorAll("[data-mastodon-retry]").forEach(function (btn) {
+        btn.addEventListener("click", function () { retry(btn, "mastodon"); });
+    });
+    document.querySelectorAll("[data-bluesky-retry]").forEach(function (btn) {
+        btn.addEventListener("click", function () { retry(btn, "bluesky"); });
+    });
+})();
+</script>
 <?php
-$pageHeader = ob_get_clean();
+$pageScripts = ob_get_clean();
+
 include __DIR__ . '/../includes/header.php';
 ?>
 
+<?php adminRenderFlash(); ?>
 
+<?php if (count($allUpdates) > 0): ?>
+    <div class="admin-list">
+        <table class="admin-table admin-table-stack updates-table">
+            <caption class="visually-hidden">Site updates, newest first</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Title</th>
+                    <th scope="col">Importance</th>
+                    <th scope="col">Mastodon</th>
+                    <th scope="col">Bluesky</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($allUpdates as $update):
+                    $id = (int)$update['id'];
+                    $title = (string)$update['title'];
+                    $date = !empty($update['update_date']) ? date('M d, Y', strtotime((string)$update['update_date'])) : 'N/A';
+                    $category = (string)($update['category'] ?? '') !== '' ? (string)$update['category'] : 'General';
+                    $importance = (string)($update['importance'] ?? 'low');
+                    ?>
+                    <tr>
+                        <td class="admin-cell-title" data-label="Title">
+                            <strong><?= adminH($title) ?></strong>
+                            <small><time datetime="<?= adminH((string)($update['update_date'] ?? '')) ?>"><?= adminH($date) ?></time> &middot; <?= adminH($category) ?></small>
+                        </td>
+                        <td data-label="Importance">
+                            <?php if ($importance === 'high'): ?>
+                                <span class="admin-badge admin-badge-danger">High</span>
+                            <?php elseif ($importance === 'medium'): ?>
+                                <span class="admin-badge admin-badge-warning">Medium</span>
+                            <?php else: ?>
+                                <span class="admin-badge admin-badge-info">Low</span>
+                            <?php endif; ?>
+                        </td>
+                        <td data-label="Mastodon" class="updates-sync"><?= $syncCell($update, 'mastodon', 'Mastodon') ?></td>
+                        <td data-label="Bluesky" class="updates-sync"><?= $syncCell($update, 'bluesky', 'Bluesky') ?></td>
+                        <td class="admin-cell-actions" data-label="">
+                            <div class="admin-action-buttons">
+                                <a href="<?= adminH(FULL_BASE_PATH . 'admin/updates/edit?id=' . $id) ?>" class="admin-btn admin-btn-secondary admin-btn-sm" aria-label="Edit <?= adminH($title) ?>"><i class="bi bi-pencil" aria-hidden="true"></i><span>Edit</span></a>
+                                <?= adminDeleteForm(FULL_BASE_PATH . 'admin/updates', ['delete' => $id], 'update "' . $title . '"') ?>
+                            </div>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+    <div class="admin-pagination-wrap"><?= renderPagination($currentPage, $totalPages, FULL_BASE_PATH . 'admin/updates') ?></div>
+<?php else: ?>
+    <?= adminEmptyState('clock-history', 'No updates yet.', FULL_BASE_PATH . 'admin/updates/create', 'Create your first update') ?>
+<?php endif; ?>
 
-
-        <?php if (isset($_SESSION['success'])): ?>
-            <div class="admin-alert admin-alert-success">
-                <i class="bi bi-check-circle me-2"></i>
-                <?= htmlspecialchars($_SESSION['success']); unset($_SESSION['success']); ?>
-            </div>
-        <?php endif; ?>
-
-        <?php if (isset($_SESSION['error'])): ?>
-            <div class="admin-alert admin-alert-danger">
-                <i class="bi bi-exclamation-triangle me-2"></i>
-                <?= htmlspecialchars($_SESSION['error']); unset($_SESSION['error']); ?>
-            </div>
-        <?php endif; ?>
-
-        <?php if (count($allUpdates) > 0): ?>
-                    <div class="admin-list admin-updates-table admin-table-scroll">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Title</th>
-                                    <th>Date</th>
-                                    <th>Category</th>
-                                    <th>Importance</th>
-                                    <th>Mastodon</th>
-                                    <th>Bluesky</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($allUpdates as $update): ?>
-                                    <tr>
-                                        <td><?= htmlspecialchars($update['title']) ?></td>
-                                        <td class="admin-nowrap"><?= !empty($update['update_date']) ? date('M d, Y', strtotime($update['update_date'])) : 'N/A' ?></td>
-                                        <td><?= htmlspecialchars($update['category'] ?? 'General') ?></td>
-                                        <td>
-                                            <?php if ($update['importance'] === 'high'): ?>
-                                                <span class="admin-badge admin-badge-danger">High</span>
-                                            <?php elseif ($update['importance'] === 'medium'): ?>
-                                                <span class="admin-badge admin-badge-warning">Medium</span>
-                                            <?php else: ?>
-                                                <span class="admin-badge admin-badge-info">Low</span>
-                                            <?php endif; ?>
-                                        </td>
-                                        <td>
-                                            <?php
-                                            $mSync = $update['mastodon_sync_status'] ?? 'not_requested';
-                                            $mUrl = $update['mastodon_status_url'] ?? '';
-                                            $mErr = $update['mastodon_last_error'] ?? '';
-                                            ?>
-                                            <?php if ($mSync === 'published'): ?>
-                                                <span class="admin-badge admin-badge-success">Published</span>
-                                                <?php if ($mUrl !== ''): ?>
-                                                    <a class="dl-source-link" style="display:block;margin-top:4px;" href="<?= htmlspecialchars($mUrl, ENT_QUOTES) ?>" target="_blank" rel="noopener noreferrer" title="Open Mastodon post">Mastodon ↗</a>
-                                                <?php endif; ?>
-                                            <?php elseif ($mSync === 'pending'): ?>
-                                                <span class="admin-badge admin-badge-info">Pending</span>
-                                                <button type="button" class="admin-btn admin-btn-secondary admin-btn-sm" style="display:block;margin-top:4px;" data-mastodon-retry="<?= $update['id'] ?>" title="Publish to Mastodon now">Retry</button>
-                                            <?php elseif ($mSync === 'failed'): ?>
-                                                <span class="admin-badge admin-badge-danger" title="<?= htmlspecialchars($mErr, ENT_QUOTES) ?>">Failed</span>
-                                                <button type="button" class="admin-btn admin-btn-secondary admin-btn-sm" style="display:block;margin-top:4px;" data-mastodon-retry="<?= $update['id'] ?>" title="Retry Mastodon posting">Retry</button>
-                                            <?php else: ?>
-                                                <span class="admin-badge admin-badge-secondary">Not posted</span>
-                                            <?php endif; ?>
-                                        </td>
-                                        <td>
-                                            <?php
-                                            $bSync = $update['bluesky_sync_status'] ?? 'not_requested';
-                                            $bUrl = $update['bluesky_status_url'] ?? '';
-                                            $bErr = $update['bluesky_last_error'] ?? '';
-                                            ?>
-                                            <?php if ($bSync === 'published'): ?>
-                                                <span class="admin-badge admin-badge-success">Published</span>
-                                                <?php if ($bUrl !== ''): ?>
-                                                    <a class="dl-source-link" style="display:block;margin-top:4px;" href="<?= htmlspecialchars($bUrl, ENT_QUOTES) ?>" target="_blank" rel="noopener noreferrer" title="Open Bluesky post">Bluesky ↗</a>
-                                                <?php endif; ?>
-                                            <?php elseif ($bSync === 'pending'): ?>
-                                                <span class="admin-badge admin-badge-info">Pending</span>
-                                                <button type="button" class="admin-btn admin-btn-secondary admin-btn-sm" style="display:block;margin-top:4px;" data-bluesky-retry="<?= $update['id'] ?>" title="Publish to Bluesky now">Retry</button>
-                                            <?php elseif ($bSync === 'failed'): ?>
-                                                <span class="admin-badge admin-badge-danger" title="<?= htmlspecialchars($bErr, ENT_QUOTES) ?>">Failed</span>
-                                                <button type="button" class="admin-btn admin-btn-secondary admin-btn-sm" style="display:block;margin-top:4px;" data-bluesky-retry="<?= $update['id'] ?>" title="Retry Bluesky posting">Retry</button>
-                                            <?php else: ?>
-                                                <span class="admin-badge admin-badge-secondary">Not posted</span>
-                                            <?php endif; ?>
-                                        </td>
-                                        <td>
-                                            <div class="admin-action-buttons">
-                                                <a href="<?= FULL_BASE_PATH ?>admin/updates/edit?id=<?= $update['id'] ?>" class="admin-btn admin-btn-primary admin-btn-sm">
-                                                    <i class="bi bi-pencil me-1"></i>Edit
-                                                </a>
-                                                <form method="POST" class="admin-inline-form" onsubmit="return confirm('Are you sure you want to delete this update?');" style="display:inline;">
-                                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
-                                                    <input type="hidden" name="delete" value="<?= $update['id'] ?>">
-                                                    <button type="submit" class="admin-btn admin-btn-danger admin-btn-sm">
-                                                        <i class="bi bi-trash me-1"></i>Delete
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <?php echo renderPagination($currentPage, $totalPages, FULL_BASE_PATH . 'admin/updates'); ?>
-
-                <?php else: ?>
-                    <div class="admin-card admin-empty-state">
-                        <i class="bi bi-inbox"></i>
-                        <p>No updates yet.</p>
-                        <a href="<?= FULL_BASE_PATH ?>admin/updates/create" class="admin-btn admin-btn-primary">Create your first update</a>
-                    </div>
-                <?php endif; ?>
-
-
-
-     <?php
-$pageScripts = '
-<script>
-(function() {
-    "use strict";
-    var csrfMeta = document.querySelector("meta[name=\'csrf-token\']");
-    var csrfToken = csrfMeta ? csrfMeta.getAttribute("content") : "";
-    var RETRY_URL = "' . FULL_BASE_PATH . 'api/admin/mastodon/retry.php";
-    var RETRY_URL_BSKY = "' . FULL_BASE_PATH . 'api/admin/bluesky/retry.php";
-    function bindRetry(selector, url, label) {
-        document.querySelectorAll(selector).forEach(function(btn) {
-            btn.addEventListener("click", function() {
-                var id = this.getAttribute("data-" + label + "-retry");
-                if (!confirm("Publish update #" + id + " to " + label + " now?")) return;
-                this.disabled = true;
-                this.textContent = "Posting...";
-                var fd = new FormData();
-                fd.append("id", id);
-                fd.append("csrf_token", csrfToken);
-                var xhr = new XMLHttpRequest();
-                xhr.open("POST", url, true);
-                xhr.setRequestHeader("X-Requested-With", "XMLHttpRequest");
-                xhr.addEventListener("load", function() {
-                    var resp;
-                    try { resp = JSON.parse(xhr.responseText); } catch (e) { resp = null; }
-                    if (resp && resp.success) { location.reload(); }
-                    else { alert(label + " posting failed: " + ((resp && resp.message) || "Unknown error")); location.reload(); }
-                });
-                xhr.addEventListener("error", function() { alert("Network error while posting to " + label + "."); location.reload(); });
-                xhr.send(fd);
-            });
-        });
-    }
-    bindRetry("[data-mastodon-retry]", RETRY_URL, "mastodon");
-    bindRetry("[data-bluesky-retry]", RETRY_URL_BSKY, "bluesky");
-})();
-</script>';
-include __DIR__ . '/../includes/footer.php';
-?>
+<?php include __DIR__ . '/../includes/footer.php'; ?>

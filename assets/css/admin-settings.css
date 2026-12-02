@@ -12,8 +12,8 @@ ADMIN SETTINGS PAGE — POLISHED DARK THEME
 
 .settings-container {
   max-width: 720px;
-  margin: 0 auto;
-  padding: 0 var(--space-4);
+  margin: 0;
+  padding: 0;
 }
 
 /* ===== CARD ===== */
@@ -302,4 +302,10 @@ ADMIN SETTINGS PAGE — POLISHED DARK THEME
   .settings-switch-container {
     transition: none;
   }
+}
+
+/* the save key sits at the start of the form, at its own width */
+body.admin-container .settings-form .settings-btn {
+  width: auto;
+  align-self: flex-start;
 }

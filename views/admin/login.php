@@ -31,21 +31,11 @@ function getLoginClientKey(): string {
 }
 
 function loadLoginGuardData(): array {
-    $file = dirname(__DIR__, 2) . '/rate_limit_storage.json';
-    if (!is_file($file)) {
-        return ['admin_login' => []];
+    $data = RateLimiter::loadData();
+    if (!isset($data['admin_login']) || !is_array($data['admin_login'])) {
+        $data['admin_login'] = [];
     }
-    $data = json_decode((string)file_get_contents($file), true);
-    if (!is_array($data)) {
-        return ['admin_login' => []];
-    }
-    $data['admin_login'] = $data['admin_login'] ?? [];
     return $data;
-}
-
-function saveLoginGuardData(array $data): void {
-    $file = dirname(__DIR__, 2) . '/rate_limit_storage.json';
-    file_put_contents($file, json_encode($data), LOCK_EX);
 }
 
 /**
@@ -67,32 +57,36 @@ function isLoginTemporarilyBlocked(): bool {
 }
 
 function recordLoginFailure(): void {
-    $data = loadLoginGuardData();
     $key = getLoginClientKey();
-    $record = $data['admin_login'][$key] ?? ['failures' => 0, 'last_failure' => 0];
-
-    // Previous 60s ban completed -> start a fresh 5-attempt cycle
-    if ((int)$record['failures'] >= 5 && (time() - (int)$record['last_failure']) >= 60) {
-        $record['failures'] = 0;
-    }
-
-    $record['failures'] = (int)$record['failures'] + 1;
-    $record['last_failure'] = time();
-    $data['admin_login'][$key] = $record;
-
-    foreach ($data['admin_login'] as $recordKey => $storedRecord) {
-        if (time() - (int)($storedRecord['last_failure'] ?? 0) > 86400) {
-            unset($data['admin_login'][$recordKey]);
+    // One locked read-modify-write: parallel failed logins must all be counted.
+    RateLimiter::updateData(function (array &$data) use ($key) {
+        if (!isset($data['admin_login']) || !is_array($data['admin_login'])) {
+            $data['admin_login'] = [];
         }
-    }
+        $record = $data['admin_login'][$key] ?? ['failures' => 0, 'last_failure' => 0];
 
-    saveLoginGuardData($data);
+        // Previous 60s ban completed -> start a fresh 5-attempt cycle
+        if ((int)($record['failures'] ?? 0) >= 5 && (time() - (int)($record['last_failure'] ?? 0)) >= 60) {
+            $record['failures'] = 0;
+        }
+
+        $record['failures'] = (int)($record['failures'] ?? 0) + 1;
+        $record['last_failure'] = time();
+        $data['admin_login'][$key] = $record;
+
+        foreach ($data['admin_login'] as $recordKey => $storedRecord) {
+            if (time() - (int)($storedRecord['last_failure'] ?? 0) > 86400) {
+                unset($data['admin_login'][$recordKey]);
+            }
+        }
+    });
 }
 
 function clearLoginFailures(): void {
-    $data = loadLoginGuardData();
-    unset($data['admin_login'][getLoginClientKey()]);
-    saveLoginGuardData($data);
+    $key = getLoginClientKey();
+    RateLimiter::updateData(function (array &$data) use ($key) {
+        unset($data['admin_login'][$key]);
+    });
 }
 
 /**
@@ -215,7 +209,6 @@ function verifyTurnstile(string $token): bool {
         ]),
     ]);
     $response = curl_exec($ch);
-    curl_close($ch);
     if ($response === false) {
         return false;
     }
@@ -349,15 +342,20 @@ if (strpos($currentPath, '/admin') !== false &&
 }
 ?>
 
+<?php
+require_once __DIR__ . '/../includes/scene.php';
+$loginDaypart = ui_scene_daypart();
+$loginPosterWide = ui_scene_poster('lookout', $loginDaypart, 'wide');
+$loginPosterTall = ui_scene_poster('lookout', $loginDaypart, 'tall');
+?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-light="day">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#1c2b20">
-    <meta name="description" content="Admin Login - Yunus Emre Vurgun Personal Website Administration">
+    <meta name="theme-color" content="#142019">
     <meta name="robots" content="noindex, nofollow">
-    <title>Admin Login | Yunus Emre Vurgun</title>
+    <title>Sign in | Admin | Yunus Emre Vurgun</title>
     <?php $adminAssetV = static fn(string $rel): string => (@filemtime(dirname(__DIR__, 2) . '/' . $rel) ?: '1'); ?>
     <link rel="icon" type="image/svg+xml" href="<?= FULL_BASE_PATH ?>assets/images/favicon.svg?v=<?= $adminAssetV('assets/images/favicon.svg') ?>">
     <link rel="icon" type="image/png" sizes="32x32" href="<?= FULL_BASE_PATH ?>assets/images/favicon-32.png?v=<?= $adminAssetV('assets/images/favicon-32.png') ?>">
@@ -365,26 +363,25 @@ if (strpos($currentPath, '/admin') !== false &&
     <link rel="apple-touch-icon" href="<?= FULL_BASE_PATH ?>assets/images/apple-touch-icon.png?v=<?= $adminAssetV('assets/images/apple-touch-icon.png') ?>">
     <meta name="msapplication-TileImage" content="<?= FULL_BASE_PATH ?>assets/images/pwa-icon-192.png?v=<?= $adminAssetV('assets/images/pwa-icon-192.png') ?>">
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" integrity="sha384-tViUnnbYAV00FLIhhi3v/dWt3Jxw4gZQcNoSCxCIFNJVCx7/D55/wXsrNIRANwdD" crossorigin="anonymous">
 
     <link rel="stylesheet" href="<?php echo FULL_BASE_PATH; ?>assets/css/variables.css?v=<?php echo @filemtime(dirname(__DIR__, 2) . '/assets/css/variables.css') ?: '1'; ?>">
     <link rel="stylesheet" href="<?php echo FULL_BASE_PATH; ?>assets/css/base.css?v=<?php echo @filemtime(dirname(__DIR__, 2) . '/assets/css/base.css') ?: '1'; ?>">
     <link rel="stylesheet" href="<?php echo FULL_BASE_PATH; ?>assets/css/admin.css?v=<?php echo @filemtime(dirname(__DIR__, 2) . '/assets/css/admin.css') ?: '1'; ?>">
+    <link rel="stylesheet" href="<?php echo FULL_BASE_PATH; ?>assets/css/admin-space.css?v=<?php echo @filemtime(dirname(__DIR__, 2) . '/assets/css/admin-space.css') ?: '1'; ?>">
     <link rel="stylesheet" href="<?php echo FULL_BASE_PATH; ?>assets/css/admin-login.css?v=<?php echo @filemtime(dirname(__DIR__, 2) . '/assets/css/admin-login.css') ?: '1'; ?>">
 
     <?php if (!isset($_SESSION['csrf_token'])) { $_SESSION['csrf_token'] = bin2hex(random_bytes(32)); } ?>
     <meta name="csrf-token" content="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
 </head>
-<body class="admin-login-body">
+<body class="admin-login-body admin-container">
     <noscript>
-        <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--color-bg-primary); color: var(--color-text-primary); display: flex; align-items: center; justify-content: center; z-index: 9999;">
-            <div style="text-align: center; padding: 2rem;">
-                <h1 style="font-family: 'Barlow Semi Condensed', 'Arial Narrow', system-ui, sans-serif;">JavaScript Required</h1>
-                <p>This page requires JavaScript to function properly.</p>
-                <p>Please enable JavaScript in your browser and refresh the page.</p>
-                <a href="<?php echo FULL_BASE_PATH; ?>403.php?error=javascript_required" style="color: #142019; text-decoration: underline;">Click here if you cannot enable JavaScript</a>
+        <div class="admin-login-noscript">
+            <div>
+                <h1>JavaScript required</h1>
+                <p>Turn on JavaScript in your browser and reload this page.</p>
+                <a href="<?php echo FULL_BASE_PATH; ?>403.php?error=javascript_required">I cannot turn on JavaScript</a>
             </div>
         </div>
     </noscript>
@@ -399,16 +396,23 @@ if (strpos($currentPath, '/admin') !== false &&
         });
     </script>
     
-    <!-- Main Page Container -->
-    <div class="admin-login-container">
-        <!-- Site Title -->
-        <div class="admin-login-identity">
-            <img class="admin-login-mascot" src="<?= FULL_BASE_PATH ?>assets/images/brand/logo-mark.svg" width="72" height="72" alt="">
-            <h1 class="admin-login-title">Admin Login</h1>
-        </div>
+    <main class="admin-login-layout">
+        <?php if ($loginPosterWide): ?>
+        <figure class="admin-login-scene">
+            <picture>
+                <?php if ($loginPosterTall): ?><source media="(min-width: 900px)" srcset="<?= htmlspecialchars($loginPosterTall) ?>"><?php endif; ?>
+                <img src="<?= htmlspecialchars($loginPosterWide) ?>" alt="" width="1600" height="900" decoding="async" fetchpriority="high">
+            </picture>
+            <figcaption class="admin-login-plate">
+                <img class="admin-login-mascot" src="<?= FULL_BASE_PATH ?>assets/images/brand/logo-mark.svg" width="44" height="44" alt="">
+                <span class="admin-login-site">Yunus Emre Vurgun</span>
+            </figcaption>
+        </figure>
+        <?php endif; ?>
 
-        <!-- Login Form Container -->
+        <section class="admin-login-panel" aria-labelledby="admin-login-title">
         <div class="admin-login-form-container">
+            <h1 class="admin-login-title" id="admin-login-title">Sign in</h1>
 
             <?php if (!empty($error)): ?>
                 <div class="admin-alert admin-alert-danger">
@@ -420,7 +424,7 @@ if (strpos($currentPath, '/admin') !== false &&
             <?php if (isset($_GET['expired'])): ?>
                 <div class="admin-alert admin-alert-warning">
                     <i class="bi bi-clock"></i>
-                    Your session has expired. Please log in again.
+                    Your session expired. Sign in again.
                 </div>
             <?php endif; ?>
 
@@ -432,88 +436,78 @@ if (strpos($currentPath, '/admin') !== false &&
                     </div>
                     
                     <!-- Step 1: Bot Challenge Gate -->
-                    <div id="captcha-step"<?php echo isset($_SESSION['captcha_passed']) ? ' style="display:none;"' : ''; ?>>
+                    <div id="captcha-step"<?php echo isset($_SESSION['captcha_passed']) ? ' hidden' : ''; ?>>
                         <div class="admin-form-group">
-                            <label class="admin-form-label">
-                                <i class="bi bi-shield-check"></i> Security Verification
-                            </label>
+                            <span class="admin-form-label" id="captcha-label">Security check</span>
                             <?php if (turnstileEnabled()): ?>
                                 <?php if (!isset($_SESSION['captcha_passed'])): ?>
                                 <div class="cf-turnstile" data-sitekey="<?php echo htmlspecialchars(getenv('TURNSTILE_SITEKEY')); ?>" data-theme="light" data-callback="yevTurnstileSuccess" data-expired-callback="yevTurnstileReset" data-error-callback="yevTurnstileReset"></div>
                                 <?php endif; ?>
                             <?php else: ?>
-                            <p class="admin-text-muted" style="margin-bottom: 1rem; font-size: 0.875rem;">
-                                Solve the math problem to proceed.
-                            </p>
-                            <div class="captcha-container">
+                            <div class="captcha-container" role="group" aria-labelledby="captcha-label">
                                 <div class="captcha-question">
                                     <?php echo htmlspecialchars($_SESSION['captcha_question'] ?? '? + ?'); ?> = ?
                                 </div>
-                                <button type="button" id="refresh-captcha" class="admin-btn admin-btn-secondary admin-btn-sm" title="Get a new question" aria-label="Refresh CAPTCHA">
+                                <button type="button" id="refresh-captcha" class="admin-btn admin-btn-secondary admin-btn-sm" title="New question" aria-label="New question">
                                     <i class="bi bi-arrow-clockwise"></i>
                                 </button>
                             </div>
+                            <label class="visually-hidden" for="captcha_answer">Answer</label>
                             <input type="number"
-                                   class="admin-form-control"
+                                   class="admin-form-control admin-login-answer"
                                    id="captcha_answer"
                                    name="captcha_answer"
-                                   placeholder="Enter answer"
+                                   inputmode="numeric"
                                    required
-                                   autocomplete="off"
-                                   style="max-width: 200px; margin-top: 0.5rem;">
+                                   autocomplete="off">
                             <?php endif; ?>
                         </div>
                         <button type="submit" class="admin-btn admin-btn-primary admin-btn-lg admin-login-submit" id="captcha-submit-btn"<?php echo (turnstileEnabled() && !isset($_SESSION['captcha_passed'])) ? ' disabled' : ''; ?>>
-                            <span class="btn-text">Verify</span>
+                            <span class="btn-text">Continue</span>
                             <span class="btn-loading">
                                 <i class="bi bi-arrow-repeat"></i>
-                                Processing...
+                                Working…
                             </span>
                         </button>
                     </div>
 
                     <!-- Step 2: Credentials (shown after CAPTCHA passed) -->
-                    <div id="credentials-step"<?php echo isset($_SESSION['captcha_passed']) ? '' : ' style="display:none;"'; ?>>
+                    <div id="credentials-step"<?php echo isset($_SESSION['captcha_passed']) ? '' : ' hidden'; ?>>
                         <div class="admin-form-group">
-                            <label for="username" class="admin-form-label">
-                                <i class="bi bi-person"></i> Username
-                            </label>
+                            <label for="username" class="admin-form-label">Username</label>
                             <input type="text" 
                                    class="admin-form-control" 
                                    id="username" 
                                    name="username" 
-                                   placeholder="admin_user" 
                                    autocomplete="username">
                         </div>
 
                         <div class="admin-form-group">
-                            <label for="password" class="admin-form-label">
-                                <i class="bi bi-lock"></i> Password
-                            </label>
+                            <label for="password" class="admin-form-label">Password</label>
                             <div class="admin-password-container">
                                 <input type="password" 
                                        class="admin-form-control" 
                                        id="password" 
                                        name="password" 
-                                       placeholder="••••••••••••" 
                                        autocomplete="current-password">
-                                <button type="button" class="admin-password-toggle" id="password-toggle" aria-label="Toggle password visibility">
+                                <button type="button" class="admin-password-toggle" id="password-toggle" aria-label="Show password">
                                     <i class="bi bi-eye"></i>
                                 </button>
                             </div>
                         </div>
 
                         <button type="submit" class="admin-btn admin-btn-primary admin-btn-lg admin-login-submit">
-                            <span class="btn-text">Login</span>
+                            <span class="btn-text">Sign in</span>
                             <span class="btn-loading">
                                 <i class="bi bi-arrow-repeat"></i>
-                                Processing...
+                                Working…
                             </span>
                         </button>
                     </div>
             </form>
         </div>
-    </div>
+        </section>
+    </main>
 
     <!-- Component Scripts -->
     <script>
