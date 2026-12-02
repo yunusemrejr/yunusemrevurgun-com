@@ -58,11 +58,12 @@ $renderAlbumGrid = static function (array $set, string $setName, int $eager): vo
                     <div class="atlas-gallery-grid">
                         <?php foreach (array_values($set) as $i => $image):
                             $file = 'uploads/gallery/' . ltrim((string)($image['filename'] ?? ''), '/');
+                            $thumb = Gallery::thumbnailFile($image['filename'] ?? null) ?? $file;
                             $caption = $captionOf($image);
                             $alt = $caption !== '' ? $caption : $setName . ', photo ' . ($i + 1) . ' of ' . $total;
                         ?>
                         <figure>
-                            <a href="<?= htmlspecialchars(FULL_BASE_PATH . $file) ?>" data-gallery-photo><img src="<?= htmlspecialchars(FULL_BASE_PATH . $file) ?>"<?= ui_image_size_attrs($file) ?> alt="<?= htmlspecialchars($alt) ?>" loading="<?= $i < $eager ? 'eager' : 'lazy' ?>" decoding="async"></a>
+                            <a href="<?= htmlspecialchars(FULL_BASE_PATH . $file) ?>" data-gallery-photo><img src="<?= htmlspecialchars(FULL_BASE_PATH . $thumb) ?>"<?= ui_image_size_attrs($thumb) ?> alt="<?= htmlspecialchars($alt) ?>" loading="<?= $i < $eager ? 'eager' : 'lazy' ?>" decoding="async"></a>
                             <?php if ($caption !== ''): ?><figcaption><?= htmlspecialchars($caption) ?></figcaption><?php endif; ?>
                         </figure>
                         <?php endforeach; ?>

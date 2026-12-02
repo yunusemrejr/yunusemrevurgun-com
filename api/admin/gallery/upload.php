@@ -202,6 +202,7 @@ try {
 
             if ($saved) {
                 $uploadedFiles[] = $filename;
+                generateGalleryThumbnail($uploadPath);
             } else {
                 // Remove file if database insert failed
                 unlink($uploadPath);
@@ -371,6 +372,248 @@ function compressOversizeImage(string $sourcePath): string|false
     }
 
     return false;
+}
+
+/**
+ * Generate the 720px JPEG thumbnail for a stored gallery image.
+ *
+ * Imagick first (it applies EXIF orientation itself), GD as the fallback on
+ * hosts without it. Never throws and never fails the upload: a missing
+ * thumbnail only means the view falls back to the full file. Returns the
+ * thumbnail path on success, false when nothing could be written.
+ */
+function generateGalleryThumbnail(string $originalPath): string|false
+{
+    $maxEdge = 720;
+    $quality = 78;
+
+    try {
+        if (!is_file($originalPath)) {
+            error_log('Gallery thumbnail skipped: source missing ' . $originalPath);
+            return false;
+        }
+
+        // Geometry comes from the file header, so a thumbnail is never built
+        // from a name and never upscales a smaller original.
+        $size = @getimagesize($originalPath);
+        if (!is_array($size) || $size[0] < 1 || $size[1] < 1) {
+            error_log('Gallery thumbnail skipped: unreadable dimensions ' . $originalPath);
+            return false;
+        }
+        [$srcW, $srcH, $type] = [$size[0], $size[1], $size[2]];
+        // Both backends decode the whole picture: leave a very large one alone
+        // (the grid then shows the original) instead of risking the request.
+        if ($srcW * $srcH > 60000000) {
+            error_log(sprintf('Gallery thumbnail skipped: %dx%d is too large for %s', $srcW, $srcH, basename($originalPath)));
+            return false;
+        }
+
+        $thumbPath = Gallery::thumbnailPath($originalPath);
+        $thumbDir = dirname($thumbPath);
+        if (!is_dir($thumbDir) && !@mkdir($thumbDir, 0755, true) && !is_dir($thumbDir)) {
+            error_log('Gallery thumbnail skipped: cannot create directory ' . $thumbDir);
+            return false;
+        }
+
+        // Written into a sibling temp file and renamed over the target, so a
+        // half-written thumbnail can never replace a good one.
+        $tempPath = @tempnam($thumbDir, 'gt_');
+        if ($tempPath === false) {
+            error_log('Gallery thumbnail skipped: cannot reserve temp file in ' . $thumbDir);
+            return false;
+        }
+
+        $written = false;
+        if (extension_loaded('imagick')) {
+            // A bestfit square bound keeps either stored aspect inside the
+            // 720px edge; Imagick auto-orients and never upscales.
+            $written = galleryThumbnailWithImagick($originalPath, $tempPath, $maxEdge, $quality);
+        }
+        if (!$written && extension_loaded('gd')) {
+            $written = galleryThumbnailWithGd($originalPath, $tempPath, $srcW, $srcH, $type, $maxEdge, $quality);
+        }
+
+        if ($written && is_file($tempPath) && filesize($tempPath) > 0) {
+            if (@rename($tempPath, $thumbPath)) {
+                chmod($thumbPath, 0644); // tempnam() leaves 0600
+                return $thumbPath;
+            }
+            error_log('Gallery thumbnail skipped: cannot move into place ' . $thumbPath);
+        } else {
+            error_log('Gallery thumbnail skipped: no working image backend for ' . $originalPath);
+        }
+
+        @unlink($tempPath);
+        return false;
+
+    } catch (Throwable $e) {
+        // Best effort only: the upload already succeeded, the view falls back.
+        if (isset($tempPath) && is_string($tempPath)) {
+            @unlink($tempPath);
+        }
+        error_log('Gallery thumbnail error: ' . $e->getMessage());
+        return false;
+    }
+}
+
+/**
+ * Imagick branch. Rotation and metadata stripping are handled by the library
+ * on read/stripImage(); the exact target box keeps it from upscaling.
+ */
+function galleryThumbnailWithImagick(string $sourcePath, string $tempPath, int $edge, int $quality): bool
+{
+    // Without autoOrient() a rotated phone photo would ship sideways; let GD
+    // (or nothing) handle it rather than produce a wrong thumbnail.
+    if (!method_exists('Imagick', 'autoOrient')) {
+        return false;
+    }
+    $img = null;
+    try {
+        $img = new Imagick($sourcePath . '[0]'); // first frame only
+        $img->autoOrient();
+        $img->setImageBackgroundColor('white');
+        $img->setImageAlphaChannel(Imagick::ALPHACHANNEL_REMOVE);
+        // Square bestfit bound keeps the aspect ratio; smaller pictures stay as they are.
+        if (max($img->getImageWidth(), $img->getImageHeight()) > $edge) {
+            $img->thumbnailImage($edge, $edge, true);
+        }
+        $img->setImageFormat('jpeg');
+        $img->setImageCompressionQuality($quality);
+        $img->stripImage();
+        $img->writeImage('jpeg:' . $tempPath);
+        $img->clear();
+        return is_file($tempPath) && filesize($tempPath) > 0;
+    } catch (Throwable $e) {
+        // A missing JPEG delegate or a corrupt source falls through to GD.
+        error_log('Gallery thumbnail Imagick attempt failed: ' . $e->getMessage());
+        if ($img instanceof Imagick) {
+            $img->clear();
+        }
+        return false; // the caller owns the reserved temp file
+    }
+}
+
+/**
+ * GD branch. Reads through imagecreatefromstring() so every format GD was
+ * built with works, applies EXIF orientation by hand (GD ignores it), and
+ * flattens transparency onto white because the thumbnail is a JPEG.
+ */
+function galleryThumbnailWithGd(string $sourcePath, string $tempPath, int $srcW, int $srcH, int $type, int $edge, int $quality): bool
+{
+    // Memory guard: decoding takes about 4 bytes per pixel and the EXIF
+    // rotation makes one more copy, plus the raw file bytes. Refuse rather
+    // than let PHP hit memory_limit and die mid-batch.
+    $limit = galleryMemoryLimitBytes();
+    $fileSize = (int)filesize($sourcePath);
+    $needed = ($srcW * $srcH * 4 * 2) + $fileSize;
+    if ($limit !== null && memory_get_usage(true) + $needed > $limit) {
+        error_log(sprintf(
+            'Gallery thumbnail skipped: needs ~%dMB of the %dMB limit for %dx%d %s',
+            (int)round($needed / 1048576), (int)round($limit / 1048576), $srcW, $srcH, basename($sourcePath)
+        ));
+        return false;
+    }
+
+    $source = null;
+    $canvas = null;
+    try {
+        $source = @imagecreatefromstring((string)file_get_contents($sourcePath));
+        if ($source === false) {
+            error_log('Gallery thumbnail GD could not decode ' . $sourcePath);
+            return false;
+        }
+
+        $orientation = ($type === IMAGETYPE_JPEG && function_exists('exif_read_data'))
+            ? (int)((@exif_read_data($sourcePath, 'IFD0') ?: [])['Orientation'] ?? 1)
+            : 1;
+        $source = galleryGdOrientate($source, $orientation);
+
+        // Box is computed after rotation so a portrait phone photo keeps its shape.
+        $oriW = imagesx($source);
+        $oriH = imagesy($source);
+        $scale = min(1.0, $edge / max($oriW, $oriH));
+        $thumbW = max(1, (int)round($oriW * $scale));
+        $thumbH = max(1, (int)round($oriH * $scale));
+
+        if (!imageistruecolor($source)) {
+            imagepalettetotruecolor($source);
+        }
+        // Flatten transparency onto white: JPEG has no alpha channel.
+        $canvas = imagecreatetruecolor($thumbW, $thumbH);
+        imagefill($canvas, 0, 0, imagecolorallocate($canvas, 255, 255, 255));
+        imagecopyresampled($canvas, $source, 0, 0, 0, 0, $thumbW, $thumbH, $oriW, $oriH);
+
+        $ok = imagejpeg($canvas, $tempPath, $quality);
+        return $ok && filesize($tempPath) > 0;
+    } catch (Throwable $e) {
+        error_log('Gallery thumbnail GD error: ' . $e->getMessage());
+        @unlink($tempPath);
+        return false;
+    } finally {
+        if ($canvas !== null) {
+            imagedestroy($canvas);
+        }
+        if ($source !== null && $source !== false) {
+            imagedestroy($source);
+        }
+    }
+}
+
+/**
+ * Rotate/flip a GD image so it displays upright, per its EXIF Orientation tag.
+ * GD >= 8.1 returns new image objects from imagerotate() and flips imageflip()
+ * in place (returning only a bool), so the result is always taken from this function.
+ */
+function galleryGdOrientate($img, int $orientation)
+{
+    switch ($orientation) {
+        case 2:
+            imageflip($img, IMG_FLIP_HORIZONTAL);
+            return $img;
+        case 3:
+            return imagerotate($img, 180, 0);
+        case 4:
+            imageflip($img, IMG_FLIP_VERTICAL);
+            return $img;
+        case 5: // transposed: quarter turn clockwise, then mirror left-right
+            $img = imagerotate($img, -90, 0);
+            imageflip($img, IMG_FLIP_HORIZONTAL);
+            return $img;
+        case 6:
+            return imagerotate($img, -90, 0);
+        case 7: // transverse: quarter turn clockwise, then mirror top-bottom
+            $img = imagerotate($img, -90, 0);
+            imageflip($img, IMG_FLIP_VERTICAL);
+            return $img;
+        case 8:
+            return imagerotate($img, 90, 0);
+        default:
+            return $img; // 0, 1 or unknown: display as stored
+    }
+}
+
+/**
+ * Effective PHP memory_limit in bytes, or null when unlimited.
+ */
+function galleryMemoryLimitBytes(): ?int
+{
+    $value = trim((string)ini_get('memory_limit'));
+    if ($value === '' || $value === '-1') {
+        return null;
+    }
+    $bytes = (int)$value; // the leading number; the suffix is handled below
+    switch (strtolower(substr($value, -1))) {
+        case 'g':
+            $bytes *= 1073741824;
+            break;
+        case 'm':
+            $bytes *= 1048576;
+            break;
+        case 'k':
+            $bytes *= 1024;
+            break;
+    }
+    return $bytes > 0 ? $bytes : null;
 }
 
 /**

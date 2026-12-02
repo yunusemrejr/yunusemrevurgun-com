@@ -7,6 +7,24 @@ require_once __DIR__ . '/Database.php';
 class Gallery {
     private $db;
 
+    /** File name of the grid thumbnail kept for an original: thumbs/<original name>.jpg. */
+    public static function thumbnailName(string $filename): string {
+        return basename($filename) . '.jpg';
+    }
+
+    /** Absolute thumbnail path for the absolute path of a stored original. */
+    public static function thumbnailPath(string $originalPath): string {
+        return dirname($originalPath) . '/thumbs/' . self::thumbnailName($originalPath);
+    }
+
+    /** Site-relative thumbnail of a stored filename, or null while none exists (the grid then shows the original). */
+    public static function thumbnailFile(?string $filename): ?string {
+        $name = ltrim((string)$filename, '/');
+        if ($name === '' || $name !== basename($name)) return null;
+        $relative = 'uploads/gallery/thumbs/' . self::thumbnailName($name);
+        return is_file(dirname(__DIR__) . '/' . $relative) ? $relative : null;
+    }
+
     public function __construct() {
         $this->db = Database::getInstance()->getConnection();
         $this->createTableIfNotExists();
@@ -338,6 +356,7 @@ class Gallery {
         if ($result) {
             require_once __DIR__ . '/../includes/upload_files.php';
             removeUploadFile(dirname(__DIR__) . '/uploads/gallery', $image['filename']);
+            removeUploadFile(dirname(__DIR__) . '/uploads/gallery/thumbs', self::thumbnailName((string)$image['filename']));
         }
 
         return $result;
