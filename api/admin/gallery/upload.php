@@ -94,7 +94,6 @@ try {
         // Validate file type using finfo (not client-supplied $_FILES type)
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
         $mimeType = finfo_file($finfo, $_FILES['images']['tmp_name'][$i]);
-        finfo_close($finfo);
         $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/heic', 'image/heif'];
 
         if (!in_array($mimeType, $allowedTypes, true)) {
@@ -178,6 +177,11 @@ try {
             ? rename($processingSource, $uploadPath)
             : move_uploaded_file($processingSource, $uploadPath);
 
+        if ($fileMoved && $removeProcessingSource) {
+            // tempnam() files are 0600; move_uploaded_file() relaxes that, rename() does not.
+            chmod($uploadPath, 0644);
+        }
+
         if ($fileMoved) {
             // Add to database
             $imageData = [
@@ -187,7 +191,16 @@ try {
                 'uploaded_at' => date('Y-m-d H:i:s')
             ];
 
-            if ($gallery->addImage($imageData)) {
+            try {
+                $saved = $gallery->addImage($imageData);
+            } catch (Throwable $e) {
+                // The file has already been moved into place; do not leave it
+                // behind when the database insert throws.
+                unlink($uploadPath);
+                throw $e;
+            }
+
+            if ($saved) {
                 $uploadedFiles[] = $filename;
             } else {
                 // Remove file if database insert failed
@@ -222,6 +235,10 @@ try {
     echo json_encode($response);
     
 } catch (Exception $e) {
+    // A converted or compressed temp source that was not moved yet must not stay behind.
+    if (!empty($removeProcessingSource) && isset($processingSource) && is_file($processingSource)) {
+        @unlink($processingSource);
+    }
     http_response_code(500);
     echo json_encode([
         'success' => false,
@@ -236,31 +253,42 @@ try {
 function convertHeicToJpeg(string $sourcePath): string|false
 {
     // Method 1: Imagick extension
+    // tempnam() creates the file; it is used as the output itself ("jpeg:" fixes the
+    // format), so no second suffixed path is left behind and every failure unlinks it.
     if (extension_loaded('imagick')) {
+        $tempPath = false;
         try {
             $imagick = new Imagick($sourcePath);
             $format = $imagick->getImageFormat();
             if (in_array(strtoupper($format), ['HEIC', 'HEIF'])) {
                 $imagick->setImageFormat('jpeg');
                 $imagick->setImageCompressionQuality(90);
-                $tempPath = tempnam(sys_get_temp_dir(), 'heic_') . '.jpg';
-                $imagick->writeImage($tempPath);
-                $imagick->clear();
-                return $tempPath;
+                $tempPath = tempnam(sys_get_temp_dir(), 'heic_');
+                if ($tempPath !== false) {
+                    $imagick->writeImage('jpeg:' . $tempPath);
+                    $imagick->clear();
+                    return $tempPath;
+                }
             }
         } catch (Exception $e) {
             // Fall through to next method
+            if ($tempPath !== false) {
+                @unlink($tempPath);
+            }
         }
     }
 
     // Method 2: exec() with ImageMagick convert command
     $whichConvert = trim(shell_exec('which convert 2>/dev/null') ?? '');
     if (!empty($whichConvert) && is_executable($whichConvert)) {
-        $tempPath = tempnam(sys_get_temp_dir(), 'heic_') . '.jpg';
+        $tempPath = tempnam(sys_get_temp_dir(), 'heic_');
+        if ($tempPath === false) {
+            return false;
+        }
         $cmd = escapeshellcmd($whichConvert) . ' '
             . escapeshellarg($sourcePath) . ' '
             . '-quality 90 '
-            . escapeshellarg($tempPath)
+            . escapeshellarg('jpeg:' . $tempPath)
             . ' 2>/dev/null';
         exec($cmd, $output, $returnCode);
         if ($returnCode === 0 && file_exists($tempPath) && filesize($tempPath) > 0) {
@@ -284,8 +312,10 @@ function compressOversizeImage(string $sourcePath): string|false
     $maxBytes = 5 * 1024 * 1024;
 
     // Method 1: Imagick extension
+    // As in convertHeicToJpeg(): the tempnam() file is the output itself, never a suffixed copy.
     if (extension_loaded('imagick')) {
         foreach ([82, 62] as $quality) {
+            $tempPath = false;
             try {
                 $img = new Imagick($sourcePath);
                 // Flatten transparency onto white (JPEG has no alpha).
@@ -297,8 +327,11 @@ function compressOversizeImage(string $sourcePath): string|false
                 $img->setImageFormat('jpeg');
                 $img->setImageCompressionQuality($quality);
                 $img->stripImage();
-                $tempPath = tempnam(sys_get_temp_dir(), 'cmp_') . '.jpg';
-                $img->writeImage($tempPath);
+                $tempPath = tempnam(sys_get_temp_dir(), 'cmp_');
+                if ($tempPath === false) {
+                    break;
+                }
+                $img->writeImage('jpeg:' . $tempPath);
                 $img->clear();
                 if (file_exists($tempPath) && filesize($tempPath) > 0 && filesize($tempPath) <= $maxBytes) {
                     return $tempPath;
@@ -306,6 +339,9 @@ function compressOversizeImage(string $sourcePath): string|false
                 @unlink($tempPath);
             } catch (Exception $e) {
                 // Fall through to the CLI method.
+                if ($tempPath !== false) {
+                    @unlink($tempPath);
+                }
                 break;
             }
         }
@@ -315,11 +351,14 @@ function compressOversizeImage(string $sourcePath): string|false
     $whichConvert = trim(shell_exec('which convert 2>/dev/null') ?? '');
     if (!empty($whichConvert) && is_executable($whichConvert)) {
         foreach ([82, 62] as $quality) {
-            $tempPath = tempnam(sys_get_temp_dir(), 'cmp_') . '.jpg';
+            $tempPath = tempnam(sys_get_temp_dir(), 'cmp_');
+            if ($tempPath === false) {
+                break;
+            }
             $cmd = escapeshellcmd($whichConvert) . ' '
                 . escapeshellarg($sourcePath) . ' '
                 . '-background white -alpha remove -resize "2560x2560>" -strip -quality ' . $quality . ' '
-                . escapeshellarg($tempPath)
+                . escapeshellarg('jpeg:' . $tempPath)
                 . ' 2>/dev/null';
             exec($cmd, $output, $returnCode);
             if ($returnCode === 0 && file_exists($tempPath) && filesize($tempPath) > 0 && filesize($tempPath) <= $maxBytes) {

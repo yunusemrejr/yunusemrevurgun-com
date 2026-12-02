@@ -12,21 +12,8 @@
         
         // Initialize content functionality
         initContent: function() {
-            // Initialize modals
-            this.initModals();
-            
             // Bind content-specific events
             this.bindContentEvents();
-        },
-
-        // Initialize modals
-        initModals: function() {
-            // Handle delete confirmations
-            $('.admin-btn-danger').on('click', function(e) {
-                if (!confirm('Are you sure you want to delete this item?')) {
-                    e.preventDefault();
-                }
-            });
         },
 
         // Bind content-specific events
@@ -41,12 +28,12 @@
         },
         
         // Delete blog post with confirmation
-        deleteBlogPost: function(postId, postTitle) {
+        deleteBlogPost: async function(postId, postTitle) {
             if (!postId) return;
             
             const message = `Are you sure you want to delete "${postTitle}"? This action cannot be undone.`;
             
-            if (confirm(message)) {
+            if (window.AdminPanel && typeof window.AdminPanel.confirm === 'function' && await window.AdminPanel.confirm({ message: message, danger: true })) {
                 // Show loading state
                 const $deleteBtn = $(`.delete-blog-post[data-post-id="${postId}"]`);
                 const originalText = $deleteBtn.text();

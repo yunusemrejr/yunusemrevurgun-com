@@ -38,6 +38,8 @@
   document.addEventListener('keydown', event => {
     const modal = active[active.length - 1];
     if (!modal) return;
+    // an open confirm dialog sits above the modal and takes Escape itself
+    if (document.querySelector('dialog.admin-dialog[open]')) return;
     if (event.key === 'Escape') {
       const close = modal.querySelector('.admin-btn-close');
       if (close && !close.disabled) { event.preventDefault(); event.stopImmediatePropagation(); close.click(); }

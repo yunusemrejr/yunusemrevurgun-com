@@ -84,7 +84,6 @@ try {
 
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
         $mimeType = finfo_file($finfo, $_FILES['images']['tmp_name'][$i]);
-        finfo_close($finfo);
 
         $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/heic', 'image/heif'];
         if (!in_array($mimeType, $allowedTypes, true)) {
@@ -181,7 +180,10 @@ function convertHeicToJpeg(string $sourcePath): string|false
             if (in_array(strtoupper($format), ['HEIC', 'HEIF'])) {
                 $imagick->setImageFormat('jpeg');
                 $imagick->setImageCompressionQuality(90);
-                $tempPath = tempnam(sys_get_temp_dir(), 'heic_') . '.jpg';
+                // tempnam() creates the bare file; only the .jpg beside it is used
+                $tempBase = tempnam(sys_get_temp_dir(), 'heic_');
+                @unlink($tempBase);
+                $tempPath = $tempBase . '.jpg';
                 $imagick->writeImage($tempPath);
                 $imagick->clear();
                 return $tempPath;
@@ -193,7 +195,10 @@ function convertHeicToJpeg(string $sourcePath): string|false
 
     $whichConvert = trim(shell_exec('which convert 2>/dev/null') ?? '');
     if (!empty($whichConvert) && is_executable($whichConvert)) {
-        $tempPath = tempnam(sys_get_temp_dir(), 'heic_') . '.jpg';
+        // tempnam() creates the bare file; only the .jpg beside it is used
+        $tempBase = tempnam(sys_get_temp_dir(), 'heic_');
+        @unlink($tempBase);
+        $tempPath = $tempBase . '.jpg';
         $cmd = escapeshellcmd($whichConvert) . ' '
             . escapeshellarg($sourcePath) . ' '
             . '-quality 90 '

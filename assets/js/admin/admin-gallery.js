@@ -1,6 +1,67 @@
 (function($) {
     'use strict';
 
+    // Gallery endpoints live under the site base path set by the admin header.
+    function galleryApi(file) {
+        return (window.FULL_BASE_PATH || '/') + 'api/admin/gallery/' + file;
+    }
+
+    function csrfToken() {
+        return $('meta[name="csrf-token"]').attr('content') || $('input[name="csrf_token"]').val();
+    }
+
+    // Shared dialog from admin-dialogs.js. Without it nothing destructive runs.
+    function adminConfirm(options) {
+        if (typeof AdminPanel !== 'undefined' && typeof AdminPanel.confirm === 'function') {
+            return AdminPanel.confirm(options);
+        }
+        if (typeof AdminPanel !== 'undefined' && typeof AdminPanel.showNotification === 'function') {
+            AdminPanel.showNotification('The confirmation dialog did not load. Reload the page and try again.', 'error');
+        }
+        return Promise.resolve(false);
+    }
+
+    // Server message from a failed request, else the HTTP error text.
+    function requestError(xhr, error) {
+        return (xhr && xhr.responseJSON && xhr.responseJSON.message) || error || 'Request failed';
+    }
+
+    // POST to a gallery endpoint. Always resolves: { ok, message }.
+    function galleryPost(file, data) {
+        return new Promise(function(resolve) {
+            $.ajax({
+                url: galleryApi(file),
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                data: $.extend({ csrf_token: csrfToken() }, data)
+            }).then(function(response) {
+                resolve({ ok: !!(response && response.success), message: response && response.message });
+            }, function(xhr, status, error) {
+                resolve({ ok: false, message: requestError(xhr, error) });
+            });
+        });
+    }
+
+    // One action at a time per image or album: a double click, or a second
+    // action on the same item, is ignored while the first one runs, the
+    // confirm dialog included. Resolves with the task's result, or undefined
+    // when the action was ignored.
+    const busy = new Set();
+    function runOnce(key, task) {
+        if (busy.has(key)) return Promise.resolve();
+        busy.add(key);
+        return Promise.resolve().then(task).finally(function() { busy.delete(key); });
+    }
+
+    function removeImageCard(imageId, message) {
+        $('.admin-gallery-item').filter(function() {
+            return String($(this).data('image-id')) === String(imageId);
+        }).fadeOut(300, function() {
+            $(this).remove();
+            AdminPanel.showNotification(message, 'success');
+        });
+    }
+
     function extendAdminPanel() {
         if (typeof AdminPanel === 'undefined') {
             setTimeout(extendAdminPanel, 100);
@@ -105,13 +166,26 @@
             window.editImage = this.editImage.bind(this);
         },
 
+        // Run counter: starting an upload and cancelling both advance it, so a
+        // compression loop or request from an earlier run can never carry on.
+        uploadRun: 0,
+        uploadActive: false,
+        closingUpload: false,
+
+        // Back to an idle modal: no run in flight and the Upload button usable.
+        endUpload: function() {
+            AdminPanel.uploadActive = false;
+            AdminPanel.currentUploadXhr = null;
+            $('#startUpload').prop('disabled', false);
+        },
+
         openUploadModal: function() {
             const $modal = $('#uploadModal');
             if ($modal.length) {
                 $modal.css('display', 'flex');
                 $('body').css('overflow', 'hidden');
                 AdminPanel.setUploadStatus('');
-                AdminPanel.uploadAborted = false;
+                AdminPanel.endUpload();
                 const $firstInput = $modal.find('input[type="file"]');
                 if ($firstInput.length) {
                     setTimeout(() => $firstInput.focus(), 100);
@@ -119,13 +193,35 @@
             }
         },
 
+        // Escape and a click on the backdrop ask first while an upload runs;
+        // without the shared dialog the modal simply stays open.
+        requestCloseUploadModal: function() {
+            if (!AdminPanel.uploadActive) {
+                AdminPanel.closeUploadModal();
+                return Promise.resolve();
+            }
+            if (AdminPanel.closingUpload) return Promise.resolve();
+            AdminPanel.closingUpload = true;
+            return adminConfirm({
+                title: 'Stop the upload?',
+                message: 'Images are still uploading. Closing now cancels the upload.',
+                confirmLabel: 'Stop upload',
+                cancelLabel: 'Keep uploading',
+                danger: true
+            }).then(function(ok) {
+                if (ok) AdminPanel.closeUploadModal();
+            }).finally(function() {
+                AdminPanel.closingUpload = false;
+            });
+        },
+
         closeUploadModal: function() {
-            // If an upload is in flight, Cancel must actually stop it — a
-            // hidden request kept the modal's button disabled and the
-            // server busy (see abortCurrentUpload). Also cancels the
-            // in-browser compression step (see uploadImages).
-            AdminPanel.uploadAborted = true;
+            // Cancel must actually stop a running upload: advance the run
+            // counter (ends the in-browser compression loop, see uploadImages),
+            // abort the request, and free the Upload button for the next try.
+            AdminPanel.uploadRun++;
             AdminPanel.abortCurrentUpload();
+            AdminPanel.endUpload();
             const $modal = $('#uploadModal');
             if ($modal.length) {
                 $modal.css('display', 'none');
@@ -147,7 +243,7 @@
         },
 
         uploadImages: async function() {
-            const $form = $('#uploadForm');
+            if (AdminPanel.uploadActive) return;
             const $images = $('#images');
             const $title = $('#imageTitle');
             const $albumSelect = $('#albumSelect');
@@ -171,6 +267,9 @@
                 return;
             }
 
+            const run = ++AdminPanel.uploadRun;
+            const cancelled = () => run !== AdminPanel.uploadRun;
+            AdminPanel.uploadActive = true;
             $progress.show();
             this.updateProgress(0);
             $('#startUpload').prop('disabled', true);
@@ -180,32 +279,30 @@
             // Cancel during compression stops everything — no XHR starts after.
             let files = Array.from($images[0].files);
             const oversized = files.filter((f) => f.size > AdminPanel.MAX_UPLOAD_BYTES && f.type !== 'image/gif');
-            AdminPanel.uploadAborted = false;
             for (let i = 0; i < oversized.length; i++) {
-                if (AdminPanel.uploadAborted) return;
+                if (cancelled()) return;
                 AdminPanel.setUploadStatus('Compressing large images (' + (i + 1) + '/' + oversized.length + ')…');
                 const compressed = await AdminPanel.compressImageFile(oversized[i]);
-                if (AdminPanel.uploadAborted) return;
+                if (cancelled()) return;
                 if (compressed && compressed !== oversized[i]) {
                     files[files.indexOf(oversized[i])] = compressed;
                 }
             }
-            if (AdminPanel.uploadAborted) return;
+            if (cancelled()) return;
 
             const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
             if (totalBytes > 60 * 1024 * 1024) {
                 AdminPanel.showNotification('Batch too large after compression (' + Math.round(totalBytes / 1048576) + 'MB). Please upload in smaller batches.', 'error');
                 AdminPanel.setUploadStatus('Batch too large (' + Math.round(totalBytes / 1048576) + 'MB). Please split into smaller batches.', true);
                 this.updateProgress(0);
-                $('#startUpload').prop('disabled', false);
+                AdminPanel.endUpload();
                 return;
             }
 
             AdminPanel.setUploadStatus('Uploading 0%…');
 
             const formData = new FormData();
-            const csrfToken = $('meta[name="csrf-token"]').attr('content') || $('input[name="csrf_token"]').val();
-            formData.append('csrf_token', csrfToken);
+            formData.append('csrf_token', csrfToken());
             formData.append('imageTitle', $title.val());
             formData.append('album_id', $albumSelect.val());
 
@@ -213,10 +310,8 @@
                 formData.append('images[]', file);
             });
 
-            const uploadUrl = window.location.origin + window.location.pathname.replace(/\/admin.*$/, '') + '/api/admin/gallery/upload.php';
-
             $.ajax({
-                url: uploadUrl,
+                url: galleryApi('upload.php'),
                 method: 'POST',
                 data: formData,
                 processData: false,
@@ -243,6 +338,7 @@
                 },
                 timeout: 180000,
                 success: function(response) {
+                    if (cancelled()) return;
                     AdminPanel.updateProgress(100);
                     let responseData = response;
                     if (typeof response === 'string') {
@@ -251,7 +347,7 @@
                         } catch (e) {
                             AdminPanel.showNotification('Upload failed: Invalid response format', 'error');
                             AdminPanel.setUploadStatus('Upload failed: the server returned an unreadable response. Please try again.', true);
-                            $('#startUpload').prop('disabled', false);
+                            AdminPanel.endUpload();
                             return;
                         }
                     }
@@ -270,17 +366,15 @@
                         AdminPanel.showNotification('Upload failed: ' + (responseData.message || 'Unknown error'), 'error');
                         AdminPanel.setUploadStatus('Upload failed: ' + (responseData.message || 'Unknown error') + ' Your files are still selected — fix the issue and try again.', true);
                         AdminPanel.updateProgress(0);
-                        $('#startUpload').prop('disabled', false);
+                        AdminPanel.endUpload();
                     }
                 },
                 error: function(xhr, status, error) {
-                    // A request we aborted ourselves (Cancel/close) is not an error.
-                    if (status === 'abort') {
-                        AdminPanel.setUploadStatus('Upload cancelled.', true);
-                        return;
-                    }
+                    // A request we aborted ourselves (Cancel/close) is not an
+                    // error; closeUploadModal already reset the modal.
+                    if (status === 'abort' || cancelled()) return;
                     AdminPanel.updateProgress(0);
-                    $('#startUpload').prop('disabled', false);
+                    AdminPanel.endUpload();
                     let errorMessage = 'Upload failed';
                     if (xhr.status === 401) {
                         errorMessage = 'Your session expired. Please refresh the page and log in again.';
@@ -316,117 +410,65 @@
 
         deleteImage: function(imageId) {
             if (!imageId) return;
-            if (confirm('Are you sure you want to permanently delete this image? This cannot be undone.')) {
-                $.ajax({
-                    url: window.location.origin + window.location.pathname.replace(/\/admin.*$/, '') + '/api/admin/gallery/delete.php',
-                    method: 'POST',
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    data: {
-                        id: imageId,
-                        csrf_token: $('meta[name="csrf-token"]').attr('content') || $('input[name="csrf_token"]').val()
-                    },
-                    success: function(response) {
-                        if (response.success) {
-                            $(`.admin-gallery-item[data-image-id="${imageId}"]`).fadeOut(300, function() {
-                                $(this).remove();
-                                AdminPanel.showNotification('Image deleted permanently', 'success');
-                            });
-                        } else {
-                            AdminPanel.showNotification('Failed to delete: ' + (response.message || 'Unknown error'), 'error');
-                        }
-                    },
-                    error: function(xhr, status, error) {
-                        AdminPanel.showNotification('Failed to delete: ' + error, 'error');
-                    }
+            return runOnce('image:' + imageId, async function() {
+                const ok = await adminConfirm({
+                    title: 'Delete image?',
+                    message: 'Permanently delete this image? This cannot be undone.',
+                    confirmLabel: 'Delete',
+                    danger: true
                 });
-            }
+                if (!ok) return;
+                const result = await galleryPost('delete.php', { id: imageId });
+                if (result.ok) {
+                    removeImageCard(imageId, 'Image deleted permanently');
+                } else {
+                    AdminPanel.showNotification('Failed to delete: ' + (result.message || 'Unknown error'), 'error');
+                }
+            });
         },
 
         archiveImage: function(imageId) {
             if (!imageId) return;
-            if (confirm('Archive this image? It will be hidden from the public gallery but can be restored later.')) {
-                $.ajax({
-                    url: window.location.origin + window.location.pathname.replace(/\/admin.*$/, '') + '/api/admin/gallery/archive.php',
-                    method: 'POST',
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    data: {
-                        id: imageId,
-                        action: 'archive',
-                        csrf_token: $('meta[name="csrf-token"]').attr('content') || $('input[name="csrf_token"]').val()
-                    },
-                    success: function(response) {
-                        if (response.success) {
-                            $(`.admin-gallery-item[data-image-id="${imageId}"]`).fadeOut(300, function() {
-                                $(this).remove();
-                                AdminPanel.showNotification('Image archived', 'success');
-                            });
-                        } else {
-                            AdminPanel.showNotification('Failed to archive: ' + (response.message || 'Unknown error'), 'error');
-                        }
-                    },
-                    error: function(xhr, status, error) {
-                        AdminPanel.showNotification('Failed to archive: ' + error, 'error');
-                    }
+            return runOnce('image:' + imageId, async function() {
+                const ok = await adminConfirm({
+                    title: 'Archive image?',
+                    message: 'It will be hidden from the public gallery but can be restored later.',
+                    confirmLabel: 'Archive'
                 });
-            }
+                if (!ok) return;
+                const result = await galleryPost('archive.php', { id: imageId, action: 'archive' });
+                if (result.ok) {
+                    removeImageCard(imageId, 'Image archived');
+                } else {
+                    AdminPanel.showNotification('Failed to archive: ' + (result.message || 'Unknown error'), 'error');
+                }
+            });
         },
 
+        // Rename: the title comes from a prompt, the request is guarded like the rest.
         editImage: function(imageId, currentTitle) {
             if (!imageId) return;
-            const newTitle = prompt('Edit image title:', currentTitle || '');
-            if (newTitle === null || newTitle.trim() === '' || newTitle === currentTitle) return;
-            $.ajax({
-                url: window.location.origin + window.location.pathname.replace(/\/admin.*$/, '') + '/api/admin/gallery/update.php',
-                method: 'POST',
-                headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                data: {
-                    id: imageId,
-                    title: newTitle.trim(),
-                    csrf_token: $('meta[name="csrf-token"]').attr('content') || $('input[name="csrf_token"]').val()
-                },
-                success: function(response) {
-                    if (response.success) {
-                        AdminPanel.showNotification('Title updated', 'success');
-                        setTimeout(function() { window.location.reload(); }, 800);
-                    } else {
-                        AdminPanel.showNotification('Failed to update: ' + (response.message || 'Unknown error'), 'error');
-                    }
-                },
-                error: function(xhr, status, error) {
-                    AdminPanel.showNotification('Failed to update: ' + error, 'error');
+            return runOnce('image:' + imageId, async function() {
+                const newTitle = prompt('Edit image title:', currentTitle || '');
+                if (newTitle === null || newTitle.trim() === '' || newTitle === currentTitle) return;
+                const result = await galleryPost('update.php', { id: imageId, title: newTitle.trim() });
+                if (result.ok) {
+                    AdminPanel.showNotification('Title updated', 'success');
+                    setTimeout(function() { window.location.reload(); }, 800);
+                } else {
+                    AdminPanel.showNotification('Failed to update: ' + (result.message || 'Unknown error'), 'error');
                 }
             });
         },
 
         restoreImage: function(imageId) {
             if (!imageId) return;
-            $.ajax({
-                url: window.location.origin + window.location.pathname.replace(/\/admin.*$/, '') + '/api/admin/gallery/archive.php',
-                method: 'POST',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                data: {
-                    id: imageId,
-                    action: 'restore',
-                    csrf_token: $('meta[name="csrf-token"]').attr('content') || $('input[name="csrf_token"]').val()
-                },
-                success: function(response) {
-                    if (response.success) {
-                        $(`.admin-gallery-item[data-image-id="${imageId}"]`).fadeOut(300, function() {
-                            $(this).remove();
-                            AdminPanel.showNotification('Image restored to active gallery', 'success');
-                        });
-                    } else {
-                        AdminPanel.showNotification('Failed to restore: ' + (response.message || 'Unknown error'), 'error');
-                    }
-                },
-                error: function(xhr, status, error) {
-                    AdminPanel.showNotification('Failed to restore: ' + error, 'error');
+            return runOnce('image:' + imageId, async function() {
+                const result = await galleryPost('archive.php', { id: imageId, action: 'restore' });
+                if (result.ok) {
+                    removeImageCard(imageId, 'Image restored to active gallery');
+                } else {
+                    AdminPanel.showNotification('Failed to restore: ' + (result.message || 'Unknown error'), 'error');
                 }
             });
         },
@@ -484,45 +526,22 @@
         createAlbum: function() {
             const name = $('#albumName').val().trim();
             const description = $('#albumDescription').val().trim();
-            
+
             if (!name) {
                 AdminPanel.showNotification('Album name is required', 'error');
                 $('#saveAlbumBtn').prop('disabled', false);
                 return;
             }
-            
-            const csrfToken = $('meta[name="csrf-token"]').attr('content') || $('input[name="csrf_token"]').val();
-            const formData = new FormData();
-            formData.append('csrf_token', csrfToken);
-            formData.append('action', 'create');
-            formData.append('name', name);
-            formData.append('description', description);
-            
-            $.ajax({
-                url: window.location.origin + window.location.pathname.replace(/\/admin.*$/, '') + '/api/admin/gallery/albums.php',
-                method: 'POST',
-                data: formData,
-                processData: false,
-                contentType: false,
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                complete: function() {
-                    $('#saveAlbumBtn').prop('disabled', false);
-                },
-                success: function(response) {
-                    if (response.success) {
-                        AdminPanel.showNotification('Album created successfully', 'success');
-                        AdminPanel.closeAlbumModal();
-                        setTimeout(() => {
-                            window.location.reload();
-                        }, 1000);
-                    } else {
-                        AdminPanel.showNotification('Failed to create album: ' + (response.message || 'Unknown error'), 'error');
-                    }
-                },
-                error: function(xhr, status, error) {
-                    AdminPanel.showNotification('Failed to create album: ' + error, 'error');
+
+            return runOnce('album:new', async function() {
+                const result = await galleryPost('albums.php', { action: 'create', name: name, description: description });
+                $('#saveAlbumBtn').prop('disabled', false);
+                if (result.ok) {
+                    AdminPanel.showNotification('Album created successfully', 'success');
+                    AdminPanel.closeAlbumModal();
+                    setTimeout(function() { window.location.reload(); }, 1000);
+                } else {
+                    AdminPanel.showNotification('Failed to create album: ' + (result.message || 'Unknown error'), 'error');
                 }
             });
         },
@@ -530,114 +549,57 @@
         editAlbum: function(albumId) {
             const name = $('#albumName').val().trim();
             const description = $('#albumDescription').val().trim();
-            
+
             if (!name) {
                 AdminPanel.showNotification('Album name is required', 'error');
                 $('#saveAlbumBtn').prop('disabled', false);
                 return;
             }
-            
-            const csrfToken = $('meta[name="csrf-token"]').attr('content') || $('input[name="csrf_token"]').val();
-            const formData = new FormData();
-            formData.append('csrf_token', csrfToken);
-            formData.append('action', 'update');
-            formData.append('id', albumId);
-            formData.append('name', name);
-            formData.append('description', description);
-            
-            $.ajax({
-                url: window.location.origin + window.location.pathname.replace(/\/admin.*$/, '') + '/api/admin/gallery/albums.php',
-                method: 'POST',
-                data: formData,
-                processData: false,
-                contentType: false,
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                complete: function() {
-                    $('#saveAlbumBtn').prop('disabled', false);
-                },
-                success: function(response) {
-                    if (response.success) {
-                        AdminPanel.showNotification('Album updated successfully', 'success');
-                        AdminPanel.closeAlbumModal();
-                        setTimeout(() => {
-                            window.location.reload();
-                        }, 1000);
-                    } else {
-                        AdminPanel.showNotification('Failed to update album: ' + (response.message || 'Unknown error'), 'error');
-                    }
-                },
-                error: function(xhr, status, error) {
-                    AdminPanel.showNotification('Failed to update album: ' + error, 'error');
+
+            return runOnce('album:' + albumId, async function() {
+                const result = await galleryPost('albums.php', { action: 'update', id: albumId, name: name, description: description });
+                $('#saveAlbumBtn').prop('disabled', false);
+                if (result.ok) {
+                    AdminPanel.showNotification('Album updated successfully', 'success');
+                    AdminPanel.closeAlbumModal();
+                    setTimeout(function() { window.location.reload(); }, 1000);
+                } else {
+                    AdminPanel.showNotification('Failed to update album: ' + (result.message || 'Unknown error'), 'error');
                 }
             });
         },
 
         deleteAlbum: function(albumId) {
             if (!albumId) return;
-            if (!confirm('Delete this album? Images in this album will become unassigned but will not be deleted.')) {
-                return;
-            }
-            
-            const csrfToken = $('meta[name="csrf-token"]').attr('content') || $('input[name="csrf_token"]').val();
-            const formData = new FormData();
-            formData.append('csrf_token', csrfToken);
-            formData.append('action', 'delete');
-            formData.append('id', albumId);
-            
-            $.ajax({
-                url: window.location.origin + window.location.pathname.replace(/\/admin.*$/, '') + '/api/admin/gallery/albums.php',
-                method: 'POST',
-                data: formData,
-                processData: false,
-                contentType: false,
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                success: function(response) {
-                    if (response.success) {
-                        AdminPanel.showNotification('Album deleted successfully', 'success');
-                        setTimeout(() => {
-                            window.location.reload();
-                        }, 1000);
-                    } else {
-                        AdminPanel.showNotification('Failed to delete album: ' + (response.message || 'Unknown error'), 'error');
-                    }
-                },
-                error: function(xhr, status, error) {
-                    AdminPanel.showNotification('Failed to delete album: ' + error, 'error');
+            return runOnce('album:' + albumId, async function() {
+                const ok = await adminConfirm({
+                    title: 'Delete album?',
+                    message: 'Images in this album will become unassigned but will not be deleted.',
+                    confirmLabel: 'Delete',
+                    danger: true
+                });
+                if (!ok) return;
+                const result = await galleryPost('albums.php', { action: 'delete', id: albumId });
+                if (result.ok) {
+                    AdminPanel.showNotification('Album deleted successfully', 'success');
+                    setTimeout(function() { window.location.reload(); }, 1000);
+                } else {
+                    AdminPanel.showNotification('Failed to delete album: ' + (result.message || 'Unknown error'), 'error');
                 }
             });
         },
 
+        // Resolves true when the move was saved, so the caller can put the
+        // select back when it was not (failed, or another action was running).
         assignImageToAlbum: function(imageId, albumId) {
-            const csrfToken = $('meta[name="csrf-token"]').attr('content') || $('input[name="csrf_token"]').val();
-            const formData = new FormData();
-            formData.append('csrf_token', csrfToken);
-            formData.append('action', 'assign');
-            formData.append('image_id', imageId);
-            formData.append('album_id', albumId);
-            
-            $.ajax({
-                url: window.location.origin + window.location.pathname.replace(/\/admin.*$/, '') + '/api/admin/gallery/albums.php',
-                method: 'POST',
-                data: formData,
-                processData: false,
-                contentType: false,
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                success: function(response) {
-                    if (response.success) {
-                        AdminPanel.showNotification('Image album assignment updated', 'success');
-                    } else {
-                        AdminPanel.showNotification('Failed to update assignment: ' + (response.message || 'Unknown error'), 'error');
-                    }
-                },
-                error: function(xhr, status, error) {
-                    AdminPanel.showNotification('Failed to update assignment: ' + error, 'error');
+            return runOnce('image:' + imageId, async function() {
+                const result = await galleryPost('albums.php', { action: 'assign', image_id: imageId, album_id: albumId });
+                if (result.ok) {
+                    AdminPanel.showNotification('Image album assignment updated', 'success');
+                } else {
+                    AdminPanel.showNotification('Failed to update assignment: ' + (result.message || 'Unknown error'), 'error');
                 }
+                return result.ok;
             });
         },
 
@@ -715,12 +677,12 @@
         bindGalleryEvents: function() {
             $(document).on('click', '#uploadModal', function(e) {
                 if (e.target === this) {
-                    AdminPanel.closeUploadModal();
+                    AdminPanel.requestCloseUploadModal();
                 }
             });
             $(document).on('keydown', function(e) {
-                if (e.key === 'Escape' && $('#uploadModal').is(':visible')) {
-                    AdminPanel.closeUploadModal();
+                if (e.key === 'Escape' && $('#uploadModal').is(':visible') && !AdminPanel.closingUpload) {
+                    AdminPanel.requestCloseUploadModal();
                 }
             });
 
@@ -747,10 +709,20 @@
             });
             
             // Album select change for images
+            $(document).on('focusin', '.admin-album-select', function() {
+                $(this).data('lastAlbum', this.value);
+            });
             $(document).on('change', '.admin-album-select', function() {
-                const imageId = $(this).data('image-id');
-                const albumId = $(this).val();
-                AdminPanel.assignImageToAlbum(imageId, albumId);
+                const $select = $(this);
+                const previous = $select.data('lastAlbum');
+                const albumId = $select.val();
+                AdminPanel.assignImageToAlbum($select.data('image-id'), albumId).then(function(saved) {
+                    if (saved) {
+                        $select.data('lastAlbum', albumId);
+                    } else if (previous !== undefined) {
+                        $select.val(previous);
+                    }
+                });
             });
         },
 
@@ -826,12 +798,13 @@
                 window.openUploadModal();
             }
         });
-        $('#closeUploadModalBtn, #cancelUploadBtn').on('click', function() {
-            if (typeof AdminPanel.closeUploadModal === 'function') {
-                AdminPanel.closeUploadModal();
-            } else if (typeof window.closeUploadModal === 'function') {
-                window.closeUploadModal();
-            }
+        // The X button also receives Escape (admin-dialogs.js clicks it), so it
+        // asks while an upload runs; Cancel is the explicit way to stop at once.
+        $('#closeUploadModalBtn').on('click', function() {
+            AdminPanel.requestCloseUploadModal();
+        });
+        $('#cancelUploadBtn').on('click', function() {
+            AdminPanel.closeUploadModal();
         });
         $('#emptyUploadBtn').on('click', function() {
             if (typeof AdminPanel.openUploadModal === 'function') {

@@ -36,7 +36,7 @@
 
         // Setup editor toolbar functionality
         setupEditorToolbar: function() {
-            $('.editor-toolbar button[data-command], .blog-admin-editor-toolbar button[data-command]').on('click', function(e) {
+            $('.blog-admin-editor-toolbar button[data-command]').on('click', function(e) {
                 e.preventDefault();
                 const command = $(this).data('command');
                 AdminPanel.executeEditorCommand(command);
@@ -53,14 +53,14 @@
             
             switch(command) {
                 case 'createLink':
-                    const url = prompt('Enter URL:');
-                    if (url && /^(https?:\/\/|mailto:|\/)/i.test(url.trim())) {
+                    const url = AdminPanel.safeUrl(prompt('Enter URL:'));
+                    if (url) {
                         document.execCommand(command, false, url);
                     }
                     break;
                 case 'insertImage':
-                    const imageUrl = prompt('Enter image URL:');
-                    if (imageUrl && /^(https?:\/\/|\/)/i.test(imageUrl.trim())) {
+                    const imageUrl = AdminPanel.safeUrl(prompt('Enter image URL:'));
+                    if (imageUrl) {
                         document.execCommand(command, false, imageUrl);
                         this.normalizeEditorImages();
                     }
@@ -198,7 +198,8 @@
             if (!text) return '';
             if (text.length <= maxLength) return text;
             const cut = text.slice(0, maxLength + 1);
-            return cut.slice(0, Math.max(cut.lastIndexOf('.'), cut.lastIndexOf(' '))).trim().replace(/[.,;:!?-]+$/, '') + '...';
+            const boundary = Math.max(cut.lastIndexOf('.'), cut.lastIndexOf(' '));
+            return cut.slice(0, boundary > 0 ? boundary : maxLength).trim().replace(/[.,;:!?-]+$/, '') + '...';
         },
 
         generateKeywords: function(title, text) {

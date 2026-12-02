@@ -70,7 +70,6 @@ try {
 
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
     $mimeType = $finfo ? finfo_file($finfo, $_FILES['slop']['tmp_name']) : '';
-    if ($finfo) finfo_close($finfo);
     if (!in_array($mimeType, ['text/html', 'text/plain', 'application/xhtml+xml'], true)) {
         throw new Exception("Invalid file type (detected: $mimeType). Only HTML files are allowed.");
     }

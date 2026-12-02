@@ -1,6 +1,22 @@
 (function($) {
     'use strict';
 
+    // Shared dialog from admin-dialogs.js. Without it nothing destructive runs.
+    function adminConfirm(options) {
+        if (typeof AdminPanel !== 'undefined' && typeof AdminPanel.confirm === 'function') {
+            return AdminPanel.confirm(options);
+        }
+        if (typeof AdminPanel !== 'undefined' && typeof AdminPanel.showNotification === 'function') {
+            AdminPanel.showNotification('The confirmation dialog did not load. Reload the page and try again.', 'error');
+        }
+        return Promise.resolve(false);
+    }
+
+    // Server message from a failed request, else the HTTP error text.
+    function requestError(xhr, error) {
+        return (xhr && xhr.responseJSON && xhr.responseJSON.message) || error || 'Request failed';
+    }
+
     function extendAdminPanel() {
         if (typeof AdminPanel === 'undefined') {
             setTimeout(extendAdminPanel, 100);
@@ -130,45 +146,50 @@
                     }
                 },
                 error: function(xhr, status, error) {
-                    AdminPanel.showNotification('Failed to save: ' + error, 'error');
+                    AdminPanel.showNotification('Failed to save: ' + requestError(xhr, error), 'error');
                 }
             });
         },
 
         deleteLocation: function(locationId) {
             if (!locationId) return;
-            if (!confirm('Delete this location? All associated photos will also be removed from the database (files remain on disk).')) {
-                return;
-            }
+            adminConfirm({
+                title: 'Delete location?',
+                message: 'Delete this location? All associated photos will also be removed from the database (files remain on disk).',
+                confirmLabel: 'Delete',
+                danger: true
+            }).then(function(ok) {
+                if (!ok) return;
 
-            const csrfToken = $('meta[name="csrf-token"]').attr('content') || $('input[name="csrf_token"]').val();
-            const formData = new FormData();
-            formData.append('csrf_token', csrfToken);
-            formData.append('action', 'delete');
-            formData.append('id', locationId);
+                const csrfToken = $('meta[name="csrf-token"]').attr('content') || $('input[name="csrf_token"]').val();
+                const formData = new FormData();
+                formData.append('csrf_token', csrfToken);
+                formData.append('action', 'delete');
+                formData.append('id', locationId);
 
-            $.ajax({
-                url: window.FULL_BASE_PATH + 'api/admin/travel/locations.php',
-                method: 'POST',
-                data: formData,
-                processData: false,
-                contentType: false,
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                success: function(response) {
-                    if (response.success) {
-                        AdminPanel.showNotification('Location deleted successfully', 'success');
-                        setTimeout(() => {
-                            window.location.reload();
-                        }, 1000);
-                    } else {
-                        AdminPanel.showNotification('Failed to delete: ' + (response.message || 'Unknown error'), 'error');
+                $.ajax({
+                    url: window.FULL_BASE_PATH + 'api/admin/travel/locations.php',
+                    method: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            AdminPanel.showNotification('Location deleted successfully', 'success');
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 1000);
+                        } else {
+                            AdminPanel.showNotification('Failed to delete: ' + (response.message || 'Unknown error'), 'error');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        AdminPanel.showNotification('Failed to delete: ' + requestError(xhr, error), 'error');
                     }
-                },
-                error: function(xhr, status, error) {
-                    AdminPanel.showNotification('Failed to delete: ' + error, 'error');
-                }
+                });
             });
         },
 
@@ -224,37 +245,51 @@
                 },
                 success: function(response) {
                     $grid.empty();
-                    if (response.success && response.photos.length > 0) {
-                        response.photos.forEach(function(photo) {
-                            // Determine image source based on photo.source
-                            var imgSrc;
-                            if (photo.source === 'gallery') {
-                                imgSrc = galleryBase + photo.filename;
-                            } else {
-                                imgSrc = imageBase + photo.filename;
-                            }
+                    var photos = (response && response.success && Array.isArray(response.photos)) ? response.photos : [];
+                    if (photos.length > 0) {
+                        photos.forEach(function(photo) {
+                            var filename = photo.filename || '';
                             var isGallery = photo.source === 'gallery';
-                            var sourceLabel = isGallery ? '<span class="admin-badge" style="background:var(--color-accent);color:var(--color-text-inverse);font-size:0.65rem;padding:0.1rem 0.4rem;">Gallery</span>' : '';
 
-                            var actionBtn;
-                            if (isGallery) {
-                                actionBtn = '<button class="admin-btn admin-btn-sm" style="background:var(--color-bg-elevated);color:var(--color-ink-slate);border:1px solid var(--color-border);" data-action="unlink-photo" data-id="' + photo.id + '"><i class="bi bi-link-45deg"></i> Unlink</button>';
-                            } else {
-                                actionBtn = actionBtn;
+                            // Build from text nodes, not string HTML, so titles and
+                            // filenames cannot break out of an attribute or tag.
+                            var $item = $('<div>').addClass('admin-gallery-item');
+                            if (photo.id != null) $item.attr('data-photo-id', photo.id);
+                            var $card = $('<div>').addClass('admin-card');
+                            var $container = $('<div>').addClass('admin-gallery-image-container');
+
+                            if (filename) {
+                                var $img = $('<img>').addClass('admin-gallery-image')
+                                    .attr('src', (isGallery ? galleryBase : imageBase) + filename)
+                                    .attr('alt', photo.title || filename)
+                                    .attr('loading', 'lazy');
+                                $img.one('error', function() { $img.attr('src', staticBase + filename); });
+                                $container.append($img);
                             }
 
-                            const $item = $('<div>').addClass('admin-gallery-item').attr('data-photo-id', photo.id);
-                            $item.html(
-                                '<div class="admin-card">' +
-                                '<div class="admin-gallery-image-container">' +
-                                '<img class="admin-gallery-image" src="' + imgSrc + '" alt="' + photo.title + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + staticBase + photo.filename + '\';">' +
-                                sourceLabel +
-                                '</div>' +
-                                '<div class="admin-card-body">' +
-                                actionBtn +
-                                '</div>' +
-                                '</div>'
-                            );
+                            if (isGallery) {
+                                $container.append(
+                                    $('<span>').addClass('admin-badge')
+                                        .css({ 'background': 'var(--color-accent)', 'color': 'var(--color-text-inverse)', 'font-size': '0.65rem', 'padding': '0.1rem 0.4rem' })
+                                        .text('Gallery')
+                                );
+                            }
+
+                            var $body = $('<div>').addClass('admin-card-body');
+                            if (photo.id != null) {
+                                var $action = $('<button>').addClass('admin-btn admin-btn-sm').attr('data-id', photo.id);
+                                if (isGallery) {
+                                    $action.addClass('admin-btn-secondary').attr('data-action', 'unlink-photo')
+                                        .append($('<i>').addClass('bi bi-link-45deg')).append(' Unlink');
+                                } else {
+                                    $action.addClass('admin-btn-danger').attr('data-action', 'delete-photo')
+                                        .append($('<i>').addClass('bi bi-trash')).append(' Delete');
+                                }
+                                $body.append($action);
+                            }
+
+                            $card.append($container).append($body);
+                            $item.append($card);
                             $grid.append($item);
                         });
                     } else {
@@ -280,13 +315,26 @@
                 return;
             }
 
+            // Same limits as api/admin/travel/upload.php: max 12 files, 5 MB
+            // each (upload.php:71,94), JPEG/PNG/GIF/WebP/HEIC/HEIF only. The
+            // server skips one bad file and keeps the rest, so the client does
+            // the same instead of rejecting the whole batch.
             const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/heic', 'image/heif'];
-            const invalidFile = Array.from($files[0].files).find((file) => {
-                return allowedTypes.indexOf(file.type) === -1 || file.size > 5 * 1024 * 1024;
+            const maxSize = 5 * 1024 * 1024;
+            const allFiles = Array.from($files[0].files);
+            const rejected = allFiles.filter((file) => {
+                return allowedTypes.indexOf(file.type) === -1 || file.size > maxSize;
             });
-            if (invalidFile) {
-                AdminPanel.showNotification('Invalid image: ' + invalidFile.name + '. Use JPEG, PNG, GIF, WebP, or HEIC under 5MB.', 'error');
-                return;
+            const accepted = allFiles.filter((file) => {
+                return allowedTypes.indexOf(file.type) !== -1 && file.size <= maxSize;
+            });
+            if (rejected.length > 0) {
+                const names = rejected.map((f) => f.name).join(', ');
+                if (accepted.length === 0) {
+                    AdminPanel.showNotification('No valid images: ' + names + '. Use JPEG, PNG, GIF, WebP, or HEIC of at most 5MB.', 'error');
+                    return;
+                }
+                AdminPanel.showNotification('Skipped (wrong type or over 5MB): ' + names, 'warning');
             }
 
             const $progress = $('#photoUploadProgress');
@@ -299,7 +347,7 @@
             formData.append('csrf_token', csrfToken);
             formData.append('location_id', locationId);
 
-            Array.from($files[0].files).forEach((file) => {
+            accepted.forEach((file) => {
                 formData.append('images[]', file);
             });
 
@@ -324,18 +372,19 @@
                 success: function(response) {
                     AdminPanel.updateTravelProgress(100);
                     if (response.success) {
-                        AdminPanel.showNotification('Photos uploaded successfully', 'success');
+                        const failed = Array.isArray(response.errors) ? response.errors.length : 0;
+                        AdminPanel.showNotification(failed ? response.message + ': ' + response.errors.join(' ') : 'Photos uploaded successfully', failed ? 'warning' : 'success');
                         $('#photoFiles')[0].files = new DataTransfer().files;
                         $('#uploadPhotosBtn').prop('disabled', true);
                         AdminPanel.loadLocationPhotos(locationId);
                     } else {
-                        AdminPanel.showNotification('Upload failed: ' + (response.message || 'Unknown error'), 'error');
+                        AdminPanel.showNotification('Upload failed: ' + ((Array.isArray(response.errors) && response.errors.join(' ')) || response.message || 'Unknown error'), 'error');
                         $('#uploadPhotosBtn').prop('disabled', false);
                     }
                 },
                 error: function(xhr, status, error) {
                     AdminPanel.updateTravelProgress(0);
-                    AdminPanel.showNotification('Upload failed: ' + error, 'error');
+                    AdminPanel.showNotification('Upload failed: ' + requestError(xhr, error), 'error');
                     $('#uploadPhotosBtn').prop('disabled', false);
                 }
             });
@@ -343,67 +392,80 @@
 
         unlinkTravelPhoto: function(imageId) {
             if (!imageId) return;
-            if (!confirm('Unlink this gallery image from this travel location? The original file stays in the gallery.')) return;
+            adminConfirm({
+                title: 'Unlink photo?',
+                message: 'Unlink this gallery image from this travel location? The original file stays in the gallery.',
+                confirmLabel: 'Unlink'
+            }).then(function(ok) {
+                if (!ok) return;
 
-            const csrfToken = $('meta[name="csrf-token"]').attr('content') || $('input[name="csrf_token"]').val();
-            const formData = new FormData();
-            formData.append('csrf_token', csrfToken);
-            formData.append('id', imageId);
+                const csrfToken = $('meta[name="csrf-token"]').attr('content') || $('input[name="csrf_token"]').val();
+                const formData = new FormData();
+                formData.append('csrf_token', csrfToken);
+                formData.append('id', imageId);
 
-            $.ajax({
-                url: window.FULL_BASE_PATH + 'api/admin/travel/delete-image.php',
-                method: 'POST',
-                data: formData,
-                processData: false,
-                contentType: false,
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                success: function(response) {
-                    if (response.success) {
-                        AdminPanel.showNotification('Gallery image unlinked', 'success');
-                        const locationId = $('#photoLocationId').val();
-                        AdminPanel.loadLocationPhotos(locationId);
-                    } else {
-                        AdminPanel.showNotification('Failed to unlink: ' + (response.message || 'Unknown error'), 'error');
+                $.ajax({
+                    url: window.FULL_BASE_PATH + 'api/admin/travel/delete-image.php',
+                    method: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            AdminPanel.showNotification('Gallery image unlinked', 'success');
+                            const locationId = $('#photoLocationId').val();
+                            AdminPanel.loadLocationPhotos(locationId);
+                        } else {
+                            AdminPanel.showNotification('Failed to unlink: ' + (response.message || 'Unknown error'), 'error');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        AdminPanel.showNotification('Failed to unlink: ' + requestError(xhr, error), 'error');
                     }
-                },
-                error: function(xhr, status, error) {
-                    AdminPanel.showNotification('Failed to unlink: ' + error, 'error');
-                }
+                });
             });
         },
 
         deleteTravelPhoto: function(imageId) {
             if (!imageId) return;
-            if (!confirm('Delete this photo? This cannot be undone.')) return;
+            adminConfirm({
+                title: 'Delete photo?',
+                message: 'Delete this photo? This cannot be undone.',
+                confirmLabel: 'Delete',
+                danger: true
+            }).then(function(ok) {
+                if (!ok) return;
 
-            const csrfToken = $('meta[name="csrf-token"]').attr('content') || $('input[name="csrf_token"]').val();
-            const formData = new FormData();
-            formData.append('csrf_token', csrfToken);
-            formData.append('id', imageId);
+                const csrfToken = $('meta[name="csrf-token"]').attr('content') || $('input[name="csrf_token"]').val();
+                const formData = new FormData();
+                formData.append('csrf_token', csrfToken);
+                formData.append('id', imageId);
 
-            $.ajax({
-                url: window.FULL_BASE_PATH + 'api/admin/travel/delete-image.php',
-                method: 'POST',
-                data: formData,
-                processData: false,
-                contentType: false,
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                success: function(response) {
-                    if (response.success) {
-                        AdminPanel.showNotification('Photo deleted', 'success');
-                        const locationId = $('#photoLocationId').val();
-                        AdminPanel.loadLocationPhotos(locationId);
-                    } else {
-                        AdminPanel.showNotification('Failed to delete: ' + (response.message || 'Unknown error'), 'error');
+                $.ajax({
+                    url: window.FULL_BASE_PATH + 'api/admin/travel/delete-image.php',
+                    method: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            AdminPanel.showNotification('Photo deleted', 'success');
+                            const locationId = $('#photoLocationId').val();
+                            AdminPanel.loadLocationPhotos(locationId);
+                        } else {
+                            AdminPanel.showNotification('Failed to delete: ' + (response.message || 'Unknown error'), 'error');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        AdminPanel.showNotification('Failed to delete: ' + requestError(xhr, error), 'error');
                     }
-                },
-                error: function(xhr, status, error) {
-                    AdminPanel.showNotification('Failed to delete: ' + error, 'error');
-                }
+                });
             });
         },
 
@@ -454,19 +516,27 @@
                 },
                 success: function(response) {
                     $grid.empty();
-                    if (response.success && response.images.length > 0) {
+                    if (response.success && Array.isArray(response.images) && response.images.length > 0) {
                         response.images.forEach(function(img) {
-                            const $item = $('<div>').addClass('admin-gallery-item gallery-picker-item').attr('data-image-id', img.id).attr('data-filename', img.filename);
-                            $item.html(
-                                '<div class="admin-card" style="cursor:pointer;">' +
-                                '<div class="admin-gallery-image-container">' +
-                                '<img class="admin-gallery-image" src="' + galleryBase + img.filename + '" alt="' + (img.title || '') + '" loading="lazy">' +
-                                '</div>' +
-                                '<div class="admin-card-body">' +
-                                '<p style="font-size:0.75rem;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (img.title || 'Untitled') + '</p>' +
-                                '</div>' +
-                                '</div>'
+                            var filename = img.filename || '';
+                            const $item = $('<div>').addClass('admin-gallery-item gallery-picker-item').attr('data-image-id', img.id).attr('data-filename', filename);
+                            const $card = $('<div>').addClass('admin-card').css('cursor', 'pointer');
+                            const $container = $('<div>').addClass('admin-gallery-image-container');
+                            if (filename) {
+                                $container.append(
+                                    $('<img>').addClass('admin-gallery-image')
+                                        .attr('src', galleryBase + filename)
+                                        .attr('alt', img.title || filename)
+                                        .attr('loading', 'lazy')
+                                );
+                            }
+                            const $body = $('<div>').addClass('admin-card-body');
+                            $body.append(
+                                $('<p>').css({ 'font-size': '0.75rem', 'margin': '0', 'overflow': 'hidden', 'text-overflow': 'ellipsis', 'white-space': 'nowrap' })
+                                    .text(img.title || 'Untitled')
                             );
+                            $card.append($container).append($body);
+                            $item.append($card);
                             $grid.append($item);
                         });
 
@@ -492,41 +562,47 @@
 
         selectGalleryImage: function(imageId, filename) {
             if (!imageId || !filename) return;
-            if (!confirm('Link this gallery image to the current travel location? The file will not be copied.')) return;
+            adminConfirm({
+                title: 'Link gallery image?',
+                message: 'Link this gallery image to the current travel location? The file will not be copied.',
+                confirmLabel: 'Link'
+            }).then(function(ok) {
+                if (!ok) return;
 
-            const locationId = $('#photoLocationId').val();
-            if (!locationId) {
-                AdminPanel.showNotification('No travel location selected', 'error');
-                return;
-            }
-
-            const csrfToken = $('meta[name="csrf-token"]').attr('content') || $('input[name="csrf_token"]').val();
-            const formData = new FormData();
-            formData.append('csrf_token', csrfToken);
-            formData.append('location_id', locationId);
-            formData.append('image_id', imageId);
-
-            $.ajax({
-                url: window.FULL_BASE_PATH + 'api/admin/travel/link-gallery-image.php',
-                method: 'POST',
-                data: formData,
-                processData: false,
-                contentType: false,
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                success: function(response) {
-                    if (response.success) {
-                        AdminPanel.showNotification('Gallery image linked successfully', 'success');
-                        AdminPanel.closeGalleryPicker();
-                        AdminPanel.loadLocationPhotos(locationId);
-                    } else {
-                        AdminPanel.showNotification('Failed to link: ' + (response.message || 'Unknown error'), 'error');
-                    }
-                },
-                error: function(xhr, status, error) {
-                    AdminPanel.showNotification('Failed to link: ' + error, 'error');
+                const locationId = $('#photoLocationId').val();
+                if (!locationId) {
+                    AdminPanel.showNotification('No travel location selected', 'error');
+                    return;
                 }
+
+                const csrfToken = $('meta[name="csrf-token"]').attr('content') || $('input[name="csrf_token"]').val();
+                const formData = new FormData();
+                formData.append('csrf_token', csrfToken);
+                formData.append('location_id', locationId);
+                formData.append('image_id', imageId);
+
+                $.ajax({
+                    url: window.FULL_BASE_PATH + 'api/admin/travel/link-gallery-image.php',
+                    method: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            AdminPanel.showNotification('Gallery image linked successfully', 'success');
+                            AdminPanel.closeGalleryPicker();
+                            AdminPanel.loadLocationPhotos(locationId);
+                        } else {
+                            AdminPanel.showNotification('Failed to link: ' + (response.message || 'Unknown error'), 'error');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        AdminPanel.showNotification('Failed to link: ' + requestError(xhr, error), 'error');
+                    }
+                });
             });
         },
 

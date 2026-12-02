@@ -59,7 +59,6 @@ try {
     // Validate file type
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
     $mimeType = finfo_file($finfo, $_FILES['audio']['tmp_name']);
-    finfo_close($finfo);
 
     $allowedTypes = [
         'audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav',

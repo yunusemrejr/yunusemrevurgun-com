@@ -238,7 +238,10 @@
 
         updateFieldValidation(field, isValid, errorMessage) {
             const feedback = field.parentNode.querySelector('.invalid-feedback');
-            
+            const serverFeedback = field.parentNode.querySelector('.ui-field-error');
+            if (serverFeedback) serverFeedback.remove();
+            field.classList.remove('ui-input-error');
+
             // Update field classes
             field.classList.remove('is-valid', 'is-invalid');
             field.classList.add(isValid ? 'is-valid' : 'is-invalid');
@@ -289,40 +292,59 @@
                     'X-Requested-With': 'XMLHttpRequest'
                 }
             })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            .then(response => response.json()
+                .catch(() => ({})) // an error page or empty body still has a status to report
+                .then(data => ({ response, data: data && typeof data === 'object' ? data : {} })))
+            .then(({ response, data }) => {
+                this.form.querySelectorAll('.ui-field-error').forEach(element => element.remove());
+                this.form.querySelectorAll('.ui-input-error').forEach(element => element.classList.remove('ui-input-error'));
+                if (data.captcha && typeof data.captcha.question === 'string' && typeof data.captcha.hash === 'string') {
+                    const question = this.form.querySelector('.ui-captcha-question');
+                    const hash = this.form.querySelector('[name="captcha_hash"]');
+                    const answer = this.form.querySelector('[name="captcha_answer"]');
+                    if (question) question.textContent = data.captcha.question + ' = ?';
+                    if (hash) hash.value = data.captcha.hash;
+                    if (answer) answer.value = '';
                 }
-                
-                const contentType = response.headers.get('content-type');
-                if (contentType && contentType.includes('application/json')) {
-                    return response.json();
-                } else {
-                    // If response is not JSON, it might be HTML (error page)
-                    return response.text().then(text => {
-                        throw new Error('Server returned HTML instead of JSON. This might indicate a server error.');
+                if (data.errors && typeof data.errors === 'object') {
+                    Object.entries(data.errors).forEach(([name, message]) => {
+                        const field = Array.from(this.form.elements).find(element => element.name === name);
+                        if (!field || typeof message !== 'string') return;
+                        const container = field.closest('.ui-captcha-section') || field.parentNode;
+                        let feedback = container.querySelector('.ui-field-error');
+                        if (!feedback) {
+                            feedback = document.createElement('span');
+                            feedback.className = 'ui-field-error';
+                            container.appendChild(feedback);
+                        }
+                        feedback.textContent = message;
+                        field.classList.add('ui-input-error');
                     });
                 }
-            })
-            .then(data => {
-                if (data.success) {
+                if (response.ok && data.success) {
                     this.handleSubmissionSuccess(data.message);
                 } else {
-                    this.handleSubmissionError(data.message || 'Failed to send message. Please try again.');
+                    this.handleSubmissionError(this.getSubmissionErrorMessage(response.status, data));
                 }
             })
             .catch(error => {
                 console.error('Form submission error:', error);
-                if (error.message.includes('HTML instead of JSON')) {
-                    this.handleSubmissionError('Server error occurred. Please try again later or contact support.');
-                } else {
-                    this.handleSubmissionError('Failed to send message. Please try again later.');
-                }
+                this.handleSubmissionError('Could not reach the server. Check your connection and try again.');
             })
             .finally(() => {
                 this.isSubmitting = false;
                 this.setLoadingState(false);
             });
+        }
+
+        // The API answers with `message` or `error`; 429 and 5xx fall back to a
+        // plain sentence when the body was not JSON.
+        getSubmissionErrorMessage(status, data) {
+            const text = [data.message, data.error].find(value => typeof value === 'string' && value.trim() !== '');
+            if (text) return text;
+            if (status === 429) return 'Too many attempts. Please wait a few minutes and try again.';
+            if (status >= 500) return 'The server could not send your message. Please try again later.';
+            return 'Failed to send message. Please try again.';
         }
 
         handleSubmissionSuccess(message = 'Thank you for your message! I\'ll get back to you as soon as possible.') {

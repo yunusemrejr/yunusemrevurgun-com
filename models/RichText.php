@@ -238,11 +238,16 @@ final class RichText
         if ($url === '') {
             return '';
         }
-        if (preg_match('/^(https?|mailto):/i', $url)) {
+        // Control characters, whitespace and backslashes never belong in a link: browsers drop tabs and
+        // read "/\\host" like "//host", which would turn a site path into another site.
+        if (preg_match('/[\x00-\x20\x7f\\\\]/', $url)) {
+            return '';
+        }
+        if (preg_match('#^https?://[^/]#i', $url) || preg_match('/^mailto:[^\s@]+@[^\s@]+$/i', $url)) {
             return $url;
         }
-        // Same-site relative path; reject protocol-relative "//host" URLs.
-        if (preg_match('#^/[^/]#', $url)) {
+        // A fragment on this page, or a same-site path; "//host" is another site.
+        if (preg_match('/^#[\w-]+$/', $url) || preg_match('#^/(?!/)#', $url)) {
             return $url;
         }
         return '';

@@ -59,7 +59,6 @@ function storeDownloadThumbnail(array $file, string $uploadDir): string {
 
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
     $mime = finfo_file($finfo, $file['tmp_name']);
-    finfo_close($finfo);
 
     $mimeToExt = [
         'image/jpeg' => 'jpg',

@@ -67,7 +67,6 @@ class IndexNow {
             curl_exec($ch);
             $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
             $error = curl_error($ch);
-            curl_close($ch);
             if ($status === 0 && $error !== '') error_log('IndexNow: ' . $error);
             elseif (!in_array($status, [200, 202], true)) error_log('IndexNow: unexpected HTTP ' . $status);
             return $status;
