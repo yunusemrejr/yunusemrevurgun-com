@@ -286,8 +286,8 @@ ui_render_head(
             $t0 = 1700; $t1 = 2025;
             $pct = fn(int $y) => round(($y - $t0) / ($t1 - $t0) * 100, 2);
             ?>
-            <div class="kn-atlas" data-kn-atlas>
-                <p class="kn-stack-title">Who lived when <small>tap a name to jump to them; bars follow the field filter</small></p>
+            <details class="kn-atlas" data-kn-atlas open>
+                <summary class="kn-stack-title">Who lived when <small>tap a name to jump to them; bars follow the field filter</small></summary>
                 <div class="kn-axis" aria-hidden="true">
                     <?php foreach ([1700, 1800, 1900, 2000] as $y): ?><span style="left: <?= $pct($y) ?>%"><?= $y ?></span><?php endforeach; ?>
                 </div>
@@ -302,7 +302,7 @@ ui_render_head(
                         </li>
                     <?php endforeach; ?>
                 </ol>
-            </div>
+            </details>
 
             <?php ui_collection_tools($modules); ?>
             <?php kn_extra_tools(); ?>

@@ -64,6 +64,8 @@
 
   // Layers / timeline follow the field filter.
   var atlas = root.querySelector('[data-kn-atlas]');
+  // On a phone the timeline starts folded, so the first entry is near the top.
+  if (atlas && atlas.tagName === 'DETAILS' && window.matchMedia('(max-width: 699px)').matches) atlas.open = false;
   root.addEventListener('click', function (e) {
     var f = e.target.closest('[data-filter]');
     if (!f) return;

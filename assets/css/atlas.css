@@ -956,3 +956,38 @@ html[data-sheet="downloads"] .ui-download-body .ui-card-title { font-family: var
 @media (min-width: 1000px) {
   html[data-sheet="downloads"] .ui-downloads-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* Knowledge pages on a phone: search and filters come before the timeline, and each entry
+   carries a small field thumbnail beside its name where the wide banner was. */
+.kn-atlas > summary { cursor: pointer; }
+.kn-atlas[open] > summary { margin-bottom: var(--space-3); }
+.kn-atlas:not([open]) > summary { margin-bottom: 0; }
+@media (max-width: 699px) {
+  html[data-sheet="science-corner"] .ui-section[data-collection] { display: flex; flex-direction: column; }
+  html[data-sheet="science-corner"] .ui-section[data-collection] > .kn-atlas { order: 1; margin-bottom: var(--space-6); }
+  html[data-sheet="science-corner"] .ui-section[data-collection] > :is(.kn-list, .ui-collection-empty) { order: 2; }
+  html:is([data-sheet="post-code"], [data-sheet="science-corner"]) .kn-list .kn-card {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 14px;
+    padding: 18px 0 20px !important;
+    overflow: visible;
+  }
+  html:is([data-sheet="post-code"], [data-sheet="science-corner"]) .kn-list .kn-card-body { display: contents; }
+  html:is([data-sheet="post-code"], [data-sheet="science-corner"]) .kn-list .kn-cover {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: start;
+    width: 56px;
+    height: 56px;
+    border-radius: 8px;
+  }
+  html:is([data-sheet="post-code"], [data-sheet="science-corner"]) .kn-list .kn-cover-pill { display: none; }
+  html:is([data-sheet="post-code"], [data-sheet="science-corner"]) .kn-list .kn-eyebrow { grid-column: 2; align-self: end; margin: 0; }
+  html:is([data-sheet="post-code"], [data-sheet="science-corner"]) .kn-list .kn-card .ui-feed-title { grid-column: 2; align-self: start; margin: 2px 0 0; }
+  html:is([data-sheet="post-code"], [data-sheet="science-corner"]) .kn-list .kn-card-body > :not(.kn-eyebrow, .ui-feed-title) { grid-column: 1 / -1; }
+  html:is([data-sheet="post-code"], [data-sheet="science-corner"]) .kn-list .kn-card-body > button { justify-self: start; }
+}
+/* The entries sit on the page ground, so the clamped text fades into it. */
+html:is([data-sheet="post-code"], [data-sheet="science-corner"]) .kn-list .kn-prose.is-clamped::after { background: linear-gradient(transparent, var(--color-bg-primary)); }
+
