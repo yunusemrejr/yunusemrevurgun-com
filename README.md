@@ -34,6 +34,16 @@ The main pages open on a painted place drawn live with three.js (r186, `assets/s
 - **Loading.** The server renders the poster for that light (`assets/scenes/posters/<family>-<variant>-wide|tall.webp`, 1600x900 and 900x1440, each under 160 KB), so the page paints a finished picture at once and a missing poster simply drops the band. `assets/js/scenes-boot.js` (deferred) imports `scenes.js` only when the band is within 200 px of the viewport, WebGL works and reduced motion is off, fades the canvas in after its first frame, stops it when the tab is hidden and disposes it on pagehide.
 - **Posters.** `node dev/scenes/posters.cjs [family[:variant] ...]` renders them through `dev/scenes/preview.html?poster=1` in headless Chrome on the GPU (puppeteer-core, `/usr/bin/google-chrome`); re-run it after changing a scene. `dev/scenes/preview.html?scene=study&variant=night&w=1440&h=470` previews a scene live at any size.
 
+## Light of the hour
+
+The whole public interface takes the same light as its scene: dawn, day or night.
+
+- **Which light.** `ui_scene_daypart()` in `views/includes/scene.php` returns the visitor's choice (cookie `yev_light`: `dawn`, `day` or `night`) or, without one, the light of the clock in Istanbul (day 10-17, dawn 06-10 and 17-19, night otherwise). `views/includes/ui.php` writes it to `<html data-light>` and sets `theme-color` to match.
+- **The switch.** `ui_render_light_switch()` puts four lamps in the header and the phone menu: follow Istanbul's hour, dawn, day, night. The script at the end of `assets/js/ui-interactions.js` stores the choice for a year, or clears it, and reloads the page so the server draws the scene poster in that light too.
+- **Tokens.** The block "THE LIGHT OF THE HOUR" at the end of `assets/css/variables.css` defines role tokens and remaps them for dawn and night: `--color-ink` (text), `--color-line-ink` (outlines), `--color-shade` (hard offset shadows), `--color-accent-ink` (links and accent text), `--color-field` (inputs), `--color-bar` (header), `--rim` (inset highlights, used as `rgba(var(--rim), a)`), `--key-top` and `--key-foot` (key faces). `--color-pine` and `--color-accent` are fills. A rule with a raw colour does not follow the light, so public CSS uses tokens only. The admin panel always renders in day light.
+- **Atlas layer.** `assets/css/atlas.css` is the last core sheet: the switch, the night corrections, view transitions between pages, the scroll progress line under the header, the open record layout of About, the journal ledger and the footer with Istanbul's hour.
+- **Checking.** `.yctools/shot <outdir> 1440x900 /path --cookie yev_light=night` screenshots one page in a chosen light; `.yctools/sweep <outdir> <dawn|day|night> <width>` does every public page and tiles the results; `.yctools/seo` prints title and description lengths, canonical, h1 count and JSON-LD types per page.
+
 ## Survey sheet layer, hero and anatomy figures
 
 `assets/css/blueprint.css` (the fifth core stylesheet, after `field.css`) keeps the eyebrow labels, the icon fills and the figure styles; the header bands and masthead it used to draw as survey sheets are now the scenes above.
