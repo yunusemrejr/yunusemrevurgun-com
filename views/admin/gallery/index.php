@@ -78,7 +78,7 @@ include __DIR__ . '/../includes/header.php';
                         <?php if (!empty($album['description'])): ?>
                         <p class="admin-album-desc"><?= adminH($album['description']) ?></p>
                         <?php endif; ?>
-                        <p class="admin-album-meta"><?= (int)$gallery->getTotalImagesInAlbum($album['id']) ?> images</p>
+                        <p class="admin-album-meta"><?php $albumCount = (int)$gallery->getTotalImagesInAlbum($album['id']); ?><?= $albumCount ?> <?= $albumCount === 1 ? 'image' : 'images' ?></p>
                     </div>
                     <div class="admin-album-actions">
                         <button class="admin-btn admin-btn-secondary admin-btn-sm" data-action="edit-album" data-id="<?= (int)$album['id'] ?>" data-name="<?= adminH($album['name']) ?>" data-description="<?= adminH($album['description'] ?? '') ?>">
