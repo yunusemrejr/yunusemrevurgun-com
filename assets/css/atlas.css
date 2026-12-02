@@ -577,7 +577,7 @@ html:is([data-sheet="privacy"], [data-sheet="terms"], [data-sheet="cookies"]) .u
 html:is([data-sheet="privacy"], [data-sheet="terms"], [data-sheet="cookies"]) .ui-section-nav ul { list-style: none; padding: 0; margin: 0; }
 html:is([data-sheet="privacy"], [data-sheet="terms"], [data-sheet="cookies"]) .ui-section-nav li { border-bottom: 1px solid var(--color-border); }
 html:is([data-sheet="privacy"], [data-sheet="terms"], [data-sheet="cookies"]) .ui-section-nav a { display: block; padding: .65rem 0; color: var(--color-accent-ink); }
-html:is([data-sheet="privacy"], [data-sheet="terms"], [data-sheet="cookies"]) .ui-rich-content { max-width: 70ch; min-width: 0; font-size: 1.125rem; line-height: 1.75; }
+html:is([data-sheet="privacy"], [data-sheet="terms"], [data-sheet="cookies"]) .ui-rich-content { width: 100%; max-width: 70ch; min-width: 0; margin-inline: 0; justify-self: start; font-size: 1.125rem; line-height: 1.75; }
 html:is([data-sheet="privacy"], [data-sheet="terms"], [data-sheet="cookies"]) .ui-rich-content h2 { scroll-margin-top: calc(var(--navbar-height) + var(--ebook-notice-h, 0px) + 24px); }
 html[data-sheet="blog"] .ui-reading-post .ui-reading-list a::before,
 html[data-sheet="blog"] .ui-reading-post .ui-reading-list a::after { content: none; }
@@ -903,6 +903,7 @@ html[data-sheet="downloads"] .ebook-aside {
   }
 }
 html:is([data-sheet="post-code"], [data-sheet="science-corner"]) .kn-list .kn-card {
+  grid-template-columns: minmax(0, 1fr);
   border: 0;
   border-top: 1px solid var(--color-border-strong);
   border-radius: 0;
@@ -955,3 +956,7 @@ html[data-sheet="downloads"] .ui-download-body .ui-card-title { font-family: var
 @media (min-width: 1000px) {
   html[data-sheet="downloads"] .ui-downloads-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* Night turns the fog tokens dark; text that used them on a dark ground takes the light ink. */
+html[data-light="night"] :is(.ui-footer-tag, .ui-footer-copy, .ui-landing-footer-copy) { color: color-mix(in srgb, var(--color-ink) 64%, transparent); }
+html[data-light="night"] .ui-rmrp-bignums strong { color: var(--color-ink); }
