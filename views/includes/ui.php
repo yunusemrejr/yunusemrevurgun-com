@@ -30,7 +30,7 @@ if (!function_exists('ui_render_head')) {
         // is requested once.
         $cssHref = static fn(string $file): string => FULL_BASE_PATH . 'assets/css/' . $file . '?v=' . filemtime(__DIR__ . '/../../assets/css/' . $file);
         $fontHref = static fn(string $file): string => FULL_BASE_PATH . 'assets/fonts/' . $file;
-        $coreCss = array_map($cssHref, ['variables.css', 'ui-rebuild.css', 'ebook.css', 'field.css', 'blueprint.css', 'detail.css', 'scenery.css', 'atlas.css']);
+        $coreCss = array_map($cssHref, ['variables.css', 'ui-rebuild.css', 'ebook.css', 'field.css', 'blueprint.css', 'detail.css', 'scenery.css', 'atlas.css', 'atlas-indexes.css', 'atlas-reading.css', 'atlas-media.css', 'atlas-apps.css']);
         $coreFonts = array_map($fontHref, ['bricolage-latin.woff2', 'atkinson-next-latin.woff2']);
         $lcpImage = is_array($extraMeta['lcp_image'] ?? null) ? $extraMeta['lcp_image'] : null;
         // The first path segment names the "sheet" (about, portfolio, yunobot ...). It rides on <html>
@@ -530,6 +530,7 @@ if (!function_exists('ui_render_footer')) {
         <div>
             <p class="ui-footer-name">Yunus Emre Vurgun</p>
             <p class="ui-footer-tag">Software developer &amp; IT specialist in Istanbul — AI/ML systems and operational technology.</p>
+            <p class="ui-footer-heading ui-footer-hour">Istanbul <time data-istanbul-clock><?= (new DateTimeImmutable('now', new DateTimeZone('Europe/Istanbul')))->format('H:i') ?></time> · <?= ui_scene_daypart() ?> light</p>
             <p class="ui-footer-copy">© <?= date('Y') ?> Yunus Emre Vurgun. All rights reserved.</p>
         </div>
         <nav aria-label="Site sections">

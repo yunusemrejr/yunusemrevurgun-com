@@ -37,6 +37,7 @@ class Router {
         'admin' => 'views/admin/login.php',
         'admin/logout' => 'views/admin/logout.php',
         'admin/dashboard' => 'views/admin/dashboard.php',
+        'admin/messages' => 'views/admin/messages/index.php',
         'admin/blog' => 'views/admin/blog/index.php',
         'admin/blog/create' => 'views/admin/blog/create.php',
         'admin/blog/edit' => 'views/admin/blog/edit.php',
@@ -150,8 +151,6 @@ class Router {
 
         // Debug: Log the route being requested (development only)
         if (getenv('MODE') === 'development') {
-            error_log("Router: Request URI: " . ($_SERVER['REQUEST_URI'] ?? 'N/A'));
-            error_log("Router: Parsed URL: " . $url);
         }
 
         // Check for lockdown mode (except for admin pages)
@@ -203,10 +202,6 @@ class Router {
                 $blog = new Blog();
                 
                 if (getenv('MODE') === 'development') {
-                    error_log("Router: Processing blog post URL");
-                    error_log("Full URL: " . $_SERVER['REQUEST_URI']);
-                    error_log("Processed URL: " . $url);
-                    error_log("Extracted slug: " . $slug);
                 }
                 
                 // Get the published post
@@ -214,7 +209,6 @@ class Router {
                 
                 if ($post) {
                     if (getenv('MODE') === 'development') {
-                        error_log("Router: Found post with title: " . $post['title']);
                     }
                     $GLOBALS['current_post'] = $post;
                     require_once dirname(__DIR__) . '/views/blog-post.php';
@@ -222,7 +216,6 @@ class Router {
                 }
                 
                 if (getenv('MODE') === 'development') {
-                    error_log("Router: No post found with slug: " . $slug);
                 }
                 $notFoundPath = dirname(__DIR__) . '/' . $this->routes['404'];
                 require_once $notFoundPath;
@@ -239,10 +232,6 @@ class Router {
                 $rmrp = new Rmrp();
 
                 if (getenv('MODE') === 'development') {
-                    error_log("Router: Processing individual memory URL");
-                    error_log("Full URL: " . $_SERVER['REQUEST_URI']);
-                    error_log("Processed URL: " . $url);
-                    error_log("Extracted memory ID: " . $memoryId);
                 }
 
                 // Get the memory
@@ -250,7 +239,6 @@ class Router {
 
                 if ($memory) {
                     if (getenv('MODE') === 'development') {
-                        error_log("Router: Found memory with title: " . $memory['title']);
                     }
                     $GLOBALS['current_rmrp'] = $memory;
                     require_once dirname(__DIR__) . '/views/rmrp-single.php';
@@ -258,7 +246,6 @@ class Router {
                 }
 
                 if (getenv('MODE') === 'development') {
-                    error_log("Router: No memory found with ID: " . $memoryId);
                 }
                 $notFoundPath = dirname(__DIR__) . '/' . $this->routes['404'];
                 require_once $notFoundPath;
@@ -275,10 +262,6 @@ class Router {
                 $updates = new Updates();
                 
                 if (getenv('MODE') === 'development') {
-                    error_log("Router: Processing individual update URL");
-                    error_log("Full URL: " . $_SERVER['REQUEST_URI']);
-                    error_log("Processed URL: " . $url);
-                    error_log("Extracted update ID: " . $updateId);
                 }
                 
                 // Get the update
@@ -286,7 +269,6 @@ class Router {
                 
                 if ($update) {
                     if (getenv('MODE') === 'development') {
-                        error_log("Router: Found update with title: " . $update['title']);
                     }
                     $GLOBALS['current_update'] = $update;
                     require_once dirname(__DIR__) . '/views/update-single.php';
@@ -294,7 +276,6 @@ class Router {
                 }
                 
                 if (getenv('MODE') === 'development') {
-                    error_log("Router: No update found with ID: " . $updateId);
                 }
                 $notFoundPath = dirname(__DIR__) . '/' . $this->routes['404'];
                 require_once $notFoundPath;
@@ -311,7 +292,6 @@ class Router {
                 $slopModel = new Slop();
 
                 if (getenv('MODE') === 'development') {
-                    error_log("Router: Processing slop page URL, slug: " . $slug);
                 }
 
                 $slop = $slopModel->getSlopBySlug($slug);

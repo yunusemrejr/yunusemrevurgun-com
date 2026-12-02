@@ -684,3 +684,13 @@
     });
   });
 })();
+
+// The foot of every page tells the hour in Istanbul, the hour the light is taken from.
+(() => {
+  const clock = document.querySelector('[data-istanbul-clock]');
+  if (!clock || !window.Intl) return;
+  const format = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hour12: false });
+  const tick = () => { clock.textContent = format.format(new Date()); };
+  tick();
+  setInterval(tick, 30000);
+})();

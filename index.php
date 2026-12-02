@@ -125,7 +125,6 @@ if (!$middleware->handle()) {
 
 // Continue with routing
 if (getenv('MODE') === 'development') {
-    error_log("Index.php: About to load router");
 }
 require_once 'router/Router.php';
 $router = new Router();

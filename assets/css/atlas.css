@@ -390,3 +390,16 @@ html[data-light="night"] .ui-captcha-section {
     gap: 2px;
   }
 }
+
+/* ----- The foot: the name set large, and the hour the light is taken from. ----- */
+.ui-footer-name {
+  font-size: clamp(1.75rem, 1.25rem + 2vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.ui-footer-hour {
+  margin: var(--space-5) 0 var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
