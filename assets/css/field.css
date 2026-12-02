@@ -285,7 +285,7 @@ h6,
 }
 
 .ebook-notice-text {
-  color: var(--color-fog-soft);
+  color: var(--color-fog-soft-text);
 }
 
 .ebook-notice-text strong {
@@ -298,11 +298,11 @@ h6,
 }
 
 .ebook-notice-cta:hover {
-  color: var(--color-fog);
+  color: var(--color-fog-text);
 }
 
 .ebook-notice-dismiss {
-  color: var(--color-fog-soft);
+  color: var(--color-fog-soft-text);
 }
 
 .ebook-notice-dismiss:hover {
@@ -925,7 +925,7 @@ article:has(> .ui-rich-content) > .ui-figure img {
 
 .ui-rich-content pre {
   background: var(--pine-800);
-  color: var(--color-stone);
+  color: var(--color-stone-text);
   border-radius: var(--radius-lg);
 }
 
@@ -985,7 +985,7 @@ article:has(> .ui-rich-content) > .ui-figure img {
   position: relative;
   margin-top: calc(var(--lobe) + var(--space-8));
   background: var(--color-bg-dark);
-  color: var(--color-fog-soft);
+  color: var(--color-fog-soft-text);
   border-top: 0;
 }
 
@@ -1010,7 +1010,7 @@ article:has(> .ui-rich-content) > .ui-figure img {
 }
 
 .ui-footer-heading {
-  color: var(--color-fog);
+  color: var(--color-fog-text);
   letter-spacing: 0.1em;
   font-family: var(--font-display);
   font-weight: 500;
@@ -1019,7 +1019,7 @@ article:has(> .ui-rich-content) > .ui-figure img {
 .ui-footer-tag,
 .ui-footer-copy,
 .ui-landing-footer-copy {
-  color: var(--color-fog-soft);
+  color: var(--color-fog-soft-text);
 }
 
 .ui-footer a,
@@ -1037,7 +1037,7 @@ article:has(> .ui-rich-content) > .ui-figure img {
 .ui-footer-socials button.ui-footer-social-btn:hover,
 .ui-landing-footer a:hover,
 .ui-landing-footer-nav a:hover {
-  color: var(--color-fog);
+  color: var(--color-fog-text);
 }
 
 .ui-footer :focus-visible,
@@ -1046,7 +1046,7 @@ article:has(> .ui-rich-content) > .ui-figure img {
 }
 
 .ui-footer-social-icon {
-  color: var(--color-fog);
+  color: var(--color-fog-text);
 }
 
 .ui-landing-footer-nav a {

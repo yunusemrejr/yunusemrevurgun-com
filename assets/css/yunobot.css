@@ -782,7 +782,7 @@
 }
 
 .user-message .message-content a {
- color: var(--color-fog-soft);
+ color: var(--color-fog-soft-text);
 }
 
 .bot-message .message-content {
@@ -800,7 +800,7 @@
 
 .message-content pre {
  background: var(--pine-800);
- color: var(--color-stone);
+ color: var(--color-stone-text);
  border-radius: var(--radius-md);
 }
 

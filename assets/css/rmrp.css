@@ -345,7 +345,7 @@
 .ui-rmrp-bignums { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--space-3); margin: var(--space-6) 0; padding: 0; }
 .ui-rmrp-bignums li { background: var(--color-pine); color: var(--color-text-inverse); border-radius: var(--radius-xl); padding: var(--space-4) var(--space-5); text-align: center; transition: transform 320ms var(--ease-settle); }
 .ui-rmrp-bignums li:hover { transform: translateY(-3px) rotate(1deg); }
-.ui-rmrp-bignums strong { display: block; font: 700 clamp(1.6rem, 4vw, 2.3rem)/1.1 var(--font-display); color: var(--color-fog); overflow-wrap: anywhere; }
+.ui-rmrp-bignums strong { display: block; font: 700 clamp(1.6rem, 4vw, 2.3rem)/1.1 var(--font-display); color: var(--color-fog-text); overflow-wrap: anywhere; }
 .ui-rmrp-bignums span { font: 500 var(--text-sm)/1.3 var(--font-display); text-transform: lowercase; opacity: .85; }
 .ui-rmrp-prose { font-size: var(--text-lg); line-height: 1.75; }
 .ui-rmrp-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }

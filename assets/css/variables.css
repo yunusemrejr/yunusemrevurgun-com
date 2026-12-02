@@ -174,6 +174,10 @@
   --color-action-hover: #1f3f28;
   --color-fog: #a9c3dc;
   --color-fog-soft: #cddcea;
+  /* fog as text on a dark ground: stays light in every light */
+  --color-fog-text: var(--color-fog);
+  --color-fog-soft-text: var(--color-fog-soft);
+  --color-stone-text: var(--color-stone);
   --color-pine: #1c2b20;
   --color-stone: #dfe3dd;
   /* Birch: the lit part. Decorative strokes and markers only; --color-lit-text
@@ -400,6 +404,9 @@ html[data-light="night"] {
   --color-stone: #2b3558;
   --color-fog: #45547d;
   --color-fog-soft: #2b3558;
+  --color-fog-text: #9fb0dc;
+  --color-fog-soft-text: #c5cfee;
+  --color-stone-text: #d3d9ee;
   --color-accent: #3f7a4d;
   --color-accent-hover: #4b8c5a;
   --color-action: #3f7a4d;

@@ -956,7 +956,3 @@ html[data-sheet="downloads"] .ui-download-body .ui-card-title { font-family: var
 @media (min-width: 1000px) {
   html[data-sheet="downloads"] .ui-downloads-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-
-/* Night turns the fog tokens dark; text that used them on a dark ground takes the light ink. */
-html[data-light="night"] :is(.ui-footer-tag, .ui-footer-copy, .ui-landing-footer-copy) { color: color-mix(in srgb, var(--color-ink) 64%, transparent); }
-html[data-light="night"] .ui-rmrp-bignums strong { color: var(--color-ink); }
