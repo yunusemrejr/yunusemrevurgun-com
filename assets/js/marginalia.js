@@ -223,7 +223,7 @@
   }
 
   function launch(node, frames, ms, done) {
-    node.className = 'ui-drifter';
+    node.setAttribute('class', 'ui-drifter');
     node.setAttribute('aria-hidden', 'true');
     document.body.appendChild(node);
     var a = node.animate(frames, { duration: ms, easing: 'linear', fill: 'forwards' });

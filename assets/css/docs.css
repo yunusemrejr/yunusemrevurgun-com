@@ -28,7 +28,7 @@
 }
 .dx-crumbs a:hover,
 .dx-crumbs a:focus-visible {
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink-hover);
   text-decoration: underline;
 }
 
@@ -155,7 +155,7 @@
 }
 .dx-toc a:hover,
 .dx-toc a:focus-visible {
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink-hover);
 }
 
 .dx-body {
@@ -267,7 +267,7 @@
 }
 .dx-links a:hover .dx-links-title,
 .dx-links a:focus-visible .dx-links-title {
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink-hover);
   text-decoration: underline;
 }
 

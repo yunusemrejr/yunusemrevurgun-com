@@ -27,7 +27,7 @@ foreach ($modules as $m) {
 $appCss = dirname(__DIR__, 2) . '/assets/css/jelloshop.css';
 $modified = date('c', max(filemtime(__FILE__), $jsNewest, (int)@filemtime($appCss)));
 
-$title = 'Cozy Coffee Shop Browser Game – Jello Shop, Nothing to Install';
+$title = 'Cozy Coffee Shop Browser Game – Jello Shop, No Install';
 $description = 'A calm browser game: walk Jell-omo, a 3D jelly in a baseball cap, around a hand-drawn coffee shop, collect beans and pet a cat run by a tiny neural network.';
 
 $faq = [

@@ -2,6 +2,7 @@
 $projectRoot = dirname(__DIR__);
 
 require_once $projectRoot . '/config/setPath.php';
+require_once $projectRoot . '/models/Auth.php';
 require_once $projectRoot . '/models/Search.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -17,6 +18,19 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// q and type are plain strings; an array (q[]=a) would be cast to "Array" with a warning.
+foreach (['q', 'type'] as $param) {
+    if (isset($_GET[$param]) && !is_string($_GET[$param])) {
+        http_response_code(422);
+        echo json_encode([
+            'success' => false,
+            'error' => 'Invalid search parameter: ' . $param . '.',
+            'results' => ['blog' => [], 'updates' => [], 'portfolio' => []],
+        ]);
+        exit;
+    }
+}
+
 $query = trim((string)($_GET['q'] ?? ''));
 $type = trim((string)($_GET['type'] ?? 'all'));
 $allowedTypes = ['all', 'blog', 'updates', 'portfolio'];
@@ -24,17 +38,21 @@ if (!in_array($type, $allowedTypes, true)) {
     $type = 'all';
 }
 
-if ($query === '' || mb_strlen($query) < 2 || mb_strlen($query) > 80) {
+if ($query === '' || mb_strlen($query) < 2 || mb_strlen($query) > Search::MAX_QUERY_LENGTH) {
     http_response_code(422);
     echo json_encode([
         'success' => false,
-        'error' => 'Search query must be between 2 and 80 characters.',
+        'error' => 'Search query must be between 2 and ' . Search::MAX_QUERY_LENGTH . ' characters.',
         'results' => ['blog' => [], 'updates' => [], 'portfolio' => []],
     ]);
     exit;
 }
 
-$adminMode = isset($_SESSION['user_id']) && (int)$_SESSION['user_id'] > 0;
+// Only a verified admin session may see unpublished content; a bare user_id is not proof.
+$adminMode = Auth::checkLogin(false);
+if ($adminMode) {
+    header('Cache-Control: no-store');
+}
 
 try {
     $search = new Search();
@@ -55,7 +73,7 @@ try {
 
     $total = count($results['blog']) + count($results['updates']) + count($results['portfolio']);
 
-    echo json_encode([
+    $json = json_encode([
         'success' => true,
         'error' => null,
         'query' => $query,
@@ -65,6 +83,10 @@ try {
         'results' => $results,
         'timestamp' => time(),
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    if ($json === false) {
+        throw new RuntimeException('json_encode failed: ' . json_last_error_msg());
+    }
+    echo $json;
 } catch (Throwable $e) {
     error_log('Search API Error: ' . $e->getMessage());
     http_response_code(500);

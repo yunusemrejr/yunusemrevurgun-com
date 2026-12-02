@@ -13,7 +13,7 @@ if (!isset($GLOBALS['current_rmrp'])) {
 
 $memory = $GLOBALS['current_rmrp'];
 
-$title = ($memory['title'] ?? 'Memory') . ' — Yunus Emre Vurgun';
+$title = seo_title((string) ($memory['title'] ?? 'Memory'), ' — Yunus Emre Vurgun');
 $plainText = RichText::plainText($memory['description'] ?? '');
 $description = seo_description($plainText, 155);
 $memoryUrl = rtrim(FULL_BASE_PATH, '/') . '/rmrp/' . (int) ($memory['id'] ?? 0);

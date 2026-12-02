@@ -128,7 +128,7 @@
 
 .ui-music-track.is-active .ui-music-play-btn {
   border-color: var(--color-accent);
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 /* Player bar */
@@ -192,7 +192,7 @@
   width: 40px;
   height: 40px;
   border-color: var(--color-accent);
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .ui-music-player-btn-play:hover {
@@ -272,7 +272,7 @@
 }
 
 .ui-music-player-btn.is-muted {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   opacity: 0.5;
 }
 
@@ -428,9 +428,9 @@
 
 .ui-music-play-btn,
 .ui-music-player-btn {
-  border: 2px solid var(--color-pine);
+  border: 2px solid var(--color-line-ink);
   border-radius: var(--radius-full);
-  color: var(--color-pine);
+  color: var(--color-ink);
   background: var(--color-bg-card);
 }
 
@@ -443,7 +443,7 @@
 
 .ui-music-track.is-active .ui-music-play-btn {
   border-color: var(--color-action);
-  color: var(--color-action);
+  color: var(--color-accent-ink);
 }
 
 .ui-music-link-card {

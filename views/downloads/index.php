@@ -22,8 +22,8 @@ $itemList = ['@type' => 'ItemList', '@id' => $origin . '/downloads#projects', 'n
 )];
 
 ui_render_head(
-    'Open-Source Linux Games and Dev Tools – Free, Source on GitHub',
-    'Eight free, open-source Linux projects by Yunus Emre Vurgun: two games, an artificial-life rat, two coding agents, a local AI agent, a finance assistant and a disk cleaner.',
+    'Open-Source Linux Games and Dev Tools, Free on GitHub',
+    'Eight free, open-source Linux projects: two games, an artificial-life rat, two coding agents, a local AI agent, a finance assistant and a disk cleaner.',
     ['downloads' => true, ui_collection_schema('Downloads', 'downloads', array_column($list, 'title'), array_column($list, 'slug')), seo_script([$itemList])]
 );
 ?>

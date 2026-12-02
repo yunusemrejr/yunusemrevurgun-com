@@ -201,6 +201,25 @@ if (!function_exists('seo_description')) {
     }
 }
 
+if (!function_exists('seo_title')) {
+    /**
+     * A page title that fits a search result: the name with the suffix when both fit in $max characters,
+     * the name alone when only that fits, else the name cut at a word with an ellipsis.
+     */
+    function seo_title(string $name, string $suffix = '', int $max = 60): string
+    {
+        $name = trim((string)preg_replace('/\s+/u', ' ', $name));
+        if (mb_strlen($name . $suffix) <= $max) {
+            return $name . $suffix;
+        }
+        if (mb_strlen($name) <= $max) {
+            return $name;
+        }
+        $cut = (string)preg_replace('/\s+\S*$/u', '', mb_substr($name, 0, $max - 1));
+        return rtrim($cut, " \t,;:—-.") . '…';
+    }
+}
+
 if (!function_exists('seo_asset_url')) {
     /** A stored media path as an absolute URL: kept as is when it already is one, else made site-relative. */
     function seo_asset_url(string $path): string

@@ -60,7 +60,7 @@ if ($posts) {
 
 ui_render_head(
     'Blog' . ($currentPage > 1 ? ' (Page ' . $currentPage . ')' : '') . ': Long-Form Notes on AI and Software Architecture',
-    'Long-form notes by Yunus Emre Vurgun (Yemre, YEV) on AI capability trends, model releases, free internet access, software architecture and post-code engineering.',
+    'Long-form notes by Yunus Emre Vurgun (Yemre) on AI capability trends, model releases, free internet access, software architecture and post-code engineering.',
     $pageMeta
 );
 ?>

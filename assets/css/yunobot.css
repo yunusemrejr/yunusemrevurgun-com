@@ -520,7 +520,7 @@
 }
 
 .chat-input:focus {
- outline: 2px solid var(--color-accent);
+ outline: 2px solid var(--color-accent-ink);
  outline-offset: 3px;
  border-color: var(--color-border-strong);
 }
@@ -745,7 +745,7 @@
  font-family: var(--font-display);
  font-size: var(--text-sm);
  font-weight: 500;
- color: var(--color-pine);
+ color: var(--color-ink);
  text-transform: none;
  letter-spacing: 0;
 }
@@ -756,7 +756,7 @@
  border-radius: var(--radius-full);
  border: 0;
  background: var(--color-fog-soft);
- color: var(--color-pine);
+ color: var(--color-ink);
  font-family: var(--font-display);
  font-weight: 600;
 }
@@ -794,7 +794,7 @@
 
 .message-content code {
  background: var(--color-fog-soft);
- color: var(--color-pine);
+ color: var(--color-ink);
  border-radius: 6px;
 }
 
@@ -805,19 +805,19 @@
 }
 
 .message-content a {
- color: var(--color-accent);
+ color: var(--color-accent-ink);
 }
 
 .source-chip {
  background: var(--color-fog-soft);
  border: 0;
  border-radius: var(--radius-full);
- color: var(--color-pine);
+ color: var(--color-ink);
 }
 
 .source-chip:hover {
  background: var(--color-fog);
- color: var(--color-pine);
+ color: var(--color-ink);
 }
 
 .example-questions {
@@ -838,9 +838,9 @@
 .example-question-chip,
 .chat-action-btn {
  background: var(--color-bg-card);
- border: 2px solid var(--color-pine);
+ border: 2px solid var(--color-line-ink);
  border-radius: var(--radius-full);
- color: var(--color-pine);
+ color: var(--color-ink);
  font-family: var(--font-display);
  font-weight: 500;
  font-size: var(--text-sm);
@@ -852,8 +852,8 @@
 .example-question-chip:hover,
 .chat-action-btn:hover {
  background: var(--color-fog-soft);
- border-color: var(--color-pine);
- color: var(--color-pine);
+ border-color: var(--color-line-ink);
+ color: var(--color-ink);
  transform: scale(1.04, 0.97);
 }
 
@@ -867,14 +867,14 @@
 }
 
 .chat-input {
- background: #fff;
+ background: var(--color-field);
  border: 2px solid var(--color-control-border);
  border-radius: var(--radius-lg);
 }
 
 .chat-input:focus {
  outline: 0;
- border-color: var(--color-pine);
+ border-color: var(--color-line-ink);
  box-shadow: 0 0 0 4px rgba(227, 162, 39, 0.55);
 }
 
@@ -885,7 +885,7 @@
  border: 2px solid var(--color-action);
  border-radius: var(--radius-full);
  color: #fff;
- box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 0 rgba(12, 22, 15, 0.28);
+ box-shadow: inset 0 2px 0 rgba(var(--rim), 0.35), inset 0 -3px 0 rgba(12, 22, 15, 0.28);
  transition: transform 320ms var(--ease-settle), background-color var(--transition-fast);
 }
 

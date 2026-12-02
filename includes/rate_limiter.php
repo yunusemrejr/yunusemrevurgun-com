@@ -18,33 +18,48 @@ class RateLimiter {
             $ip = self::getClientIP();
         }
         
-        $data = self::loadData();
-        $currentTime = time();
-        
+        return self::isLimitedIn(self::loadData(), $ip, time());
+    }
+    
+    /**
+     * Is the IP locked out or at the attempt limit in the given data? Pure: no I/O.
+     */
+    private static function isLimitedIn(array $data, $ip, $currentTime) {
         // Check if IP is in lockout period
-        if (isset($data['lockouts'][$ip])) {
-            if (($currentTime - $data['lockouts'][$ip]) < (self::$lockoutMinutes * 60)) {
-                return true;
-            } else {
-                // Remove expired lockout
-                unset($data['lockouts'][$ip]);
-            }
+        if (isset($data['lockouts'][$ip]) && ($currentTime - $data['lockouts'][$ip]) < (self::$lockoutMinutes * 60)) {
+            return true;
         }
         
-        // Check current window attempts
+        // Count attempts in the current window
         $windowStart = $currentTime - (self::$windowMinutes * 60);
         $attempts = 0;
-        
-        if (isset($data['attempts'][$ip])) {
-            // Count attempts in current window
-            foreach ($data['attempts'][$ip] as $timestamp) {
-                if ($timestamp > $windowStart) {
-                    $attempts++;
-                }
+        foreach ($data['attempts'][$ip] ?? [] as $timestamp) {
+            if ($timestamp > $windowStart) {
+                $attempts++;
             }
         }
         
         return $attempts >= self::$maxAttempts;
+    }
+    
+    /**
+     * Add one attempt for the IP to the given data and lock the IP out when it
+     * reaches the limit. Data is the array handed to an updateData() mutator.
+     */
+    private static function addAttempt(array &$data, $ip, $currentTime) {
+        $windowStart = $currentTime - (self::$windowMinutes * 60);
+        
+        // Add current attempt, then drop attempts that left the window
+        $attempts = $data['attempts'][$ip] ?? [];
+        $attempts[] = $currentTime;
+        $data['attempts'][$ip] = array_values(array_filter($attempts, function($timestamp) use ($windowStart) {
+            return $timestamp > $windowStart;
+        }));
+        
+        // Check if should be locked out
+        if (count($data['attempts'][$ip]) >= self::$maxAttempts) {
+            $data['lockouts'][$ip] = $currentTime;
+        }
     }
     
     /**
@@ -55,28 +70,34 @@ class RateLimiter {
             $ip = self::getClientIP();
         }
         
-        $data = self::loadData();
-        $currentTime = time();
-        
-        if (!isset($data['attempts'][$ip])) {
-            $data['attempts'][$ip] = [];
+        self::updateData(function (array &$data) use ($ip) {
+            self::addAttempt($data, $ip, time());
+        });
+    }
+    
+    /**
+     * Check the limit and record the attempt in one locked step, so concurrent
+     * requests cannot all pass the check before any is counted. Returns true when
+     * the attempt was reserved and persisted; false when the IP is limited or the
+     * reservation could not be saved. Callers must not send on false.
+     * Tell the two apart with isRateLimited() if the answer differs.
+     */
+    public static function reserve($ip = null) {
+        if ($ip === null) {
+            $ip = self::getClientIP();
         }
         
-        // Add current attempt
-        $data['attempts'][$ip][] = $currentTime;
-        
-        // Clean old attempts
-        $windowStart = $currentTime - (self::$windowMinutes * 60);
-        $data['attempts'][$ip] = array_filter($data['attempts'][$ip], function($timestamp) use ($windowStart) {
-            return $timestamp > $windowStart;
+        $reserved = false;
+        $saved = self::updateData(function (array &$data) use ($ip, &$reserved) {
+            $currentTime = time();
+            if (self::isLimitedIn($data, $ip, $currentTime)) {
+                return;
+            }
+            self::addAttempt($data, $ip, $currentTime);
+            $reserved = true;
         });
         
-        // Check if should be locked out
-        if (count($data['attempts'][$ip]) >= self::$maxAttempts) {
-            $data['lockouts'][$ip] = $currentTime;
-        }
-        
-        self::saveData($data);
+        return $saved && $reserved;
     }
     
     /**
@@ -159,63 +180,171 @@ class RateLimiter {
     }
 
     /**
-     * Load rate limit data
+     * Bring stored data to the expected shape: missing or malformed buckets
+     * become empty arrays. Other keys (the admin login guard) are kept.
      */
-    private static function loadData() {
-        $filePath = __DIR__ . '/../' . self::$storageFile;
+    private static function normalizeData($data) {
+        if (!is_array($data)) {
+            $data = [];
+        }
+        foreach (['attempts', 'lockouts'] as $bucket) {
+            if (!isset($data[$bucket]) || !is_array($data[$bucket])) {
+                $data[$bucket] = [];
+            }
+        }
+        return $data;
+    }
+
+    private static function storagePath() {
+        return __DIR__ . '/../' . self::$storageFile;
+    }
+
+    /**
+     * Stable sidecar lock file. The data file is replaced by rename(), so a lock on
+     * the data file itself would not survive the swap; every reader and writer
+     * locks this file instead.
+     */
+    private static function lockPath() {
+        return self::storagePath() . '.lock';
+    }
+
+    /**
+     * Load rate limit data under a shared lock. The data file is only ever replaced
+     * whole (rename), so a reader sees the old or the new content, never a part.
+     * A storage failure is logged and reads as empty.
+     */
+    public static function loadData() {
+        $filePath = self::storagePath();
         
         if (!file_exists($filePath)) {
-            return ['attempts' => [], 'lockouts' => []];
+            return self::normalizeData([]);
         }
         
-        $content = file_get_contents($filePath);
-        $data = json_decode($content, true);
+        $lock = @fopen(self::lockPath(), 'cb');
+        $locked = $lock !== false && flock($lock, LOCK_SH);
+        if (!$locked) {
+            error_log('RateLimiter: cannot take the shared lock on ' . basename(self::lockPath()) . ', reading without it');
+        }
+        $content = @file_get_contents($filePath);
+        if ($lock !== false) {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
+        if ($content === false) {
+            error_log('RateLimiter: cannot read ' . self::$storageFile);
+            return self::normalizeData([]);
+        }
         
-        return $data ?: ['attempts' => [], 'lockouts' => []];
+        return self::decodeData($content);
     }
-    
+
+    private static function decodeData($content) {
+        if (!is_string($content) || trim($content) === '') {
+            return self::normalizeData([]);
+        }
+        $data = json_decode($content, true);
+        if (!is_array($data)) {
+            error_log('RateLimiter: ' . self::$storageFile . ' is not valid JSON, starting from empty data');
+        }
+        return self::normalizeData($data);
+    }
+
     /**
-     * Save rate limit data
+     * Read, change and write the stored data as one step under an exclusive lock
+     * on the sidecar lock file, so concurrent requests cannot overwrite each
+     * other's changes. The new content is written completely to a temp file in the
+     * same directory and swapped in with rename(); on any failure the old file is
+     * left as it was. The mutator receives the normalised data by reference.
+     * Returns false (after logging) when the change could not be saved.
      */
-    private static function saveData($data) {
-        $filePath = __DIR__ . '/../' . self::$storageFile;
-        
-        // Ensure directory exists
-        $dir = dirname($filePath);
-        if (!is_dir($dir)) {
-            mkdir($dir, 0755, true);
+    public static function updateData(callable $mutator) {
+        $filePath = self::storagePath();
+        $lock = @fopen(self::lockPath(), 'cb');
+        if ($lock === false) {
+            error_log('RateLimiter: cannot open ' . basename(self::lockPath()));
+            return false;
         }
         
-        file_put_contents($filePath, json_encode($data), LOCK_EX);
+        $tmpPath = false;
+        try {
+            if (!flock($lock, LOCK_EX)) {
+                error_log('RateLimiter: cannot take the exclusive lock on ' . basename(self::lockPath()));
+                return false;
+            }
+            
+            $content = file_exists($filePath) ? @file_get_contents($filePath) : '';
+            if ($content === false) {
+                error_log('RateLimiter: cannot read ' . self::$storageFile . ', leaving it unchanged');
+                return false;
+            }
+            $data = self::decodeData($content);
+            $mutator($data);
+            
+            $json = json_encode($data);
+            if ($json === false) {
+                error_log('RateLimiter: cannot encode data: ' . json_last_error_msg());
+                return false;
+            }
+            
+            $tmpPath = @tempnam(dirname($filePath), self::$storageFile . '.');
+            $out = $tmpPath === false ? false : @fopen($tmpPath, 'wb');
+            if ($out === false) {
+                error_log('RateLimiter: cannot create a temp file next to ' . self::$storageFile);
+                return false;
+            }
+            $ok = fwrite($out, $json) === strlen($json) && fflush($out);
+            if ($ok && function_exists('fsync')) {
+                $ok = fsync($out);
+            }
+            $closed = fclose($out);
+            if (!$ok || !$closed) {
+                error_log('RateLimiter: cannot write the new ' . self::$storageFile . ', keeping the old one');
+                return false;
+            }
+            
+            // tempnam() makes a 0600 file; keep the live file's mode (0644 for a new one).
+            @chmod($tmpPath, file_exists($filePath) ? (fileperms($filePath) & 0777) : 0644);
+            if (!@rename($tmpPath, $filePath)) {
+                error_log('RateLimiter: cannot replace ' . self::$storageFile . ', keeping the old one');
+                return false;
+            }
+            $tmpPath = false;
+            return true;
+        } finally {
+            if ($tmpPath !== false) {
+                @unlink($tmpPath);
+            }
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
     }
     
     /**
      * Clean up old data
      */
     public static function cleanup() {
-        $data = self::loadData();
-        $currentTime = time();
-        $cleanupTime = $currentTime - (24 * 60 * 60); // 24 hours ago
-        
-        // Clean old attempts
-        foreach ($data['attempts'] as $ip => $attempts) {
-            $data['attempts'][$ip] = array_filter($attempts, function($timestamp) use ($cleanupTime) {
-                return $timestamp > $cleanupTime;
-            });
+        self::updateData(function (array &$data) {
+            $currentTime = time();
+            $cleanupTime = $currentTime - (24 * 60 * 60); // 24 hours ago
             
-            if (empty($data['attempts'][$ip])) {
-                unset($data['attempts'][$ip]);
+            // Clean old attempts
+            foreach ($data['attempts'] as $ip => $attempts) {
+                $data['attempts'][$ip] = array_values(array_filter((array)$attempts, function($timestamp) use ($cleanupTime) {
+                    return $timestamp > $cleanupTime;
+                }));
+                
+                if (empty($data['attempts'][$ip])) {
+                    unset($data['attempts'][$ip]);
+                }
             }
-        }
-        
-        // Clean old lockouts
-        foreach ($data['lockouts'] as $ip => $lockoutTime) {
-            if ($lockoutTime < $cleanupTime) {
-                unset($data['lockouts'][$ip]);
+            
+            // Clean old lockouts
+            foreach ($data['lockouts'] as $ip => $lockoutTime) {
+                if ($lockoutTime < $cleanupTime) {
+                    unset($data['lockouts'][$ip]);
+                }
             }
-        }
-        
-        self::saveData($data);
+        });
     }
 }
 ?>

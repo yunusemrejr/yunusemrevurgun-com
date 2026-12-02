@@ -5,6 +5,7 @@ require_once dirname(__DIR__) . '/models/Socials.php';
 require_once dirname(__DIR__) . '/includes/csrf.php';
 require_once dirname(__DIR__) . '/includes/rate_limiter.php';
 require_once dirname(__DIR__) . '/includes/double_submit_protection.php';
+require_once dirname(__DIR__) . '/includes/contact_form.php';
 require_once __DIR__ . '/includes/ui.php';
 
 $contactSocials = array_values(array_filter(
@@ -15,60 +16,13 @@ $success = false;
 $error = null;
 $captchaError = null;
 
-function generateContactCaptcha() {
-    $num1 = rand(1, 10);
-    $num2 = rand(1, 10);
-    $operation = rand(0, 1);
-    
-    if ($operation === 0) {
-        $answer = $num1 + $num2;
-        $question = "$num1 + $num2";
-    } else {
-        if ($num1 < $num2) {
-            $temp = $num1;
-            $num1 = $num2;
-            $num2 = $temp;
-        }
-        $answer = $num1 - $num2;
-        $question = "$num1 - $num2";
-    }
-    
-    if (!isset($_SESSION['contact_captcha_secret'])) {
-        $_SESSION['contact_captcha_secret'] = bin2hex(random_bytes(16));
-    }
-    $hash = hash_hmac('sha256', (string)$answer, $_SESSION['contact_captcha_secret']);
-    
-    return [
-        'question' => $question,
-        'answer' => $answer,
-        'hash' => $hash
-    ];
-}
-
-function verifyContactCaptcha($userAnswer, $answerHash) {
-    if (!isset($_SESSION['contact_captcha_secret']) || !isset($_SESSION['contact_captcha_answer_hash'])) {
-        return false;
-    }
-    
-    if (!hash_equals($_SESSION['contact_captcha_answer_hash'], $answerHash)) {
-        return false;
-    }
-    
-    $userAnswerInt = (int)trim($userAnswer);
-    $userAnswerHash = hash_hmac('sha256', (string)$userAnswerInt, $_SESSION['contact_captcha_secret']);
-    
-    return hash_equals($answerHash, $userAnswerHash);
-}
-
-if (!isset($_SESSION['contact_captcha_question']) || isset($_GET['refresh_captcha'])) {
-    $captcha = generateContactCaptcha();
-    $_SESSION['contact_captcha_question'] = $captcha['question'];
-    $_SESSION['contact_captcha_answer_hash'] = $captcha['hash'];
+if (!isset($_SESSION['contact_captcha_question']) || !isset($_SESSION['contact_captcha_nonce']) || isset($_GET['refresh_captcha'])) {
+    refreshContactCaptcha();
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $csrfToken = $_POST['csrf_token'] ?? '';
-    $honeypot = trim($_POST['website'] ?? '');
+    $honeypot = contactPostString($_POST, 'website') ?? 'invalid';
 
     // Every gate below must stop the send: without this flag a submission that
     // failed CSRF, the honeypot or the rate limit can still reach sendEmail().
@@ -76,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!CSRFProtection::validateToken($csrfToken)) {
         $error = 'Security token expired. Please refresh and try again.';
         $submitBlocked = true;
-    } elseif (!empty($honeypot)) {
+    } elseif ($honeypot !== '') {
         // Honeypot hit: acknowledge to the bot, never send.
         $success = true;
         $submitBlocked = true;
@@ -88,56 +42,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $submitBlocked = true;
     }
 
-    $captchaValid = false;
-    $userAnswer = trim($_POST['captcha_answer'] ?? '');
-    $answerHash = $_POST['captcha_hash'] ?? '';
-    
-    if (empty($userAnswer)) {
-        $captchaError = 'Please complete the security verification.';
-    } elseif (!isset($_SESSION['contact_captcha_answer_hash']) || !isset($_POST['captcha_hash'])) {
-        $captchaError = 'Security verification expired. Please refresh the page.';
-        $captcha = generateContactCaptcha();
-        $_SESSION['contact_captcha_question'] = $captcha['question'];
-        $_SESSION['contact_captcha_answer_hash'] = $captcha['hash'];
-    } elseif (!verifyContactCaptcha($userAnswer, $answerHash)) {
-        $captchaError = 'Incorrect answer. Please try again.';
-        $captcha = generateContactCaptcha();
-        $_SESSION['contact_captcha_question'] = $captcha['question'];
-        $_SESSION['contact_captcha_answer_hash'] = $captcha['hash'];
-    } else {
-        $captchaValid = true;
-    }
-
-    $data = [
-        'name' => trim($_POST['name'] ?? ''),
-        'email' => trim($_POST['email'] ?? ''),
-        'subject' => trim($_POST['subject'] ?? ''),
-        'message' => trim($_POST['message'] ?? '')
-    ];
-
-    $fieldErrors = [];
-    if (empty($data['name'])) {
-        $fieldErrors['name'] = 'Name is required.';
-    } elseif (mb_strlen($data['name']) < 2 || mb_strlen($data['name']) > 80) {
-        $fieldErrors['name'] = 'Name must be between 2 and 80 characters.';
-    }
-    
-    if (empty($data['email'])) {
-        $fieldErrors['email'] = 'Email is required.';
-    } elseif (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
-        $fieldErrors['email'] = 'Please enter a valid email address.';
-    }
-    
-    if (empty($data['subject'])) {
-        $fieldErrors['subject'] = 'Subject is required.';
-    } elseif (mb_strlen($data['subject']) < 3 || mb_strlen($data['subject']) > 140) {
-        $fieldErrors['subject'] = 'Subject must be between 3 and 140 characters.';
-    }
-    
-    if (empty($data['message'])) {
-        $fieldErrors['message'] = 'Message is required.';
-    } elseif (mb_strlen($data['message']) < 10 || mb_strlen($data['message']) > 2000) {
-        $fieldErrors['message'] = 'Message must be between 10 and 2000 characters.';
+    $validation = validateContactSubmission($_POST);
+    $data = $validation['data'];
+    $fieldErrors = $validation['fieldErrors'];
+    $captchaError = $validation['captchaError'];
+    $captchaValid = $validation['captchaValid'];
+    // The form below echoes these back; an array value must never reach htmlspecialchars().
+    foreach (['name', 'email', 'subject', 'message'] as $postedField) {
+        if (isset($_POST[$postedField]) && !is_string($_POST[$postedField])) {
+            $_POST[$postedField] = '';
+        }
     }
 
     if ($error === null && !empty($fieldErrors)) {
@@ -146,17 +60,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = $captchaError;
     } elseif (!$submitBlocked && $captchaValid && empty($fieldErrors)) {
         try {
-            $contact = new Contact();
-            if ($contact->sendEmail($data)) {
-                $success = true;
-                RateLimiter::recordAttempt();
-                DoubleSubmitProtection::recordSubmission('contact');
-                $captcha = generateContactCaptcha();
-                $_SESSION['contact_captcha_question'] = $captcha['question'];
-                $_SESSION['contact_captcha_answer_hash'] = $captcha['hash'];
+            // Count the attempt and check the limit in one locked step before sending;
+            // if the count cannot be saved, nothing is sent.
+            if (!RateLimiter::reserve()) {
+                $error = RateLimiter::isRateLimited()
+                    ? 'Too many attempts. Please wait before sending another message.'
+                    : 'The message could not be processed right now. Please try again in a moment.';
             } else {
-                $error = 'Failed to send message. Please try again later.';
-                RateLimiter::recordAttempt();
+                $contact = new Contact();
+                if ($contact->sendEmail($data)) {
+                    $success = true;
+                    DoubleSubmitProtection::recordSubmission('contact');
+                } else {
+                    $error = 'Failed to send message. Please try again later.';
+                }
             }
         } catch (Exception $e) {
             error_log('Contact form error: ' . $e->getMessage());

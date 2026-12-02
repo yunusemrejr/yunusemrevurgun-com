@@ -12,7 +12,10 @@ if (!class_exists('Database')) {
 
 class Search {
     private $db;
-    private $maxQueryLength = 60; // Reduced maximum allowed search query length to 60
+    /** Longest search query, in characters. api/search.php and the admin API enforce the same limit. */
+    public const MAX_QUERY_LENGTH = 80;
+    /** Longest excerpt returned to the public, in characters before escaping. */
+    private const EXCERPT_LENGTH = 200;
 
     public function __construct() {
         $this->db = Database::getInstance()->getConnection();
@@ -34,7 +37,7 @@ class Search {
         }
         
         // Check query length
-        if (strlen($query) > $this->maxQueryLength) {
+        if (mb_strlen($query, 'UTF-8') > self::MAX_QUERY_LENGTH) {
             return false;
         }
         
@@ -45,11 +48,23 @@ class Search {
         $query = preg_replace('/\s+/', ' ', $query);
         
         // Ensure query is still valid after sanitization
-        if (strlen($query) < 2) {
+        if (mb_strlen($query, 'UTF-8') < 2) {
             return false;
         }
         
         return $query;
+    }
+
+    /**
+     * Escape text for public output. A limit cuts by characters first, then
+     * escapes, so the cut never splits a UTF-8 sequence or an HTML entity.
+     */
+    private function publicText($text, ?int $limit = null): string {
+        $text = (string)$text;
+        if ($limit !== null) {
+            $text = mb_substr($text, 0, $limit, 'UTF-8');
+        }
+        return htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 
     /**
@@ -93,10 +108,8 @@ class Search {
             
             // Sanitize output for public searches
             if (!$adminMode) {
-                $result['title'] = htmlspecialchars($result['title']);
-                $result['excerpt'] = htmlspecialchars($result['excerpt']);
-                // Truncate long fields
-                $result['excerpt'] = substr($result['excerpt'], 0, 200);
+                $result['title'] = $this->publicText($result['title']);
+                $result['excerpt'] = $this->publicText($result['excerpt'], self::EXCERPT_LENGTH);
             }
         }
         
@@ -142,10 +155,8 @@ class Search {
             
             // Sanitize output for public searches
             if (!$adminMode) {
-                $result['title'] = htmlspecialchars($result['title']);
-                $result['content'] = htmlspecialchars($result['content']);
-                // Truncate long fields
-                $result['content'] = substr($result['content'], 0, 200);
+                $result['title'] = $this->publicText($result['title']);
+                $result['content'] = $this->publicText($result['content'], self::EXCERPT_LENGTH);
             }
         }
         
@@ -190,10 +201,8 @@ class Search {
             
             // Sanitize output for public searches
             if (!$adminMode) {
-                $result['title'] = htmlspecialchars($result['title']);
-                $result['description'] = htmlspecialchars($result['description']);
-                // Truncate long fields
-                $result['description'] = substr($result['description'], 0, 200);
+                $result['title'] = $this->publicText($result['title']);
+                $result['description'] = $this->publicText($result['description'], self::EXCERPT_LENGTH);
             }
         }
         

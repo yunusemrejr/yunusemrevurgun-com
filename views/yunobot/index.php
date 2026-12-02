@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/views/includes/seo.php';
 
 $origin = seo_origin();
 $pageUrl = $origin . '/yunobot';
-$title = 'On-Device Chatbot Without an LLM – YunoBot Runs in Your Browser';
+$title = 'On-Device Chatbot Without an LLM – YunoBot, in Your Browser';
 $description = 'YunoBot is an on-device chatbot without an LLM: a C++/WebAssembly core answers in English or Turkish in your browser and links its sources.';
 
 // Every answer here is visible on the page (the first two as the paragraphs under

@@ -1,0 +1,86 @@
+#!/usr/bin/env node
+// yc: screenshot local pages in headless Chrome. Args: <outdir> <width>[xheight] <path|url>[=name] ... [--full] [--motion] [--cookie name=value] [--base http://127.0.0.1:8817]
+// Writes <outdir>/<name>-<width>.png (name defaults to the path with slashes as dashes). Prints one line per shot, the
+// console errors and failed requests of each page, and exits 1 when a page fails to load.
+const puppeteer = (() => {
+  try { return require('puppeteer-core'); }
+  catch (e) { return require('/home/yemre/node_modules/puppeteer-core'); }
+})();
+const fs = require('fs');
+const path = require('path');
+
+const argv = process.argv.slice(2);
+const flag = (name) => argv.includes('--' + name);
+const opt = (name, fallback) => {
+  const i = argv.indexOf('--' + name);
+  return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : fallback;
+};
+const valued = new Set(['cookie', 'base']);
+const plain = argv.filter((a, i) => !a.startsWith('--') && !(i > 0 && valued.has(argv[i - 1].replace(/^--/, ''))));
+const [outDir, size, ...targets] = plain;
+if (!outDir || !size || !targets.length) {
+  console.error('usage: shot <outdir> <width>[xheight] <path>[=name] ... [--full] [--motion] [--cookie name=value] [--base url]');
+  process.exit(2);
+}
+const base = opt('base', 'http://127.0.0.1:8817');
+const [width, height] = size.split('x').map(Number);
+const viewport = { width, height: height || (width < 600 ? 780 : 900), deviceScaleFactor: 1, isMobile: width < 600, hasTouch: width < 600 };
+
+(async () => {
+  fs.mkdirSync(outDir, { recursive: true });
+  const browser = await puppeteer.launch({
+    executablePath: opt('chrome', '/usr/bin/google-chrome'),
+    headless: 'new',
+    args: ['--no-sandbox', '--hide-scrollbars', '--force-color-profile=srgb'],
+  });
+  let failed = 0;
+  try {
+    for (const target of targets) {
+      const cut = target.lastIndexOf('=');
+      const route = cut > 0 ? target.slice(0, cut) : target;
+      const given = cut > 0 ? target.slice(cut + 1) : '';
+      const name = given || (route.replace(/^\/+|\/+$/g, '').replace(/[^a-z0-9]+/gi, '-') || 'home');
+      const page = await browser.newPage();
+      await page.setViewport(viewport);
+      if (!flag('motion')) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+      const cookie = opt('cookie', '');
+      if (cookie) {
+        const [cName, ...rest] = cookie.split('=');
+        await page.setCookie({ name: cName, value: rest.join('='), url: base });
+      }
+      const problems = [];
+      page.on('console', (m) => { if (m.type() === 'error') problems.push('console: ' + m.text().slice(0, 200)); });
+      page.on('pageerror', (e) => problems.push('pageerror: ' + String(e.message).slice(0, 200)));
+      page.on('requestfailed', (r) => problems.push('failed: ' + r.url().slice(0, 160)));
+      page.on('response', (r) => { if (r.status() >= 400) problems.push(r.status() + ': ' + r.url().slice(0, 160)); });
+      const file = path.join(outDir, `${name}-${width}.png`);
+      try {
+        const res = await page.goto(/^https?:/.test(route) ? route : base + route, { waitUntil: flag('motion') ? 'load' : 'networkidle2', timeout: 60000 });
+        await new Promise((r) => setTimeout(r, flag('motion') ? 2500 : 500));
+        if (flag('full')) {
+          // walk the page once so lazy images and scroll-revealed parts are in the shot
+          await page.evaluate(async () => {
+            for (let y = 0; y < document.documentElement.scrollHeight; y += 600) {
+              window.scrollTo(0, y);
+              await new Promise((r) => setTimeout(r, 60));
+            }
+            window.scrollTo(0, 0);
+            await Promise.all([...document.images].filter((i) => !i.complete).map((i) => new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 4000); })));
+          });
+          await new Promise((r) => setTimeout(r, 300));
+        }
+        await page.screenshot({ path: file, fullPage: flag('full') });
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        console.log(`${res.status()} ${route} -> ${file}${overflow > 1 ? `  OVERFLOW-X ${overflow}px` : ''}`);
+      } catch (e) {
+        failed++;
+        console.log(`FAIL ${route}: ${String(e.message).slice(0, 160)}`);
+      }
+      [...new Set(problems)].slice(0, 8).forEach((p) => console.log('   ' + p));
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+  process.exit(failed ? 1 : 0);
+})();

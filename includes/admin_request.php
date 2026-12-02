@@ -27,6 +27,16 @@ function guardAdminRequest(bool $api = false): void {
         header('Allow: GET, HEAD, POST');
         $fail(405, 'Method not allowed.');
     }
+    // No admin handler takes array-valued fields (uploads arrive in $_FILES), yet handlers
+    // pass these values to trim(), hash and the database as strings: an array is a TypeError.
+    $rejectArrayFields = static function (array $fields) use ($fail): void {
+        foreach ($fields as $key => $value) {
+            if (is_array($value)) {
+                $fail(422, 'Invalid form field: ' . substr(preg_replace('/[^A-Za-z0-9_.-]/', '', (string)$key), 0, 40) . '.');
+            }
+        }
+    };
+    $rejectArrayFields($_GET);
     if ($method !== 'POST') return;
     if (($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'cross-site') {
         $fail(403, 'Please submit this action from the admin panel.');
@@ -39,13 +49,9 @@ function guardAdminRequest(bool $api = false): void {
     if ($bytes > 0 && (float)($_SERVER['CONTENT_LENGTH'] ?? 0) > $bytes) {
         $fail(413, 'The upload exceeds the server size limit. Choose a smaller file.');
     }
+    // Before the token check: an array-valued csrf_token is a malformed field (422), not a stale token.
+    $rejectArrayFields($_POST);
     if (!CSRFProtection::validateToken($_POST['csrf_token'] ?? '')) {
         $fail(403, 'Security token expired. Reload the page before trying again.');
-    }
-    // These common scalar fields must never reach trim/hash/database APIs as arrays.
-    foreach ($_POST as $key => $value) {
-        if (is_array($value) && in_array($key, ['id', 'action', 'title', 'slug', 'status', 'csrf_token', 'username', 'password'], true)) {
-            $fail(422, 'Invalid form field: ' . $key . '.');
-        }
     }
 }

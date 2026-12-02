@@ -14,7 +14,7 @@
   margin-top: calc(-1 * var(--space-12));
   padding: 0;
   border: 0;
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 2px solid var(--color-line-ink);
   min-height: clamp(560px, 86svh, 860px);
   display: grid;
   align-items: start;
@@ -59,7 +59,7 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .ui-masthead-eyebrow::before,
@@ -159,7 +159,7 @@
   margin: clamp(-120px, -8vw, -72px) 0 var(--space-16);
   padding: clamp(16px, 2.4vw, 24px);
   background: var(--paper);
-  border: 2px solid var(--ink);
+  border: 2px solid var(--color-line-ink);
   border-radius: var(--r-card);
   box-shadow: var(--shade-band), var(--lift);
 }
@@ -176,7 +176,7 @@
   object-fit: cover;
   object-position: 50% 30%;
   border-radius: 12px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--color-line-ink);
 }
 
 .ui-intro-portrait figcaption {
@@ -206,7 +206,7 @@
 }
 
 .ui-intro .ui-masthead-fact-term {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .ui-intro .ui-masthead-fact-value {
@@ -217,7 +217,7 @@
 }
 
 .ui-intro .ui-masthead-fact-value a {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   text-underline-offset: 3px;
 }
 
@@ -280,5 +280,114 @@
 
   .ui-masthead {
     min-height: 0;
+  }
+}
+
+/* ===== The sheet under the masthead =====
+   A wide sheet instead of one narrow column: the statement in display type across it, the study photographs
+   beside the text, the two directories side by side, the latest writing three across. */
+.ui-landing .ui-landing-main {
+  max-width: 1240px;
+}
+
+.ui-landing .ui-landing-brief {
+  max-width: none;
+  padding-block: clamp(40px, 6vw, 88px) var(--space-12);
+}
+
+.ui-landing .ui-landing-brief > .ui-section {
+  margin-bottom: clamp(64px, 8vw, 112px);
+}
+
+.ui-landing .ui-landing-brief > .ui-section:first-child > .ui-brief-title {
+  max-width: 13ch;
+  margin-bottom: clamp(28px, 4vw, 56px);
+  font-size: clamp(2.5rem, 1.1rem + 5.4vw, 5.25rem);
+  line-height: 0.97;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.ui-landing .ui-landing-study {
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+  margin-bottom: clamp(48px, 7vw, 96px);
+}
+
+.ui-landing .ui-landing-study .ui-section-text {
+  max-width: 34em;
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  line-height: 1.55;
+}
+
+.ui-landing .ui-more-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ui-landing .ui-more-title {
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+}
+
+.ui-landing .ui-more-card {
+  transition: transform var(--dur-state, 160ms) var(--ease-field, ease);
+}
+
+.ui-landing .ui-more-card:hover,
+.ui-landing .ui-more-card:focus-visible {
+  transform: translateX(6px);
+}
+
+.ui-landing .ui-feed-list .ui-feed-card:not(:has(> a)),
+.ui-landing .ui-feed-list .ui-feed-card > a {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "meta" "title" "text";
+  align-content: start;
+  padding: 18px 0 0;
+}
+
+.ui-landing .ui-feed-list .ui-feed-meta {
+  padding: 0;
+}
+
+.ui-landing .ui-feed-list .ui-feed-title {
+  margin: 4px 0;
+  font-size: clamp(1.3rem, 1.15rem + 0.6vw, 1.625rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+@media (min-width: 900px) {
+  .ui-landing .ui-landing-brief {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(40px, 6vw, 96px);
+  }
+
+  .ui-landing .ui-landing-brief > * {
+    grid-column: 1 / -1;
+  }
+
+  .ui-landing .ui-landing-brief > .ui-section:nth-child(2),
+  .ui-landing .ui-landing-brief > .ui-section:nth-child(3) {
+    grid-column: auto;
+  }
+
+  .ui-landing .ui-feed-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(24px, 3vw, 44px);
+  }
+}
+
+@media (max-width: 899.98px) {
+  .ui-landing .ui-landing-study {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-landing .ui-more-card {
+    transition: none;
   }
 }

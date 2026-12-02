@@ -3,6 +3,8 @@ require_once dirname(__DIR__) . '/config/setPath.php';
 require_once dirname(__DIR__) . '/models/Socials.php';
 require_once __DIR__ . '/includes/ui.php';
 
+$portraitV = static fn(string $f): string => FULL_BASE_PATH . 'assets/images/field/' . $f . '?v=' . (@filemtime(dirname(__DIR__) . '/assets/images/field/' . $f) ?: 1);
+
 $aboutSchema = [
     '@context' => 'https://schema.org',
     '@graph' => [
@@ -34,8 +36,8 @@ $aboutSchema = [
 ];
 
 ui_render_head(
-    'About — Yunus Emre Vurgun | Software Developer & IT Specialist',
-    'About Yunus Emre Vurgun (Yemre, YEV, yunusemrejr) — software developer and IT specialist in Istanbul, building AI/ML systems and operational technology solutions.',
+    'About Yunus Emre Vurgun — Software Developer & IT Specialist',
+    'About Yunus Emre Vurgun (Yemre, YEV, yunusemrejr) — software developer and IT specialist in Istanbul, building AI/ML systems and operational technology.',
     ['<script type="application/ld+json">' . json_encode($aboutSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . '</script>']
 );
 ?>
@@ -55,11 +57,20 @@ ui_render_head(
             <div class="ui-record">
                     <section class="ui-record-section" aria-labelledby="about-summary">
                         <h2 class="ui-record-heading" id="about-summary">Summary</h2>
-                        <div class="ui-record-body">
-                            <p>Developer and IT specialist from Istanbul with a focus on AI and operational technology.</p>
-                            <p>Building systems that are architecturally robust and computationally efficient. I prioritize time-resistant fundamentals and mathematical soundness over industry trends.</p>
-                            <p>From <a href="<?= FULL_BASE_PATH ?>yunobot">CPU-optimized neural network proof-of-concepts</a> to <a href="<?= FULL_BASE_PATH ?>portfolio">industrial automation</a> — I build for the internal logic, not the surface-level implementation.</p>
-                            <p>Currently working at ASP Otomasyon A.Ş., building and maintaining internal systems for industrial operations.</p>
+                        <div class="ui-record-body ui-record-lede">
+                            <div>
+                                <p>Developer and IT specialist from Istanbul with a focus on AI and operational technology.</p>
+                                <p>Building systems that are architecturally robust and computationally efficient. I prioritize time-resistant fundamentals and mathematical soundness over industry trends.</p>
+                                <p>From <a href="<?= FULL_BASE_PATH ?>yunobot">CPU-optimized neural network proof-of-concepts</a> to <a href="<?= FULL_BASE_PATH ?>portfolio">industrial automation</a> — I build for the internal logic, not the surface-level implementation.</p>
+                                <p>Currently working at ASP Otomasyon A.Ş., building and maintaining internal systems for industrial operations.</p>
+                            </div>
+                            <figure class="ui-record-portrait">
+                                <picture>
+                                    <source type="image/webp" srcset="<?= $portraitV('portrait-738.webp') ?>">
+                                    <img src="<?= $portraitV('portrait-738.jpg') ?>" width="738" height="1107" decoding="async"
+                                         alt="Yunus Emre Vurgun standing on a gravel verge in a grey hoodie, jeans and a white cap, in front of a dark stand of pines with one birch turned gold above them.">
+                                </picture>
+                            </figure>
                         </div>
                     </section>
 
@@ -67,28 +78,28 @@ ui_render_head(
                         <h2 class="ui-record-heading" id="about-education">Education</h2>
                         <div class="ui-record-body">
                             <ul class="ui-timeline">
-                                <li class="ui-timeline-item"><strong>Information Technology — Bachelor's</strong><br>Illinois Institute of Technology | 2023 — present</li>
-                                <li class="ui-timeline-item"><strong>Computer Programming — A.S.</strong><br>Beykoz University | 2020 — 2023</li>
-                                <li class="ui-timeline-item"><strong>Management Information Systems — Bachelor's</strong><br>Anadolu University | 2024 — present</li>
-                                <li class="ui-timeline-item"><strong>English Language Teaching — BA</strong><br>Bahcesehir University | 2018 — 2020</li>
+                                <li class="ui-timeline-item"><span class="ui-timeline-when">2023–present</span><div><strong class="ui-timeline-what">Information Technology — Bachelor's</strong><span class="ui-timeline-where">Illinois Institute of Technology</span></div></li>
+                                <li class="ui-timeline-item"><span class="ui-timeline-when">2020–2023</span><div><strong class="ui-timeline-what">Computer Programming — A.S.</strong><span class="ui-timeline-where">Beykoz University</span></div></li>
+                                <li class="ui-timeline-item"><span class="ui-timeline-when">2024–present</span><div><strong class="ui-timeline-what">Management Information Systems — Bachelor's</strong><span class="ui-timeline-where">Anadolu University</span></div></li>
+                                <li class="ui-timeline-item"><span class="ui-timeline-when">2018–2020</span><div><strong class="ui-timeline-what">English Language Teaching — BA</strong><span class="ui-timeline-where">Bahcesehir University</span></div></li>
                             </ul>
                         </div>
                     </section>
 
                     <section class="ui-record-section" aria-labelledby="about-work">
-                        <h2 class="ui-record-heading" id="about-work">Work History</h2>
+                        <h2 class="ui-record-heading" id="about-work">Work history</h2>
                         <div class="ui-record-body">
                             <ul class="ui-timeline">
-                                <li class="ui-timeline-item"><strong>Software Developer & IT Specialist</strong><br>ASP Otomasyon A.Ş. | 2022 — present<br>Building and maintaining internal systems for industrial operations — from business tools to IT/OT infrastructure.</li>
-                                <li class="ui-timeline-item"><strong>Financial Assistant</strong><br>ASP Otomasyon A.Ş. | 2019 — 2022<br>Started in finance and administration. The transition into technical work shaped my approach to building practical solutions.</li>
+                                <li class="ui-timeline-item"><span class="ui-timeline-when">2022–present</span><div><strong class="ui-timeline-what">Software Developer & IT Specialist</strong><span class="ui-timeline-where">ASP Otomasyon A.Ş.</span><p class="ui-timeline-note">Building and maintaining internal systems for industrial operations — from business tools to IT/OT infrastructure.</p></div></li>
+                                <li class="ui-timeline-item"><span class="ui-timeline-when">2019–2022</span><div><strong class="ui-timeline-what">Financial Assistant</strong><span class="ui-timeline-where">ASP Otomasyon A.Ş.</span><p class="ui-timeline-note">Started in finance and administration. The transition into technical work shaped my approach to building practical solutions.</p></div></li>
                             </ul>
                         </div>
                     </section>
 
                     <section class="ui-record-section" aria-labelledby="about-selected">
-                        <h2 class="ui-record-heading" id="about-selected">Selected Work</h2>
+                        <h2 class="ui-record-heading" id="about-selected">Selected work</h2>
                         <div class="ui-record-body">
-                            <ul class="ui-card-list">
+                            <ul class="ui-card-list ui-card-list--pairs">
                                 <li><a href="<?= FULL_BASE_PATH ?>portfolio"><strong>Project archive</strong></a><br>Systems across AI/ML, operational technology, industrial automation and web infrastructure, with the stack each one runs on.</li>
                                 <li><a href="<?= FULL_BASE_PATH ?>blog"><strong>Journal</strong></a><br>Long-form writing on AI capability trends, model releases, and post-code engineering.</li>
                                 <li><a href="<?= FULL_BASE_PATH ?>yunobot"><strong>YunoBot</strong></a><br>An assistant that answers questions about this site entirely in the browser — no server call, no API key.</li>
@@ -110,7 +121,7 @@ ui_render_head(
                     <section class="ui-record-section" aria-labelledby="about-certifications">
                         <h2 class="ui-record-heading" id="about-certifications">Certifications</h2>
                         <div class="ui-record-body">
-                            <ul class="ui-card-list">
+                            <ul class="ui-card-list ui-card-list--pairs">
                                 <li>IELTS Academic — Score: 7.5</li>
                                 <li>Fortinet OT Security Architect Training</li>
                                 <li>Introduction to Generative AI — Google Cloud</li>
@@ -125,7 +136,7 @@ ui_render_head(
                     <section class="ui-record-section" aria-labelledby="about-connect">
                         <h2 class="ui-record-heading" id="about-connect">Connect</h2>
                         <div class="ui-record-body">
-                            <ul class="ui-card-list">
+                            <ul class="ui-card-list ui-card-list--pairs ui-card-list--threes">
                                 <li><strong>YouTube</strong><br><a href="https://www.youtube.com/@yunusemrevurgun1" target="_blank" rel="noopener noreferrer">@yunusemrevurgun1</a></li>
                                 <li><strong>GitHub</strong><br><a href="https://github.com/yunusemrejr" target="_blank" rel="noopener noreferrer">@yunusemrejr</a></li>
                                 <li><strong>LinkedIn</strong><br><a href="https://linkedin.com/in/yunus-emre-vurgun-49ba9a177" target="_blank" rel="noopener noreferrer">Profile</a></li>

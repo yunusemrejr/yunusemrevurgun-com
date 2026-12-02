@@ -666,3 +666,21 @@
   });
   setFront(cards[0]);
 })();
+
+// The light switch: hold dawn, day or night, or follow Istanbul's hour again. The server draws the page and its
+// scene in that light, so the choice goes into a cookie and the page is fetched again.
+(() => {
+  const groups = document.querySelectorAll('[data-light-switch]');
+  groups.forEach((group) => {
+    group.hidden = false;
+    group.addEventListener('click', (event) => {
+      const lamp = event.target.closest('[data-light-set]');
+      if (!lamp || lamp.getAttribute('aria-pressed') === 'true') return;
+      const light = lamp.dataset.lightSet;
+      const life = light === 'auto' ? 'max-age=0' : 'max-age=31536000';
+      const secure = location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = `yev_light=${light === 'auto' ? '' : light}; path=/; ${life}; SameSite=Lax${secure}`;
+      location.replace(location.href);
+    });
+  });
+})();

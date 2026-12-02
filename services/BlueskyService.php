@@ -445,7 +445,7 @@ class BlueskyService {
         $resp = curl_exec($ch);
         $httpStatus = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         $err = curl_error($ch);
-        curl_close($ch);
+        // The handle is freed when it goes out of scope (curl_close() is deprecated since PHP 8.5).
         if ($resp === false) {
             throw new RuntimeException('cURL error: ' . $err);
         }

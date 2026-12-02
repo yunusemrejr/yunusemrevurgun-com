@@ -92,7 +92,7 @@ RewriteRule ^index/?$ / [R=301,L]
     Require all denied
 </FilesMatch>
 # Block runtime data files (error logs may contain session IDs and must never be public)
-<FilesMatch "^(csrf_log|login_attempts|rate_limit_storage|error_log|sessionlog)\.(txt|json|log)$">
+<FilesMatch "^(csrf_log|login_attempts|rate_limit_storage|error_log|sessionlog)\.(txt|json|log)(\..*)?$">
     Require all denied
 </FilesMatch>
 RewriteRule ^(config|dev|views|includes|middleware|models|router|scripts|\.git|\.codex|\.agents|\.agent_memory|\.pi|\.kilo|\.agent-logs|\.claude|\.qwen|\.backup|_backups)/ - [F,L,NC]

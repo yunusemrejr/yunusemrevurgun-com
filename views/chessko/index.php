@@ -18,7 +18,7 @@ $apiUrl = $basePath . '/api/chessko';
 $appJs = dirname(__DIR__, 2) . '/assets/chessko/js/app.js';
 $modified = date('c', max(filemtime(__FILE__), filemtime(__DIR__ . '/articles.php'), (int)@filemtime($appJs)));
 
-$title = 'Play Chess vs Stockfish in Your Browser – Chessko, No Sign-Up';
+$title = 'Play Chess vs Stockfish in Your Browser: Chessko, No Sign-Up';
 $description = 'Play Chessko, a free browser chess game with wobbling jelly pieces. Seven levels, from a wobbly beginner bot to Stockfish 19 running as WebAssembly. No sign-up.';
 
 $faq = [

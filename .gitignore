@@ -9,6 +9,7 @@
 error_log
 error_log.txt
 rate_limit_storage.json
+rate_limit_storage.json.*
 
 # Agent/tooling + local memory (never deployed)
 .codex

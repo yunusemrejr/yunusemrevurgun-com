@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# yc: screenshot every public page in one light and tile the results into sheets. Args: <outdir> <dawn|day|night> <width> [group ...]  (groups: main lists singles apps legal; default all)
+# Writes <outdir>/<name>-<width>.png per page and <outdir>/sheet-<group>-<light>-<width>.png per group; prints only failures, overflow and console errors.
+set -u
+cd "$(dirname "$0")/.."
+out=${1:?outdir}; light=${2:?light}; width=${3:?width}; shift 3
+groups=("$@"); [ ${#groups[@]} -eq 0 ] && groups=(main lists singles apps legal)
+declare -A pages=(
+  [main]="/=home /about /portfolio /contact /more /search?q=ai=search"
+  [lists]="/blog /updates /rmrp /gallery /travel /videos /music /comedy /downloads /slop"
+  [singles]="/blog/so-much-faster-than-acceptablefor-humans=blog-post /updates/23=update-single /rmrp/RMRPID=rmrp-single /downloads/kiwibro=downloads-doc /chessko/how-it-works=chessko-article /nope-not-here=404"
+  [apps]="/yunobot /gemmaclaim /chessko /jelloshop /post-code /science-corner"
+  [legal]="/sitemap /privacy /terms /cookies /403.php=403 /500.php=500"
+)
+rmrp=$(sqlite3 dev/test_db.sqlite "select id from rmrp_memories order by id desc limit 1" 2>/dev/null)
+status=0
+for g in "${groups[@]}"; do
+  list=${pages[$g]//RMRPID/$rmrp}
+  # shellcheck disable=SC2086
+  nice -n 10 .yctools/shot "$out" "$width" $list --full --cookie "yev_light=$light" | grep -Ev '^200 [^ ]+ -> [^ ]+$' || true
+  files=()
+  for t in $list; do
+    name=${t##*=}; [ "$name" = "$t" ] && { name=${t#/}; name=${name//\//-}; }
+    [ -f "$out/$name-$width.png" ] && files+=("$out/$name-$width.png") || { echo "missing $name"; status=1; }
+  done
+  if [ "$width" -lt 600 ]; then tile=2600; scale=0.5; cols=5; else tile=1500; scale=0.34; cols=4; fi
+  .yctools/sheet "$out/sheet-$g-$light-$width.png" "${files[@]}" --tile $tile --scale $scale --max-cols $cols >/dev/null || status=1
+done
+exit $status

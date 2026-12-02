@@ -94,7 +94,9 @@ class Updates {
                 }
                 
                 if (!in_array('updated_at', $columns)) {
-                    $this->db->exec("ALTER TABLE updates ADD COLUMN updated_at TEXT DEFAULT CURRENT_TIMESTAMP");
+                    // SQLite rejects a non-constant default (CURRENT_TIMESTAMP) on ADD COLUMN, so the
+                    // column is nullable here; writes set it and readers COALESCE it with created_at.
+                    $this->db->exec("ALTER TABLE updates ADD COLUMN updated_at TEXT");
                 }
             } else {
                 // Check if updated_at column exists
@@ -194,14 +196,17 @@ class Updates {
         $postToMastodon = !empty($data['post_to_mastodon']);
         $postToBluesky = !empty($data['post_to_bluesky']);
 
+        $driver = $this->db->getAttribute(PDO::ATTR_DRIVER_NAME);
+        $nowFunc = ($driver === 'sqlite') ? "datetime('now')" : "CURRENT_TIMESTAMP";
+
         $query = "INSERT INTO updates (
                     title, description, update_date, category, importance, created_by,
                     mastodon_sync_status, mastodon_attempt_count,
-                    bluesky_sync_status, bluesky_attempt_count
+                    bluesky_sync_status, bluesky_attempt_count, updated_at
                 ) VALUES (
                     :title, :description, :update_date, :category, :importance, :created_by,
                     :mastodon_sync, 0,
-                    :bluesky_sync, 0
+                    :bluesky_sync, 0, $nowFunc
                 )";
 
         $stmt = $this->db->prepare($query);

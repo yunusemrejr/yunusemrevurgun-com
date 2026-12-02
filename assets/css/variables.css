@@ -286,7 +286,7 @@
   --z-toast: 800;
 
   /* ===== LAYOUT ===== */
-  --content-max-width: 1120px;
+  --content-max-width: 1240px;
   --content-narrow: 720px;
   /* Long-form measure: prose never runs wider than this. */
   --measure-prose: 68ch;
@@ -330,4 +330,110 @@ body.admin-login-body {
   --font-display: "Bricolage Grotesque", "Atkinson Hyperlegible Next", "Segoe UI", Roboto, sans-serif;
   --font-body: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-heading: "Bricolage Grotesque", "Atkinson Hyperlegible Next", "Segoe UI", Roboto, sans-serif;
+}
+
+/* ===== THE LIGHT OF THE HOUR =====
+   <html data-light="dawn|day|night"> follows the clock in Istanbul (or the visitor's own choice, see ui_light()).
+   Day is the palette above. Night and dawn are sampled from the scene posters of the same hour: the night sky of
+   the lookout (#1d263c to #2a355b), moonlit fog (#8f9abe), and the lamp in the window for everything lit.
+   Role tokens that only exist so the lights can part ways:
+     --color-ink            text and icons drawn in ink (was --color-pine as a text colour)
+     --color-line-ink       the ink outline of keys, cards and plates
+     --color-shade          the hard shade under raised things
+     --color-accent-ink     the accent as text or a line; --color-accent stays the accent as a fill */
+:root {
+  --color-ink: #17201b;
+  --color-line-ink: #17201b;
+  --color-shade: #17201b;
+  --color-field: #fff;
+  --color-bar: rgba(251, 252, 249, 0.9);
+  --color-key-hover: #fff6dc;
+  --rim: 255, 255, 255;
+  --icon-fill: var(--fog-100);
+  --key-top: #fcfdfb;
+  --key-foot: #eef0ec;
+  --key-top-hover: #ffffff;
+  --key-foot-hover: #e4ecf2;
+  --color-accent-ink: #2f5a3a;
+  --color-accent-ink-hover: #1c2b20;
+  color-scheme: light;
+}
+
+html[data-light="dawn"] {
+  --color-bg-primary: #efedeb;
+  --color-bg-elevated: #f5f3f1;
+  --color-bg-card: #fcfbf9;
+  --color-fog: #c3bfc9;
+  --color-fog-soft: #ddd8dc;
+  --color-border: rgba(43, 36, 32, 0.16);
+}
+
+html[data-light="night"] {
+  color-scheme: dark;
+  --color-bg-primary: #141a2e;
+  --color-bg-elevated: #19203a;
+  --color-bg-card: #1e2643;
+  --color-bg-dark: #0c1122;
+  --color-bg-subtle: rgba(160, 172, 210, 0.07);
+  --color-bg-hover: rgba(160, 172, 210, 0.14);
+  --color-bg-overlay: rgba(5, 8, 18, 0.74);
+  --color-text-primary: #f1ecdd;
+  --color-text-secondary: #c9d0e3;
+  --color-text-tertiary: #a3adc8;
+  --color-text-disabled: #6f7a99;
+  --color-ink-body: #f1ecdd;
+  --color-ink-slate: #c9d0e3;
+  --color-ink-slate-hover: #f1ecdd;
+  --color-ink: #f1ecdd;
+  --color-line-ink: #8f9abe;
+  --color-shade: #080b17;
+  --color-field: #10162a;
+  --color-bar: rgba(20, 26, 46, 0.9);
+  --color-key-hover: #34406a;
+  --rim: 30, 38, 67;
+  --icon-fill: #2b3558;
+  --key-top: #283157;
+  --key-foot: #1e2643;
+  --key-top-hover: #34406a;
+  --key-foot-hover: #283157;
+  --color-pine: #34406a;
+  --color-stone: #2b3558;
+  --color-fog: #45547d;
+  --color-fog-soft: #2b3558;
+  --color-accent: #3f7a4d;
+  --color-accent-hover: #4b8c5a;
+  --color-action: #3f7a4d;
+  --color-action-hover: #4b8c5a;
+  --color-accent-ink: #f0c869;
+  --color-accent-ink-hover: #f7dc98;
+  --color-accent-secondary: #a3adc8;
+  --color-accent-subtle: rgba(240, 200, 105, 0.12);
+  --color-lit: #f0c869;
+  --color-lit-soft: rgba(240, 200, 105, 0.16);
+  --color-lit-text: #f0c869;
+  --color-grid: rgba(160, 172, 210, 0.07);
+  --color-border: rgba(160, 172, 210, 0.2);
+  --color-border-strong: rgba(160, 172, 210, 0.42);
+  --color-border-focus: #f0c869;
+  --color-focus-ring: #f0c869;
+  --color-surface: rgba(160, 172, 210, 0.08);
+  --color-surface-hover: rgba(160, 172, 210, 0.16);
+  --color-surface-alt: rgba(160, 172, 210, 0.05);
+  --color-success: #8fd3a0;
+  --color-success-bg: rgba(143, 211, 160, 0.12);
+  --color-success-border: rgba(143, 211, 160, 0.36);
+  --color-warning: #f0c869;
+  --color-warning-bg: rgba(240, 200, 105, 0.14);
+  --color-warning-border: rgba(240, 200, 105, 0.36);
+  --color-danger: #f0998c;
+  --color-danger-bg: rgba(240, 153, 140, 0.12);
+  --color-danger-border: rgba(240, 153, 140, 0.4);
+  --color-info: #a9c3dc;
+  --color-info-bg: rgba(169, 195, 220, 0.12);
+  --color-info-border: rgba(169, 195, 220, 0.36);
+  --shadow-sm: 0 1px 0 rgba(200, 210, 240, 0.06) inset, 0 1px 2px rgba(4, 6, 14, 0.5);
+  --shadow-md: 0 1px 0 rgba(200, 210, 240, 0.07) inset, 0 8px 18px -10px rgba(4, 6, 14, 0.7);
+  --shadow-lg: 0 1px 0 rgba(200, 210, 240, 0.07) inset, 0 16px 30px -14px rgba(4, 6, 14, 0.8);
+  --shadow-xl: 0 1px 0 rgba(200, 210, 240, 0.07) inset, 0 26px 56px -20px rgba(4, 6, 14, 0.9);
+  --shadow-focus: 0 0 0 3px rgba(240, 200, 105, 0.6);
 }

@@ -12,6 +12,7 @@ $projectRoot = dirname(__DIR__);
 require_once $projectRoot . '/config/setPath.php';
 require_once $projectRoot . '/models/Database.php';
 require_once $projectRoot . '/models/RichText.php';
+require_once $projectRoot . '/includes/feed_helpers.php';
 
 $base = rtrim(FULL_BASE_PATH, '/');
 $base = $base === '' ? 'https://yunusemrevurgun.com' : $base;
@@ -24,16 +25,12 @@ try {
     $collect = static function (array $rows, callable $map) use (&$items): void {
         foreach ($rows as $row) $items[] = $map($row);
     };
+    // A failing query aborts the whole feed (503 below); a partial feed must not be served as complete.
     $fetch = static function (string $query) use ($db): array {
-        try {
-            return $db->query($query)->fetchAll(PDO::FETCH_ASSOC) ?: [];
-        } catch (PDOException $e) {
-            error_log('combined feed query error: ' . $e->getMessage());
-            return [];
-        }
+        return $db->query($query)->fetchAll(PDO::FETCH_ASSOC) ?: [];
     };
     $collect(
-        $fetch("SELECT title, slug, meta_description, excerpt, content, created_at, updated_at FROM blog_posts WHERE status = 'published' ORDER BY COALESCE(updated_at, created_at) DESC LIMIT 30"),
+        $fetch("SELECT title, slug, meta_description, excerpt, content, created_at, updated_at FROM blog_posts WHERE status = 'published' ORDER BY COALESCE(updated_at, created_at) DESC, id DESC LIMIT 30"),
         static fn(array $r): array => [
             'title' => (string)$r['title'],
             'url' => $base . '/blog/' . rawurlencode((string)$r['slug']),
@@ -45,7 +42,7 @@ try {
         ]
     );
     $collect(
-        $fetch('SELECT id, title, description, category, update_date, created_at, updated_at FROM updates ORDER BY update_date DESC, created_at DESC LIMIT 30'),
+        $fetch('SELECT id, title, description, category, update_date, created_at, updated_at FROM updates ORDER BY COALESCE(updated_at, created_at) DESC, id DESC LIMIT 30'),
         static fn(array $r): array => [
             'title' => (string)$r['title'],
             'url' => $base . '/updates/' . (int)$r['id'],
@@ -57,7 +54,7 @@ try {
         ]
     );
     $collect(
-        $fetch('SELECT id, title, description, category, memory_date, created_at, updated_at FROM rmrp_memories ORDER BY memory_date DESC, created_at DESC LIMIT 30'),
+        $fetch('SELECT id, title, description, category, memory_date, created_at, updated_at FROM rmrp_memories ORDER BY COALESCE(updated_at, created_at) DESC, id DESC LIMIT 30'),
         static fn(array $r): array => [
             'title' => (string)$r['title'],
             'url' => $base . '/rmrp/' . (int)$r['id'],
@@ -69,7 +66,7 @@ try {
         ]
     );
 } catch (Throwable $e) {
-    error_log('combined feed error: ' . $e->getMessage());
+    feedUnavailable('combined feed error', $e->getMessage());
 }
 usort($items, static fn(array $a, array $b): int => $b['updated'] <=> $a['updated']);
 $items = array_slice($items, 0, 40);
@@ -103,10 +100,14 @@ if ($format === 'json') {
             'language' => 'en-US',
         ], static fn($v): bool => $v !== null), $items),
     ];
-    $body = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . "\n";
+    $json = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE);
+    if ($json === false) {
+        feedUnavailable('combined feed error', 'json_encode failed: ' . json_last_error_msg());
+    }
+    $body = $json . "\n";
     $contentType = 'application/feed+json; charset=utf-8';
 } else {
-    $x = static fn(string $v): string => htmlspecialchars($v, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+    $x = static fn(string $v): string => feedXml($v);
     ob_start();
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     echo '<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en-US">' . "\n";

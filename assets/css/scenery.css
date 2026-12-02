@@ -16,7 +16,7 @@ focus ring, a hover.
 */
 
 :root {
-  --ink: #17201b;
+  --ink: var(--color-ink);
   --ink-line: rgba(23, 32, 27, 0.88);
   --ink-soft: rgba(23, 32, 27, 0.16);
   --ink-mid: rgba(23, 32, 27, 0.3);
@@ -60,7 +60,7 @@ h2.ui-section-title,
 }
 
 .ui-eyebrow {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   text-transform: uppercase;
 }
 
@@ -75,7 +75,7 @@ code, pre, kbd, samp {
 
 /* ===== NAVBAR ========================================================================== */
 .ui-navbar-wrap {
-  background: rgba(251, 252, 249, 0.9);
+  background: var(--color-bar);
   -webkit-backdrop-filter: saturate(1.4) blur(12px);
   backdrop-filter: saturate(1.4) blur(12px);
   border-bottom: 1.5px solid var(--ink-soft);
@@ -101,7 +101,7 @@ code, pre, kbd, samp {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  box-shadow: 0 0 0 1.5px var(--ink), var(--shade-band-sm);
+  box-shadow: 0 0 0 1.5px var(--color-shade), var(--shade-band-sm);
 }
 
 .ui-nav-link,
@@ -193,7 +193,7 @@ code, pre, kbd, samp {
   margin-left: calc(50% - 50vw);
   margin-top: calc(-1 * var(--space-12));
   height: clamp(230px, 36vw, 470px);
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 2px solid var(--color-line-ink);
 }
 
 .ui-scene-band + .ui-section {
@@ -203,7 +203,7 @@ code, pre, kbd, samp {
   max-width: 820px;
   padding: clamp(22px, 3vw, 34px) clamp(22px, 3.4vw, 40px) clamp(24px, 3vw, 34px);
   background: var(--paper);
-  border: 2px solid var(--ink);
+  border: 2px solid var(--color-line-ink);
   border-radius: var(--r-card);
   box-shadow: var(--shade-band), var(--lift);
 }
@@ -219,7 +219,7 @@ code, pre, kbd, samp {
   margin-bottom: 10px;
   padding: 0;
   background: none;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   font-family: var(--font-label);
   font-size: 0.8rem;
   font-weight: 700;
@@ -246,7 +246,7 @@ code, pre, kbd, samp {
 }
 
 .ui-main > .ui-section:first-of-type .ui-section-text a {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -267,7 +267,7 @@ code, pre, kbd, samp {
   font-family: var(--font-display);
   font-weight: 650;
   letter-spacing: 0;
-  border: 2px solid var(--ink) !important;
+  border: 2px solid var(--color-line-ink) !important;
   border-radius: var(--r-key) !important;
   box-shadow: var(--shade-band) !important;
   transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease, color 140ms ease;
@@ -301,7 +301,7 @@ code, pre, kbd, samp {
   .ui-project-links .ui-case-link:hover,
   .ui-masthead-links a:hover {
     transform: translateY(-1px);
-    box-shadow: 0 5px 0 var(--ink) !important;
+    box-shadow: 0 5px 0 var(--color-shade) !important;
   }
 
   .ui-btn-primary:hover,
@@ -312,7 +312,7 @@ code, pre, kbd, samp {
   .ui-btn-secondary:hover,
   .ui-project-links .ui-case-link:hover,
   .ui-masthead-links a:not(:first-child):hover {
-    background: #fff6dc !important;
+    background: var(--color-key-hover) !important;
   }
 }
 
@@ -321,7 +321,7 @@ code, pre, kbd, samp {
 .ui-btn-secondary:active,
 .ui-masthead-links a:active {
   transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--ink) !important;
+  box-shadow: 0 1px 0 var(--color-shade) !important;
 }
 
 /* Filter keys and page numbers: smaller keys; the selected one is latched down in pine. */
@@ -331,24 +331,24 @@ a.ui-page-link {
   font-weight: 600;
   background: var(--paper);
   color: var(--ink);
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--color-line-ink);
   border-radius: 10px;
   box-shadow: var(--shade-band-sm);
 }
 
 .ui-filter-pill:hover,
 a.ui-page-link:hover {
-  background: #fff6dc;
+  background: var(--color-key-hover);
 }
 
 .ui-filter-pill.is-active,
 .ui-filter-pill[aria-pressed="true"],
 a.ui-page-link.is-active,
 a.ui-page-link[aria-current="page"] {
-  background: var(--ink);
+  background: var(--color-pine);
   color: #fbfcf9;
   transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--ink);
+  box-shadow: 0 1px 0 var(--color-shade);
 }
 
 /* ===== CARDS =========================================================================== */
@@ -366,7 +366,7 @@ a.ui-page-link[aria-current="page"] {
 @media (hover: hover) {
   .ui-project-card:hover,
   .ui-feed-card:hover {
-    border-color: var(--ink);
+    border-color: var(--color-line-ink);
     box-shadow: var(--shade-band), var(--lift);
     transform: translateY(-2px);
   }
@@ -470,7 +470,7 @@ a.ui-page-link[aria-current="page"] {
   font-weight: 650;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .ui-feed-list .ui-feed-text {
@@ -511,19 +511,19 @@ a.ui-page-link[aria-current="page"] {
 
 .ui-timeline-item::before {
   background: var(--birch-500);
-  box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--ink);
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--color-shade);
 }
 
 /* Phone menu button: a small key. */
 .ui-mobile-toggle {
   background: var(--paper);
-  border: 2px solid var(--ink);
+  border: 2px solid var(--color-line-ink);
   border-radius: 10px;
   box-shadow: var(--shade-band-sm);
 }
 
 .ui-mobile-toggle span {
-  background: var(--ink);
+  background: var(--color-pine);
 }
 
 /* ===== FIELDS =========================================================================== */
@@ -546,7 +546,7 @@ a.ui-page-link[aria-current="page"] {
 .ui-select:focus,
 .ui-form input:focus,
 .ui-form textarea:focus {
-  border-color: var(--ink);
+  border-color: var(--color-line-ink);
   outline: none;
   box-shadow: 0 0 0 4px rgba(227, 162, 39, 0.5);
 }
@@ -610,7 +610,7 @@ a.ui-page-link[aria-current="page"] {
 
 /* ===== FOCUS =========================================================================== */
 :focus-visible {
-  outline: 2.5px solid var(--ink);
+  outline: 2.5px solid var(--color-line-ink);
   outline-offset: 3px;
   box-shadow: 0 0 0 6px rgba(227, 162, 39, 0.55);
 }
@@ -618,7 +618,7 @@ a.ui-page-link[aria-current="page"] {
 /* ===== FOOTER ========================================================================== */
 .ui-footer,
 .ui-landing-footer {
-  border-top: 2px solid var(--ink);
+  border-top: 2px solid var(--color-line-ink);
 }
 
 .ui-footer::before,

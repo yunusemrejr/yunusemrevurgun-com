@@ -28,7 +28,7 @@
   text-decoration: none;
 }
 .ck-crumbs a:hover {
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink-hover);
   text-decoration: underline;
 }
 
@@ -97,7 +97,7 @@
   color: var(--color-ink-body);
 }
 .ck-section a {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .ck-articles {
@@ -132,7 +132,7 @@
 }
 .ck-articles a:hover .ck-articles-title,
 .ck-articles a:focus-visible .ck-articles-title {
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink-hover);
   text-decoration: underline;
 }
 
@@ -187,7 +187,7 @@
   color: var(--color-ink-body);
 }
 .ck-toc a:hover {
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink-hover);
 }
 .ck-body section {
   scroll-margin-top: calc(var(--navbar-height, 64px) + var(--space-4));

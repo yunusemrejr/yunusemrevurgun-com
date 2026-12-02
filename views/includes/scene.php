@@ -13,13 +13,31 @@
  * and the visitor has not asked for reduced motion. Posters come from dev/scenes/posters.cjs.
  */
 
-if (!function_exists('ui_scene_daypart')) {
-    function ui_scene_daypart(): string
+if (!function_exists('ui_scene_clock_light')) {
+    /** The light of the clock in Istanbul: day 10-17, dawn 06-10 and 17-19, night otherwise. */
+    function ui_scene_clock_light(): string
     {
         $hour = (int) (new DateTimeImmutable('now', new DateTimeZone('Europe/Istanbul')))->format('G');
         if ($hour >= 10 && $hour < 17) return 'day';
         if (($hour >= 6 && $hour < 10) || ($hour >= 17 && $hour < 19)) return 'dawn';
         return 'night';
+    }
+}
+
+if (!function_exists('ui_light_choice')) {
+    /** The light the visitor chose with the header switch (cookie yev_light), or null while they follow the clock. */
+    function ui_light_choice(): ?string
+    {
+        $choice = $_COOKIE['yev_light'] ?? null;
+        return is_string($choice) && in_array($choice, ['dawn', 'day', 'night'], true) ? $choice : null;
+    }
+}
+
+if (!function_exists('ui_scene_daypart')) {
+    /** The light every page and scene is drawn in: the visitor's choice, else Istanbul's clock. */
+    function ui_scene_daypart(): string
+    {
+        return ui_light_choice() ?? ui_scene_clock_light();
     }
 }
 

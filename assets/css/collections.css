@@ -2,7 +2,7 @@
 .ui-collection-tools { display:flex; flex-wrap:wrap; align-items:end; gap:1rem; margin:0 0 1.25rem; }
 .ui-collection-search { flex:1 1 240px; max-width:480px; }
 .ui-collection-search label { display:block; font-size:.8rem; font-weight:600; margin-bottom:.5rem; }
-.ui-collection-search input { width:100%; min-height:48px; padding:.75rem 1rem; border:2px solid var(--color-control-border); border-radius:var(--radius-lg); background:#fff; color:var(--color-ink-body); font:inherit; }
+.ui-collection-search input { width:100%; min-height:48px; padding:.75rem 1rem; border:2px solid var(--color-control-border); border-radius:var(--radius-lg); background:var(--color-field); color:var(--color-ink-body); font:inherit; }
 .ui-collection-status { font-size:.85rem; color:var(--color-ink-slate); margin:0 0 .8rem; }
 .ui-collection-index { background:var(--color-bg-card); border-radius:var(--radius-xl); box-shadow:var(--shadow-sm); margin:0 0 2rem; padding:.5rem 1.5rem; }
 .ui-collection-index summary { min-height:44px; display:list-item; cursor:pointer; padding:.6rem 0; font-weight:600; }
@@ -23,7 +23,7 @@
 .ui-collection .ui-more-card,.ui-collection .comedy-social-card,.ui-collection .ui-download-card { transition:background-color .2s; }
 .ui-collection-empty { padding:2rem 0; max-width:55ch; }
 .ui-collection-crosslinks { border-top:2px dotted var(--color-border-strong); display:flex; flex-wrap:wrap; gap:1rem 2rem; margin-top:2rem; padding-top:1.5rem; }
-.ui-collection-crosslinks a { display:inline-flex; align-items:center; min-height:44px; color:var(--color-accent); font-weight:600; text-underline-offset:4px; }
+.ui-collection-crosslinks a { display:inline-flex; align-items:center; min-height:44px; color:var(--color-accent-ink); font-weight:600; text-underline-offset:4px; }
 .comedy-memes:not(.is-loaded) .tenor-gif-embed { min-height:140px; display:flex; align-items:center; justify-content:center; background:var(--color-bg-card); border-radius:var(--radius-lg); padding:1.5rem; }
 .comedy-memes a { color:var(--color-ink-body); }
 .ui-media-intro { display:flex; gap:1rem; align-items:center; flex-wrap:wrap; margin:1rem 0 2rem; }

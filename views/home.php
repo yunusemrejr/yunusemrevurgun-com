@@ -93,7 +93,7 @@ $portraitBase = FULL_BASE_PATH . 'assets/images/field/';
 $portraitV = static fn(string $f): string => $portraitBase . $f . '?v=' . (@filemtime(dirname(__DIR__) . '/assets/images/field/' . $f) ?: 1);
 
 ui_render_head(
-    'Yunus Emre Vurgun (Yemre) — Software Developer & IT Specialist',
+    'Yunus Emre Vurgun (Yemre): Software Developer, IT Specialist',
     'Yunus Emre Vurgun (Yemre), software developer and IT specialist in Istanbul. Explore projects, writing, and work in AI/ML and operational technology.',
     [
         'date_modified' => seo_newest_stamp($latestWriting, ['updated_at', 'created_at']),

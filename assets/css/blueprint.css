@@ -16,7 +16,7 @@ Labels use --font-label (Bricolage Grotesque).
 :root {
   /* Height of the scale strip that closes a sheet. */
   --lobe: 14px;
-  --ink: var(--color-pine);
+  --ink: var(--color-ink);
   --paper: var(--stone-50);
   --rule: rgba(28, 43, 32, 0.16);
   --rule-strong: rgba(28, 43, 32, 0.34);
@@ -47,10 +47,10 @@ html {
 .ui-masthead-links a:not(:first-child),
 .ui-docs-page .ui-btn-secondary {
   color: var(--ink);
-  background: linear-gradient(180deg, #fcfdfb 0%, var(--stone-100) 100%);
-  border: 1.5px solid var(--ink);
+  background: var(--key-face);
+  border: 1.5px solid var(--color-line-ink);
   box-shadow:
-    inset 0 1.5px 0 #fff,
+    inset 0 1.5px 0 rgb(var(--rim)),
     inset 0 -2px 0 rgba(28, 43, 32, 0.09),
     var(--key-shadow),
     0 10px 14px -8px rgba(16, 26, 19, 0.5);
@@ -64,12 +64,12 @@ html {
 .ui-btn-secondary:hover,
 .ui-masthead-links a:not(:first-child):hover {
   color: var(--ink);
-  background: linear-gradient(180deg, #ffffff 0%, var(--fog-100) 100%);
+  background: var(--key-face-hover);
   transform: translateY(1px);
   box-shadow:
-    inset 0 1.5px 0 #fff,
+    inset 0 1.5px 0 rgb(var(--rim)),
     inset 0 -2px 0 rgba(28, 43, 32, 0.09),
-    0 3px 0 var(--ink),
+    0 3px 0 var(--color-shade),
     0 8px 12px -8px rgba(16, 26, 19, 0.5);
 }
 
@@ -77,16 +77,16 @@ html {
 .ui-masthead-links a:not(:first-child):active {
   transform: translateY(4px);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.7),
+    inset 0 1.5px 0 rgba(var(--rim), 0.7),
     inset 0 -1px 0 rgba(28, 43, 32, 0.09),
-    0 0 0 var(--ink),
+    0 0 0 var(--color-shade),
     0 2px 4px -2px rgba(16, 26, 19, 0.4);
 }
 
 .ui-btn-secondary:focus-visible,
 .ui-btn-primary:focus-visible,
 .ui-masthead-links a:focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--color-line-ink);
   outline-offset: 4px;
   border-radius: var(--radius-md);
 }
@@ -152,7 +152,7 @@ button:hover > .ui-arrow {
 }
 
 .ui-icon .ic-f {
-  fill: var(--fog-100);
+  fill: var(--icon-fill);
 }
 
 .ui-icon .ic-a {
@@ -173,7 +173,7 @@ button:hover > .ui-arrow {
   color: var(--ink);
   box-shadow:
     inset 0 0 0 1.5px rgba(28, 43, 32, 0.22),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.7);
+    inset 0 1.5px 0 rgba(var(--rim), 0.7);
   transition: background-color 160ms ease, transform 260ms var(--press);
 }
 
@@ -370,10 +370,10 @@ button:hover > .ui-arrow {
 .ui-masthead-facts {
   gap: 0;
   overflow: hidden;
-  background: rgba(247, 248, 246, 0.93);
+  background: var(--color-bar);
   border-radius: var(--radius-lg);
   box-shadow:
-    inset 0 1.5px 0 #fff,
+    inset 0 1.5px 0 rgb(var(--rim)),
     0 0 0 1px rgba(28, 43, 32, 0.12),
     0 10px 22px -14px rgba(16, 26, 19, 0.5);
 }

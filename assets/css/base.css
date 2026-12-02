@@ -68,7 +68,7 @@ a {
 }
 
 a:hover {
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink-hover);
 }
 
 ul, ol {

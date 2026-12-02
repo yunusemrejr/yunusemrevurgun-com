@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+# yc: per-page SEO table (title and description length, canonical, h1 count, JSON-LD types, images without size). Args: [--base http://127.0.0.1:8817] [path ...]  (default: every public route + newest singles)
+# Prints one line per page and a FAIL line per problem; exits 1 when any page has a problem.
+import json, re, sqlite3, sys, urllib.request, html
+args = sys.argv[1:]
+base = 'http://127.0.0.1:8817'
+if '--base' in args:
+    i = args.index('--base'); base = args[i + 1].rstrip('/'); del args[i:i + 2]
+paths = args
+if not paths:
+    paths = ['/', '/about', '/portfolio', '/blog', '/updates', '/rmrp', '/gallery', '/travel', '/videos', '/music', '/comedy', '/contact', '/more',
+             '/downloads', '/downloads/kiwibro', '/search', '/sitemap', '/privacy', '/terms', '/cookies', '/post-code', '/science-corner', '/yunobot',
+             '/gemmaclaim', '/chessko', '/chessko/how-it-works', '/jelloshop', '/slop']
+    try:
+        db = sqlite3.connect('dev/test_db.sqlite')
+        paths += ['/blog/' + r[0] for r in db.execute('select slug from blog_posts order by created_at desc limit 3')]
+        paths += ['/updates/%s' % r[0] for r in db.execute('select id from updates order by id desc limit 2')]
+        paths += ['/rmrp/%s' % r[0] for r in db.execute('select id from rmrp_memories order by id desc limit 40')]
+    except Exception as e:
+        print('note: no local database for singles:', e)
+bad = 0
+seen_title, seen_desc = {}, {}
+def first(rx, s):
+    m = re.search(rx, s, re.S | re.I)
+    return html.unescape(m.group(1).strip()) if m else ''
+for p in paths:
+    try:
+        req = urllib.request.Request(base + p, headers={'User-Agent': 'Mozilla/5.0 seo-check'})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            body = r.read().decode('utf-8', 'replace'); code = r.status
+    except Exception as e:
+        print(f'FAIL {p}: {e}'); bad += 1; continue
+    title = first(r'<title>(.*?)</title>', body)
+    desc = first(r'<meta name="description" content="(.*?)"', body)
+    canon = first(r'<link rel="canonical" href="(.*?)"', body)
+    robots = first(r'<meta name="robots" content="(.*?)"', body)
+    h1 = len(re.findall(r'<h1[\s>]', body))
+    types, broken = [], 0
+    for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', body, re.S):
+        try:
+            data = json.loads(block)
+            for node in (data.get('@graph', [data]) if isinstance(data, dict) else data):
+                t = node.get('@type'); types += t if isinstance(t, list) else [t]
+        except Exception:
+            broken += 1
+    imgs = re.findall(r'<img\b[^>]*>', body)
+    unsized = sum(1 for i in imgs if not (re.search(r'\bwidth=', i) and re.search(r'\bheight=', i)))
+    noalt = sum(1 for i in imgs if not re.search(r'\balt=', i))
+    og = bool(re.search(r'property="og:image"', body))
+    problems = []
+    if not (10 <= len(title) <= 60): problems.append(f'title {len(title)}')
+    if 'noindex' not in robots:
+        if not (50 <= len(desc) <= 160): problems.append(f'description {len(desc)}')
+        if not canon: problems.append('no canonical')
+        if title in seen_title: problems.append('title same as ' + seen_title[title])
+        if desc and desc in seen_desc: problems.append('description same as ' + seen_desc[desc])
+        seen_title.setdefault(title, p); seen_desc.setdefault(desc, p)
+    if h1 != 1: problems.append(f'h1 x{h1}')
+    if broken: problems.append(f'{broken} broken JSON-LD')
+    if not og: problems.append('no og:image')
+    if unsized: problems.append(f'{unsized} img without size')
+    if noalt: problems.append(f'{noalt} img without alt')
+    print(f'{code} {p:42.42} t{len(title):3} d{len(desc):3} h1:{h1} ld:{",".join(str(t) for t in types) or "-"}' + ('  noindex' if 'noindex' in robots else ''))
+    if problems:
+        bad += 1; print('   FAIL ' + '; '.join(problems))
+print('ok' if not bad else f'{bad} pages with problems')
+sys.exit(1 if bad else 0)

@@ -9,7 +9,7 @@ $appJs = dirname(__DIR__, 2) . '/assets/js/gemmaclaim/app.js';
 
 $origin = seo_origin();
 $pageUrl = $origin . '/gemmaclaim';
-$title = 'Claim Splitter – Premises & Hidden Assumptions, Text Stays Local';
+$title = 'Claim Splitter – Premises & Hidden Assumptions, Runs Locally';
 $description = 'Paste a claim and a 270M-parameter model lists its premises, hidden assumptions and weak points in your browser. The tool never uploads your text.';
 
 // Each answer is also visible on the page, and matches /gemmaclaim/how-it-works.

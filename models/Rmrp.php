@@ -65,7 +65,9 @@ class Rmrp {
                 }
 
                 if (!in_array('updated_at', $columns)) {
-                    $this->db->exec("ALTER TABLE rmrp_memories ADD COLUMN updated_at TEXT DEFAULT CURRENT_TIMESTAMP");
+                    // SQLite rejects a non-constant default (CURRENT_TIMESTAMP) on ADD COLUMN, so the
+                    // column is nullable here; writes set it and readers COALESCE it with created_at.
+                    $this->db->exec("ALTER TABLE rmrp_memories ADD COLUMN updated_at TEXT");
                 }
             } else {
                 $result = $this->db->query("SHOW COLUMNS FROM rmrp_memories LIKE 'updated_at'");
@@ -97,10 +99,13 @@ class Rmrp {
 
     public function createMemory($data) {
         requireAdminSession(true);
+        $driver = $this->db->getAttribute(PDO::ATTR_DRIVER_NAME);
+        $nowFunc = ($driver === 'sqlite') ? "datetime('now')" : "CURRENT_TIMESTAMP";
+
         $query = "INSERT INTO rmrp_memories (
-                    title, description, memory_date, category, importance
+                    title, description, memory_date, category, importance, updated_at
                 ) VALUES (
-                    :title, :description, :memory_date, :category, :importance
+                    :title, :description, :memory_date, :category, :importance, $nowFunc
                 )";
 
         $stmt = $this->db->prepare($query);

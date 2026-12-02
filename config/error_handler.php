@@ -2,18 +2,15 @@
 // Define the log file path with absolute path
 $logFile = __DIR__ . '/../error_log.txt';
 
-// Make sure the log file exists and is writable
+// Make sure the log file exists and is writable. Checking must not write: this file
+// runs on every request, so an "initialized" line here would flood the log.
 if (!file_exists($logFile)) {
-    touch($logFile);
-    chmod($logFile, 0666);
+    @touch($logFile);
+    @chmod($logFile, 0666);
 }
-
-// Test write to the log file
-$testWrite = @file_put_contents($logFile, date('[Y-m-d H:i:s]') . " Error logging initialized\n", FILE_APPEND);
-if ($testWrite === false) {
-    // If we can't write to the log file, try to create a log in the system temp directory
+if (!is_writable($logFile)) {
+    // If we can't write to the log file, use a log in the system temp directory
     $logFile = sys_get_temp_dir() . '/personalwebsite_error.log';
-    file_put_contents($logFile, date('[Y-m-d H:i:s]') . " Fallback error logging initialized\n", FILE_APPEND);
 }
 
 // Create custom error handler

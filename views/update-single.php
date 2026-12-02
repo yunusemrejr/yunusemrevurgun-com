@@ -11,7 +11,7 @@ if (!isset($GLOBALS['current_update'])) {
 
 $update = $GLOBALS['current_update'];
 
-$title = ($update['title'] ?? 'Update') . ' — Yunus Emre Vurgun';
+$title = seo_title((string) ($update['title'] ?? 'Update'), ' — Yunus Emre Vurgun');
 $plainText = RichText::plainText($update['description'] ?? '');
 $description = seo_description($plainText, 155);
 $updateUrl = rtrim(FULL_BASE_PATH, '/') . '/updates/' . (int) ($update['id'] ?? 0);

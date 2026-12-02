@@ -38,7 +38,7 @@
   text-decoration: none;
 }
 .js-crumbs a:hover {
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink-hover);
   text-decoration: underline;
 }
 

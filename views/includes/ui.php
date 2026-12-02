@@ -30,7 +30,7 @@ if (!function_exists('ui_render_head')) {
         // is requested once.
         $cssHref = static fn(string $file): string => FULL_BASE_PATH . 'assets/css/' . $file . '?v=' . filemtime(__DIR__ . '/../../assets/css/' . $file);
         $fontHref = static fn(string $file): string => FULL_BASE_PATH . 'assets/fonts/' . $file;
-        $coreCss = array_map($cssHref, ['variables.css', 'ui-rebuild.css', 'ebook.css', 'field.css', 'blueprint.css', 'detail.css', 'scenery.css']);
+        $coreCss = array_map($cssHref, ['variables.css', 'ui-rebuild.css', 'ebook.css', 'field.css', 'blueprint.css', 'detail.css', 'scenery.css', 'atlas.css']);
         $coreFonts = array_map($fontHref, ['bricolage-latin.woff2', 'atkinson-next-latin.woff2']);
         $lcpImage = is_array($extraMeta['lcp_image'] ?? null) ? $extraMeta['lcp_image'] : null;
         // The first path segment names the "sheet" (about, portfolio, yunobot ...). It rides on <html>
@@ -56,11 +56,11 @@ if (!function_exists('ui_render_head')) {
         }
         ?>
 <!DOCTYPE html>
-<html lang="en" data-sheet="<?= htmlspecialchars($sheetKey) ?>">
+<html lang="en" data-sheet="<?= htmlspecialchars($sheetKey) ?>" data-light="<?= ui_scene_daypart() ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#1c2b20">
+    <meta name="theme-color" content="<?= ui_scene_daypart() === 'night' ? '#0c1122' : '#1c2b20' ?>">
     <?php
     // Pages may override the index directive via extraMeta['robots'] (e.g. the
     // search results page, which is thin and has an unbounded ?q= URL space).
@@ -327,6 +327,35 @@ if (!function_exists('ui_nav_items')) {
     }
 }
 
+if (!function_exists('ui_render_light_switch')) {
+    /**
+     * The light switch: follow Istanbul's hour, or hold dawn, day or night. Buttons only do something with
+     * JavaScript (assets/js/ui-interactions.js stores the choice in the yev_light cookie and reloads), so the
+     * group stays hidden until the script reveals it.
+     */
+    function ui_render_light_switch(): void
+    {
+        $choice = ui_light_choice();
+        $lights = [
+            'auto' => ['Follow Istanbul\'s hour', '<circle cx="12" cy="12" r="8.2"/><path d="M12 7.4V12l3.1 1.9"/>'],
+            'dawn' => ['Dawn', '<path d="M3 18h18M6.6 18a5.4 5.4 0 0 1 10.8 0M12 6.2v2.9M5 11l2 2M19 11l-2 2"/>'],
+            'day' => ['Day', '<circle cx="12" cy="12" r="3.9"/><path d="M12 3.4v2.3M12 18.3v2.3M3.4 12h2.3M18.3 12h2.3M5.9 5.9l1.6 1.6M16.5 16.5l1.6 1.6M18.1 5.9l-1.6 1.6M7.5 16.5l-1.6 1.6"/>'],
+            'night' => ['Night', '<path d="M19.6 14.4A8 8 0 1 1 9.6 4.4a6.4 6.4 0 0 0 10 10Z"/>'],
+        ];
+        ?>
+<div class="ui-light" role="group" aria-label="Light" data-light-switch hidden>
+    <?php foreach ($lights as $key => [$label, $paths]):
+        $on = $key === 'auto' ? $choice === null : $choice === $key; ?>
+    <button class="ui-light-lamp" type="button" data-light-set="<?= $key ?>" aria-pressed="<?= $on ? 'true' : 'false' ?>" title="<?= htmlspecialchars($label) ?>">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $paths ?></svg>
+        <span class="ui-sr-only"><?= htmlspecialchars($label) ?></span>
+    </button>
+    <?php endforeach; ?>
+</div>
+<?php
+    }
+}
+
 if (!function_exists('ui_render_navbar')) {
     function ui_render_navbar(string $active = '', bool $isHome = false): void
     {
@@ -386,6 +415,7 @@ if (!function_exists('ui_render_navbar')) {
                     <a class="ui-nav-link ui-nav-link-more<?= $moreActive ? ' is-active' : '' ?>" href="<?= FULL_BASE_PATH ?>more"<?= $moreActive ? ' aria-current="page"' : '' ?>>More<span class="ui-sr-only"> projects and pages</span></a>
                 </li>
             </ul>
+            <?php ui_render_light_switch(); ?>
             <button class="ui-mobile-toggle" type="button" aria-label="Open menu" data-mobile-menu-open aria-expanded="false" aria-controls="uiMobileMenu"><span></span><span></span><span></span></button>
         </div>
     </nav>
@@ -401,6 +431,7 @@ if (!function_exists('ui_render_navbar')) {
             <li><a href="<?= FULL_BASE_PATH ?>more" data-mobile-menu-close>More<span class="ui-sr-only"> projects and pages</span></a></li>
             <li><a href="<?= EBOOK_URL ?>" target="_blank" rel="noopener noreferrer">Book ↗</a></li>
         </ul>
+        <?php ui_render_light_switch(); ?>
     </div>
 </div>
 <?php

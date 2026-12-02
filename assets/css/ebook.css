@@ -41,7 +41,7 @@ body:has(.ebook-notice:not([hidden])) .ui-landing-main {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .ebook-notice-text {
@@ -67,7 +67,7 @@ body:has(.ebook-notice:not([hidden])) .ui-landing-main {
 }
 
 .ebook-notice-cta:hover {
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink-hover);
 }
 
 .ebook-notice-short {
@@ -151,7 +151,7 @@ body:has(.ebook-notice:not([hidden])) .ui-landing-main {
   content: "—";
   position: absolute;
   left: 0;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .ebook-feature-cta {
@@ -237,7 +237,7 @@ body:has(.ebook-notice:not([hidden])) .ui-landing-main {
 }
 
 .ebook-aside-cta:hover {
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink-hover);
 }
 
 /* ---- Quiet single-line placements (indexes, states, guides) ---- */
@@ -264,7 +264,7 @@ body:has(.ebook-notice:not([hidden])) .ui-landing-main {
 }
 
 .ebook-line a:hover {
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink-hover);
 }
 
 .ebook-line strong {

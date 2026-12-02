@@ -21,9 +21,9 @@ names); motion is transform/opacity only and stops under prefers-reduced-motion.
 :root {
   --key-chamfer: var(--pine-500);
   --key-dish: rgba(28, 43, 32, 0.13);
-  --key-face: linear-gradient(180deg, #fcfdfb 0%, #eef0ec 100%);
-  --key-face-hover: linear-gradient(180deg, #ffffff 0%, #e4ecf2 100%);
-  --action-skirt: color-mix(in srgb, var(--moss-700) 64%, var(--pine-900));
+  --key-face: linear-gradient(180deg, var(--key-top) 0%, var(--key-foot) 100%);
+  --key-face-hover: linear-gradient(180deg, var(--key-top-hover) 0%, var(--key-foot-hover) 100%);
+  --action-skirt: color-mix(in srgb, var(--moss-700) 64%, var(--color-shade));
   --label: 600 0.72rem/1.2 var(--font-label);
 }
 
@@ -35,11 +35,11 @@ names); motion is transform/opacity only and stops under prefers-reduced-motion.
 .ui-docs-page .ui-btn-secondary {
   background: var(--key-face);
   box-shadow:
-    inset 0 0 0 2.5px rgba(255, 255, 255, 0.72),
+    inset 0 0 0 2.5px rgba(var(--rim), 0.72),
     inset 0 0 0 3.5px var(--key-dish),
     inset 0 -3px 0 rgba(28, 43, 32, 0.07),
     0 1.5px 0 var(--key-chamfer),
-    0 4px 0 var(--ink),
+    0 4px 0 var(--color-shade),
     0 11px 16px -9px rgba(16, 26, 19, 0.55);
 }
 
@@ -47,21 +47,21 @@ names); motion is transform/opacity only and stops under prefers-reduced-motion.
 .ui-masthead-links a:not(:first-child):hover {
   background: var(--key-face-hover);
   box-shadow:
-    inset 0 0 0 2.5px rgba(255, 255, 255, 0.8),
+    inset 0 0 0 2.5px rgba(var(--rim), 0.8),
     inset 0 0 0 3.5px rgba(28, 43, 32, 0.16),
     inset 0 -3px 0 rgba(28, 43, 32, 0.07),
     0 1.5px 0 var(--key-chamfer),
-    0 3px 0 var(--ink),
+    0 3px 0 var(--color-shade),
     0 8px 12px -8px rgba(16, 26, 19, 0.5);
 }
 
 .ui-btn-secondary:active,
 .ui-masthead-links a:not(:first-child):active {
   box-shadow:
-    inset 0 0 0 2.5px rgba(255, 255, 255, 0.5),
+    inset 0 0 0 2.5px rgba(var(--rim), 0.5),
     inset 0 0 0 3.5px rgba(28, 43, 32, 0.16),
     inset 0 2px 3px rgba(28, 43, 32, 0.16),
-    0 0 0 var(--ink),
+    0 0 0 var(--color-shade),
     0 2px 4px -2px rgba(16, 26, 19, 0.4);
 }
 
@@ -71,8 +71,8 @@ names); motion is transform/opacity only and stops under prefers-reduced-motion.
   background: linear-gradient(180deg, var(--moss-500) 0%, var(--color-action) 55%, var(--moss-700) 100%);
   border-color: var(--moss-700);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.22),
-    inset 0 0 0 2.5px rgba(255, 255, 255, 0.06),
+    inset 0 1.5px 0 rgba(var(--rim), 0.22),
+    inset 0 0 0 2.5px rgba(var(--rim), 0.06),
     inset 0 -3px 0 rgba(12, 22, 15, 0.3),
     0 1.5px 0 var(--moss-700),
     0 4px 0 var(--action-skirt),
@@ -82,14 +82,14 @@ names); motion is transform/opacity only and stops under prefers-reduced-motion.
 .ui-btn-primary:hover,
 .ui-masthead-links a:first-child:hover {
   background: linear-gradient(180deg, var(--moss-600) 0%, var(--moss-700) 100%);
-  border-color: var(--pine-800);
+  border-color: var(--color-line-ink);
 }
 
 .ui-btn-primary:active,
 .ui-masthead-links a:first-child:active {
   box-shadow:
     inset 0 2px 4px rgba(12, 22, 15, 0.35),
-    inset 0 0 0 2.5px rgba(255, 255, 255, 0.07),
+    inset 0 0 0 2.5px rgba(var(--rim), 0.07),
     0 0 0 var(--action-skirt),
     0 3px 6px -3px rgba(40, 64, 43, 0.5);
 }
@@ -127,7 +127,7 @@ a.ui-page-link {
   background: var(--key-face);
   border: 1.5px solid rgba(28, 43, 32, 0.3);
   box-shadow:
-    inset 0 1.5px 0 #fff,
+    inset 0 1.5px 0 rgb(var(--rim)),
     0 2px 0 rgba(28, 43, 32, 0.3),
     0 7px 10px -8px rgba(16, 26, 19, 0.5);
   transition:
@@ -141,10 +141,10 @@ a.ui-page-link {
 .ui-filter-pill:hover,
 a.ui-page-link:hover {
   background: var(--key-face-hover);
-  border-color: var(--ink);
+  border-color: var(--color-line-ink);
   box-shadow:
-    inset 0 1.5px 0 #fff,
-    0 2px 0 var(--ink),
+    inset 0 1.5px 0 rgb(var(--rim)),
+    0 2px 0 var(--color-shade),
     0 7px 10px -8px rgba(16, 26, 19, 0.5);
   transform: translateY(-1px);
 }
@@ -153,10 +153,10 @@ a.ui-page-link:hover {
 .ui-page-link.is-active {
   color: var(--color-text-inverse);
   background: linear-gradient(180deg, var(--pine-800) 0%, var(--pine-600) 100%);
-  border-color: var(--pine-900);
+  border-color: var(--color-line-ink);
   box-shadow:
     inset 0 2px 3px rgba(8, 14, 10, 0.45),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(var(--rim), 0.12),
     0 0 0 transparent;
   transform: translateY(2px);
 }
@@ -174,10 +174,10 @@ textarea.ui-input,
 select.ui-input {
   border: 1.5px solid var(--color-control-border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--color-field);
   box-shadow:
     inset 0 2px 0 rgba(28, 43, 32, 0.06),
-    0 1px 0 rgba(255, 255, 255, 0.9);
+    0 1px 0 rgba(var(--rim), 0.9);
 }
 
 .ui-input:hover {
@@ -185,7 +185,7 @@ select.ui-input {
 }
 
 .ui-input:focus {
-  border-color: var(--ink);
+  border-color: var(--color-line-ink);
   box-shadow:
     inset 0 2px 0 rgba(28, 43, 32, 0.06),
     0 0 0 4px rgba(227, 162, 39, 0.5);
@@ -235,7 +235,7 @@ select.ui-input {
   background: var(--fog-50);
   box-shadow:
     inset 0 0 0 1px var(--rule),
-    inset 0 1.5px 0 #fff;
+    inset 0 1.5px 0 rgb(var(--rim));
 }
 
 .ui-project-shot .ui-media {
@@ -247,7 +247,7 @@ select.ui-input {
   object-position: 50% 0;
   border: 0;
   border-radius: 10px;
-  background: #fff;
+  background: var(--color-field);
   box-shadow:
     0 0 0 1px rgba(28, 43, 32, 0.14),
     0 6px 14px -10px rgba(16, 26, 19, 0.6);
@@ -292,7 +292,7 @@ select.ui-input {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .ui-project-flag::after {
@@ -328,7 +328,7 @@ select.ui-input {
   padding: 4px 10px 4px 8px;
   border: 1px solid rgba(28, 43, 32, 0.24);
   border-radius: 6px;
-  background: #fff;
+  background: var(--color-field);
   color: var(--ink);
   font: 600 0.75rem/1.3 var(--font-label);
   letter-spacing: 0.02em;
@@ -354,7 +354,7 @@ select.ui-input {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--color-line-ink);
   border-radius: var(--radius-full);
   color: var(--ink);
   font-family: var(--font-display);
@@ -362,10 +362,10 @@ select.ui-input {
   text-decoration: none;
   background: var(--key-face);
   box-shadow:
-    inset 0 0 0 2.5px rgba(255, 255, 255, 0.72),
+    inset 0 0 0 2.5px rgba(var(--rim), 0.72),
     inset 0 0 0 3.5px var(--key-dish),
     0 1.5px 0 var(--key-chamfer),
-    0 3px 0 var(--ink),
+    0 3px 0 var(--color-shade),
     0 9px 12px -8px rgba(16, 26, 19, 0.5);
   transition: transform 220ms var(--press), box-shadow 160ms ease, background-color 160ms ease;
 }
@@ -376,16 +376,16 @@ select.ui-input {
   text-decoration: none;
   transform: translateY(1px);
   box-shadow:
-    inset 0 0 0 2.5px rgba(255, 255, 255, 0.8),
+    inset 0 0 0 2.5px rgba(var(--rim), 0.8),
     inset 0 0 0 3.5px rgba(28, 43, 32, 0.16),
     0 1.5px 0 var(--key-chamfer),
-    0 2px 0 var(--ink),
+    0 2px 0 var(--color-shade),
     0 7px 10px -8px rgba(16, 26, 19, 0.5);
 }
 
 .ui-project-links .ui-case-link:active {
   transform: translateY(3px);
-  box-shadow: inset 0 2px 3px rgba(28, 43, 32, 0.16), 0 0 0 var(--ink);
+  box-shadow: inset 0 2px 3px rgba(28, 43, 32, 0.16), 0 0 0 var(--color-shade);
 }
 
 @media (max-width: 700px) {
@@ -432,15 +432,15 @@ select.ui-input {
 }
 
 .ui-slideshow-arrow {
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--color-line-ink);
   border-radius: 50%;
   color: var(--ink);
   background: var(--key-face);
   box-shadow:
-    inset 0 0 0 2.5px rgba(255, 255, 255, 0.72),
+    inset 0 0 0 2.5px rgba(var(--rim), 0.72),
     inset 0 0 0 3.5px var(--key-dish),
     0 1.5px 0 var(--key-chamfer),
-    0 3px 0 var(--ink),
+    0 3px 0 var(--color-shade),
     0 9px 12px -8px rgba(16, 26, 19, 0.5);
   transition: transform 220ms var(--press), box-shadow 160ms ease, background-color 160ms ease;
 }
@@ -453,7 +453,7 @@ select.ui-input {
 
 .ui-slideshow-arrow:active {
   transform: translateY(3px);
-  box-shadow: inset 0 2px 3px rgba(28, 43, 32, 0.18), 0 0 0 var(--ink);
+  box-shadow: inset 0 2px 3px rgba(28, 43, 32, 0.18), 0 0 0 var(--color-shade);
 }
 
 .ui-slideshow-arrow svg {
@@ -476,13 +476,13 @@ select.ui-input {
   gap: 6px;
   padding: 6px 11px 5px;
   border-radius: 7px;
-  background: var(--ink);
+  background: var(--color-pine);
   color: #eef0ec;
   font: var(--label);
   letter-spacing: 0.12em;
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1px rgba(var(--rim), 0.1),
+    inset 0 1px 0 rgba(var(--rim), 0.18),
     0 2px 0 rgba(16, 26, 19, 0.38);
 }
 
@@ -575,7 +575,7 @@ select.ui-input {
 }
 
 .ui-share-back:hover {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   text-decoration-color: currentColor;
 }
 
@@ -606,7 +606,7 @@ select.ui-input {
   gap: 8px;
   min-height: 40px;
   padding: 0 14px 1px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--color-line-ink);
   border-radius: 12px;
   color: var(--ink);
   background: var(--key-face);
@@ -617,10 +617,10 @@ select.ui-input {
   text-decoration: none;
   cursor: pointer;
   box-shadow:
-    inset 0 0 0 2.5px rgba(255, 255, 255, 0.72),
+    inset 0 0 0 2.5px rgba(var(--rim), 0.72),
     inset 0 0 0 3.5px var(--key-dish),
     0 1.5px 0 var(--key-chamfer),
-    0 3px 0 var(--ink),
+    0 3px 0 var(--color-shade),
     0 9px 12px -8px rgba(16, 26, 19, 0.5);
   transition: transform 220ms var(--press), box-shadow 160ms ease, background-color 160ms ease;
 }
@@ -630,16 +630,16 @@ select.ui-input {
   background: var(--key-face-hover);
   transform: translateY(1px);
   box-shadow:
-    inset 0 0 0 2.5px rgba(255, 255, 255, 0.8),
+    inset 0 0 0 2.5px rgba(var(--rim), 0.8),
     inset 0 0 0 3.5px rgba(28, 43, 32, 0.16),
     0 1.5px 0 var(--key-chamfer),
-    0 2px 0 var(--ink),
+    0 2px 0 var(--color-shade),
     0 7px 10px -8px rgba(16, 26, 19, 0.5);
 }
 
 .ui-share-key:active {
   transform: translateY(3px);
-  box-shadow: inset 0 2px 3px rgba(28, 43, 32, 0.18), 0 0 0 var(--ink);
+  box-shadow: inset 0 2px 3px rgba(28, 43, 32, 0.18), 0 0 0 var(--color-shade);
 }
 
 .ui-share-key.is-done {
@@ -745,7 +745,7 @@ select.ui-input {
 }
 
 .ebook-aside-spec dt {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .ebook-aside-spec dd {
@@ -796,10 +796,10 @@ select.ui-input {
   border-radius: 50%;
   background: var(--key-face);
   box-shadow:
-    inset 0 0 0 1.5px var(--ink),
-    inset 0 0 0 3.5px rgba(255, 255, 255, 0.7),
+    inset 0 0 0 1.5px var(--color-shade),
+    inset 0 0 0 3.5px rgba(var(--rim), 0.7),
     inset 0 0 0 4.5px var(--key-dish),
-    0 2px 0 var(--ink);
+    0 2px 0 var(--color-shade);
 }
 
 .ui-reading-list--cards a::before {
@@ -810,7 +810,7 @@ select.ui-input {
   width: 14px;
   height: 14px;
   margin-top: -7px;
-  background: var(--ink);
+  background: var(--color-pine);
   -webkit-mask: url("../images/blueprint/arrow.svg") center / contain no-repeat;
   mask: url("../images/blueprint/arrow.svg") center / contain no-repeat;
   transition: transform 240ms var(--press);
@@ -903,7 +903,7 @@ select.ui-input {
 
 .ui-author-kicker {
   margin: 0 0 6px;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .ui-author-name {
@@ -952,7 +952,7 @@ select.ui-input {
     repeating-conic-gradient(from -1deg, var(--ink) 0 2deg, transparent 2deg 45deg),
     radial-gradient(circle at 34% 26%, #ffffff 0%, var(--stone-100) 72%);
   box-shadow:
-    0 0 0 1.5px var(--ink),
+    0 0 0 1.5px var(--color-shade),
     0 3px 0 1.5px rgba(16, 26, 19, 0.25),
     0 12px 18px -10px rgba(16, 26, 19, 0.55);
 }
@@ -996,8 +996,8 @@ select.ui-input {
   border-radius: 50%;
   background: var(--color-fog-soft);
   box-shadow:
-    0 0 0 1.5px var(--ink),
-    0 0 0 3px rgba(255, 255, 255, 0.85);
+    0 0 0 1.5px var(--color-shade),
+    0 0 0 3px rgba(var(--rim), 0.85);
 }
 
 .ui-avatar-bezel--lg {
@@ -1036,7 +1036,7 @@ select.ui-input {
 .ui-updates-grid .ui-update-avatar {
   border-radius: 50%;
   border: 3px solid var(--color-bg-card);
-  box-shadow: 0 0 0 1.5px var(--ink), 0 4px 8px -4px rgba(16, 26, 19, 0.45);
+  box-shadow: 0 0 0 1.5px var(--color-shade), 0 4px 8px -4px rgba(16, 26, 19, 0.45);
 }
 
 /* ===== CONTACT ======================================================================== */
@@ -1087,21 +1087,21 @@ select.ui-input {
   white-space: nowrap;
   box-shadow:
     inset 0 2px 4px rgba(8, 14, 10, 0.5),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-    0 1px 0 rgba(255, 255, 255, 0.9);
+    inset 0 0 0 1px rgba(var(--rim), 0.08),
+    0 1px 0 rgba(var(--rim), 0.9);
 }
 
 .ui-captcha-refresh {
   flex: none;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--color-line-ink);
   border-radius: 12px;
   color: var(--ink);
   background: var(--key-face);
   box-shadow:
-    inset 0 0 0 2.5px rgba(255, 255, 255, 0.72),
+    inset 0 0 0 2.5px rgba(var(--rim), 0.72),
     inset 0 0 0 3.5px var(--key-dish),
     0 1.5px 0 var(--key-chamfer),
-    0 3px 0 var(--ink);
+    0 3px 0 var(--color-shade);
   transition: transform 220ms var(--press), box-shadow 160ms ease, background-color 160ms ease;
 }
 
@@ -1120,7 +1120,7 @@ select.ui-input {
 
 .ui-captcha-refresh:active {
   transform: translateY(3px);
-  box-shadow: inset 0 2px 3px rgba(28, 43, 32, 0.18), 0 0 0 var(--ink);
+  box-shadow: inset 0 2px 3px rgba(28, 43, 32, 0.18), 0 0 0 var(--color-shade);
 }
 
 .ui-captcha-answer {

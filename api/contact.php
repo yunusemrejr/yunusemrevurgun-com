@@ -10,6 +10,7 @@ require_once $projectRoot . '/global.php';
 require_once $projectRoot . '/models/Contact.php';
 require_once $projectRoot . '/includes/rate_limiter.php';
 require_once $projectRoot . '/includes/double_submit_protection.php';
+require_once $projectRoot . '/includes/contact_form.php';
 
 // Set JSON header
 header('Content-Type: application/json');
@@ -30,113 +31,130 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Initialize response variables
-$success = false;
-$error = null;
+// Send one JSON answer and stop.
+function contactRespond(int $status, array $payload, ?int $retryAfter = null): void {
+    http_response_code($status);
+    if ($retryAfter !== null) {
+        header('Retry-After: ' . max(1, $retryAfter));
+    }
+    echo json_encode($payload);
+    exit;
+}
+
+// Answer 429 for an IP that has used up its attempts.
+function contactRespondRateLimited(): void {
+    $lockoutTime = RateLimiter::getLockoutTimeRemaining();
+    $minutes = ceil($lockoutTime / 60);
+    contactRespond(429, [
+        'success' => false,
+        'error' => "Too many attempts. Please wait {$minutes} minute(s) before trying again."
+    ], $lockoutTime);
+}
 
 try {
     // 1. CSRF Protection
     $csrfToken = $_POST['csrf_token'] ?? '';
     if (!CSRFProtection::validateToken($csrfToken)) {
-        http_response_code(403);
-        echo json_encode([
+        contactRespond(403, [
             'success' => false,
             'error' => 'Invalid security token. Please refresh the page and try again.'
         ]);
-        exit;
     }
     
-    // 2. Rate Limiting Protection
+    // 2. Rate Limiting Protection (cheap early check; the binding one is reserve() below)
     if (RateLimiter::isRateLimited()) {
-        $lockoutTime = RateLimiter::getLockoutTimeRemaining();
-        $minutes = ceil($lockoutTime / 60);
-        http_response_code(429);
-        echo json_encode([
-            'success' => false,
-            'error' => "Too many attempts. Please wait {$minutes} minute(s) before trying again."
-        ]);
-        exit;
+        contactRespondRateLimited();
     }
     
     // 3. Double Submit Protection
     if (!DoubleSubmitProtection::canSubmit('contact')) {
         $timeRemaining = DoubleSubmitProtection::getTimeRemaining('contact');
-        http_response_code(429);
-        echo json_encode([
+        contactRespond(429, [
             'success' => false,
             'error' => "Please wait {$timeRemaining} second(s) before submitting again."
-        ]);
-        exit;
+        ], $timeRemaining);
     }
     
     // 4. Submission ID Protection (optional additional layer)
-    $submissionId = $_POST['submission_id'] ?? '';
-    if (!empty($submissionId) && !DoubleSubmitProtection::validateSubmissionId($submissionId)) {
-        http_response_code(400);
-        echo json_encode([
+    $submissionId = contactPostString($_POST, 'submission_id');
+    if ($submissionId === null) {
+        contactRespond(422, [
+            'success' => false,
+            'error' => 'Invalid form data.',
+            'message' => 'Invalid form data.',
+            'errors' => ['submission_id' => 'Invalid value.']
+        ]);
+    }
+    if ($submissionId !== '' && !DoubleSubmitProtection::validateSubmissionId($submissionId)) {
+        contactRespond(400, [
             'success' => false,
             'error' => 'Duplicate submission detected. Please refresh the page and try again.'
         ]);
-        exit;
     }
 
-    // 5. Honeypot trap for bots
-    if (trim($_POST['website'] ?? '') !== '') {
-        echo json_encode([
+    // 5. Honeypot trap for bots (a non-string value is a bot too)
+    if (contactPostString($_POST, 'website') !== '') {
+        contactRespond(200, [
             'success' => true,
             'error' => null,
             'message' => 'Thank you for your message! I\'ll get back to you as soon as possible.'
         ]);
-        exit;
     }
 
-    // Validate and sanitize input data
-    $data = [
-        'name' => trim($_POST['name'] ?? ''),
-        'email' => trim($_POST['email'] ?? ''),
-        'subject' => trim($_POST['subject'] ?? ''),
-        'message' => trim($_POST['message'] ?? '')
-    ];
-    
-    // Basic validation
-    if (empty($data['name']) || empty($data['email']) || empty($data['subject']) || empty($data['message'])) {
-        $error = "All fields are required.";
-    } elseif (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
-        $error = "Please enter a valid email address.";
-    } elseif (mb_strlen($data['name']) < 2 || mb_strlen($data['name']) > 80) {
-        $error = "Name must be between 2 and 80 characters.";
-    } elseif (mb_strlen($data['subject']) < 3 || mb_strlen($data['subject']) > 140) {
-        $error = "Subject must be between 3 and 140 characters.";
-    } elseif (mb_strlen($data['message']) < 10 || mb_strlen($data['message']) > 2000) {
-        $error = "Message must be between 10 and 2000 characters.";
-    } elseif (preg_match('/[\r\n]/', $data['email']) || preg_match('/[\r\n]/', $data['subject'])) {
-        $error = "Invalid input detected.";
-    } else {
-        // Create Contact instance and send email
-        $contact = new Contact();
-        if ($contact->sendEmail($data)) {
-            $success = true;
-            
-            // Record successful submission for protection mechanisms
-            RateLimiter::recordAttempt();
-            DoubleSubmitProtection::recordSubmission('contact');
-        } else {
-            $error = "Failed to send message. Please try again later.";
-            
-            // Record failed attempt for rate limiting
-            RateLimiter::recordAttempt();
+    // 6. Field and CAPTCHA validation, the same function views/contact.php uses
+    $validation = validateContactSubmission($_POST);
+    $errors = $validation['fieldErrors'];
+    if ($validation['captchaError'] !== null) {
+        $errors['captcha_answer'] = $validation['captchaError'];
+    }
+    if (!empty($errors)) {
+        $first = reset($errors);
+        $payload = [
+            'success' => false,
+            'error' => $first,
+            'message' => $first,
+            'errors' => $errors,
+            // A CAPTCHA attempt uses up its challenge; the page needs the next one.
+            'captcha' => contactCaptchaBlock()
+        ];
+        contactRespond(422, $payload);
+    }
+
+    // 7. Count the attempt and check the limit in one locked step, before sending.
+    //    If the count cannot be saved, nothing is sent.
+    if (!RateLimiter::reserve()) {
+        if (RateLimiter::isRateLimited()) {
+            contactRespondRateLimited();
         }
+        error_log('Contact API: rate limit reservation could not be saved');
+        contactRespond(503, [
+            'success' => false,
+            'error' => 'The message could not be processed right now. Please try again in a moment.',
+            'message' => 'The message could not be processed right now. Please try again in a moment.',
+            'captcha' => contactCaptchaBlock()
+        ], 30);
     }
-    
-} catch (Exception $e) {
-    error_log("Contact API Error: " . $e->getMessage());
-    $error = "An error occurred while processing your message. Please try again later.";
-}
 
-// Return JSON response
-echo json_encode([
-    'success' => $success,
-    'error' => $error,
-    'message' => $success ? 'Thank you for your message! I\'ll get back to you as soon as possible.' : $error
-]);
-?>
+    // 8. Store and send
+    $contact = new Contact();
+    if (!$contact->sendEmail($validation['data'])) {
+        contactRespond(500, [
+            'success' => false,
+            'error' => 'Failed to send message. Please try again later.',
+            'message' => 'Failed to send message. Please try again later.'
+        ]);
+    }
+
+    // Record successful submission for protection mechanisms
+    DoubleSubmitProtection::recordSubmission('contact');
+    contactRespond(200, [
+        'success' => true,
+        'error' => null,
+        'message' => 'Thank you for your message! I\'ll get back to you as soon as possible.',
+        'captcha' => contactCaptchaBlock()
+    ]);
+} catch (Throwable $e) {
+    error_log("Contact API Error: " . $e->getMessage());
+    $message = 'An error occurred while processing your message. Please try again later.';
+    contactRespond(500, ['success' => false, 'error' => $message, 'message' => $message]);
+}

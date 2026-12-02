@@ -396,7 +396,7 @@ ol {
 }
 
 .ui-mobile-links a:focus-visible {
-  box-shadow: inset 2px 0 0 var(--color-text-primary);
+  box-shadow: inset 2px 0 0 var(--color-shade);
 }
 
 /* ===== MAIN CONTENT ===== */
@@ -601,7 +601,7 @@ h2 {
 }
 
 .ui-input:focus {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-accent-ink);
   outline-offset: 3px;
   background-color: var(--color-bg-card);
 }
@@ -2041,7 +2041,7 @@ textarea.ui-input {
 }
 
 .ui-case-link:hover {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 @media (max-width: 700px) {
@@ -2149,7 +2149,7 @@ textarea.ui-input {
 }
 
 .ui-rich-content a:hover {
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink-hover);
 }
 
 .ui-rich-content ul,
@@ -2298,7 +2298,7 @@ textarea.ui-input {
 }
 
 .ui-yunobot-link:hover {
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink-hover);
 }
 
 .ui-yunobot-form {
@@ -2559,7 +2559,7 @@ body.ui-landing {
 }
 
 .ui-masthead-links a:hover {
-  text-decoration-color: var(--color-accent);
+  text-decoration-color: var(--color-accent-ink);
 }
 
 .ui-masthead-figure {
@@ -2880,7 +2880,7 @@ body.ui-landing {
 
 /* Shared reading, navigation and responsive controls. */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-accent-ink);
   outline-offset: 3px;
 }
 [hidden] {
@@ -3088,7 +3088,7 @@ h2.ui-section-title {
 select option, select optgroup { background: var(--color-bg-elevated); color: var(--color-ink-body); }
 input::placeholder, textarea::placeholder { color: var(--color-text-secondary); opacity: 1; }
 .ui-input:focus-visible, .ui-collection-search input:focus-visible, select:focus-visible {
-  outline: 2px solid var(--color-accent); outline-offset: 3px;
+  outline: 2px solid var(--color-accent-ink); outline-offset: 3px;
 }
 .ui-filter-pill, .ui-page-link, .ui-eyebrow,
 .ui-feed-meta, .ui-card-meta, .ui-landing-footer-nav a { font-family: var(--font-body); }

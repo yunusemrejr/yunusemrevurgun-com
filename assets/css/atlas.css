@@ -1,0 +1,392 @@
+/* ===== ATLAS =====
+   The last core sheet. It holds what every page shares on top of the scenes: the light switch, the corrections
+   the night light needs, and motion between and inside pages. Colours come from the role tokens in
+   variables.css only, so each rule holds in dawn, day and night. Motion: 160 ms for a state, 320 ms for an
+   entrance, one easing, transform and opacity only. */
+
+:root {
+  --ease-field: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-state: 160ms;
+  --dur-enter: 320ms;
+}
+
+/* ----- The light switch: four lamps in a recessed track; the lit one is the light the page is drawn in. ----- */
+.ui-light {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg-subtle);
+}
+
+.ui-light[hidden] {
+  display: none;
+}
+
+.ui-light-lamp {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  transition: color var(--dur-state) var(--ease-field), background-color var(--dur-state) var(--ease-field);
+}
+
+.ui-light-lamp:hover {
+  color: var(--color-ink);
+  background: var(--color-bg-hover);
+}
+
+.ui-light-lamp:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.ui-light-lamp[aria-pressed="true"] {
+  color: #17201b;
+  background: var(--color-lit);
+  box-shadow: 0 0 0 1.5px var(--color-shade);
+  cursor: default;
+}
+
+.ui-navbar .ui-light {
+  margin-left: auto;
+}
+
+.ui-mobile-panel .ui-light {
+  margin-top: var(--space-6);
+}
+
+.ui-mobile-panel .ui-light-lamp {
+  width: 44px;
+  height: 44px;
+}
+
+@media (max-width: 991.98px) {
+  .ui-navbar .ui-light {
+    display: none;
+  }
+}
+
+/* ----- Night: the parts whose day colours are not roles. ----- */
+html[data-light="night"] .ui-filter-pill.is-active,
+html[data-light="night"] .ui-page-link.is-active,
+html[data-light="night"] a.ui-page-link[aria-current="page"],
+html[data-light="night"] .ui-tag.is-active,
+html[data-light="night"] .ui-view-toggle a.is-active {
+  background: var(--color-lit);
+  border-color: var(--color-shade);
+  color: #17201b;
+}
+
+html[data-light="night"] .ebook-notice {
+  background: var(--color-bg-dark);
+}
+
+html[data-light="night"] .ui-navbar-wrap {
+  border-bottom-color: var(--color-border);
+}
+
+html[data-light="night"] .ui-scene {
+  background: #1b2340;
+}
+
+/* Photographs and figures drawn for day paper keep a light mat at night, like a print under the lamp. */
+html[data-light="night"] .ui-figure-plate,
+html[data-light="night"] .ui-project-shot {
+  background: #dfe5ee;
+}
+
+/* ----- Between pages: the bar and the foot hold still, the page changes under them. ----- */
+@view-transition {
+  navigation: auto;
+}
+
+.ui-navbar-wrap {
+  view-transition-name: site-bar;
+}
+
+.ui-footer {
+  view-transition-name: site-foot;
+}
+
+::view-transition-old(root) {
+  animation: var(--dur-state) var(--ease-field) both atlas-leave;
+}
+
+::view-transition-new(root) {
+  animation: var(--dur-enter) var(--ease-field) both atlas-arrive;
+}
+
+@keyframes atlas-leave {
+  to { opacity: 0; }
+}
+
+@keyframes atlas-arrive {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+/* ----- Down a page: where you are, as a line filling along the foot of the bar. ----- */
+@supports (animation-timeline: scroll()) {
+  .ui-navbar-wrap::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px 0;
+    height: 2px;
+    background: var(--color-lit);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    animation: atlas-progress linear both;
+    animation-timeline: scroll(root block);
+    pointer-events: none;
+  }
+}
+
+@keyframes atlas-progress {
+  to { transform: scaleX(1); }
+}
+
+/* Sections rise into place as they enter the screen. */
+@supports (animation-timeline: view()) {
+  .ui-main > section,
+  .ui-main > article > section {
+    animation: atlas-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 28%;
+  }
+}
+
+@keyframes atlas-rise {
+  from { opacity: 0.001; transform: translateY(18px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  .ui-navbar-wrap::after,
+  .ui-main > section,
+  .ui-main > article > section {
+    animation: none;
+  }
+}
+
+/* ----- The record (About): open ruled sections across the sheet. Each heading stays in the margin while its
+   section passes, so a long page always says where you are. ----- */
+.ui-record {
+  max-width: none;
+  gap: 0;
+}
+
+.ui-record-section,
+.ui-record-section:first-child {
+  padding: clamp(28px, 4vw, 52px) 0;
+  border: 0;
+  border-top: 1.5px solid var(--color-line-ink);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.ui-record-heading {
+  margin-bottom: var(--space-5);
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--color-ink);
+}
+
+.ui-record-body {
+  max-width: 46rem;
+}
+
+.ui-record-lede {
+  display: grid;
+  gap: clamp(24px, 4vw, 56px);
+  max-width: none;
+}
+
+.ui-record-lede p:first-child {
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 1.1rem + 1.1vw, 2rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+.ui-record-portrait {
+  width: min(100%, 300px);
+  margin: 0;
+  rotate: 1.2deg;
+}
+
+.ui-record-portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1.5px solid var(--color-line-ink);
+  border-radius: var(--radius-lg);
+  box-shadow: 6px 8px 0 var(--color-shade);
+}
+
+.ui-record .ui-timeline {
+  gap: 0;
+}
+
+.ui-record .ui-timeline-item {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--space-5);
+  padding: var(--space-4) 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ui-record .ui-timeline-item:last-child {
+  border-bottom: 0;
+}
+
+.ui-record .ui-timeline-item::before {
+  content: none;
+}
+
+.ui-timeline-when {
+  padding-top: 3px;
+  font-family: var(--font-label);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent-ink);
+}
+
+.ui-timeline-what,
+.ui-timeline-where {
+  display: block;
+}
+
+.ui-timeline-what {
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 650;
+  line-height: 1.25;
+  color: var(--color-ink);
+}
+
+.ui-timeline-where {
+  color: var(--color-text-secondary);
+}
+
+.ui-timeline-note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.65;
+}
+
+.ui-record .ui-card-list li {
+  font-size: var(--text-base);
+}
+
+@media (min-width: 640px) {
+  .ui-card-list--pairs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(24px, 4vw, 56px);
+  }
+
+  .ui-card-list--pairs li:nth-last-child(2):nth-child(odd) {
+    border-bottom: 0;
+  }
+
+  .ui-record-lede {
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 300px);
+    align-items: start;
+  }
+}
+
+@media (min-width: 1000px) {
+  .ui-record-section,
+  .ui-record-section:first-child {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    column-gap: clamp(32px, 4vw, 64px);
+    align-items: start;
+  }
+
+  .ui-record-heading {
+    position: sticky;
+    top: calc(var(--navbar-height) + var(--ebook-notice-h, 0px) + 28px);
+    margin-bottom: 0;
+  }
+
+  .ui-card-list--threes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ui-card-list--threes li:nth-last-child(-n+3) {
+    border-bottom: 0;
+  }
+}
+
+html[data-light="night"] .ui-captcha-section {
+  border-color: var(--color-border-strong, var(--color-border));
+  background: var(--color-bg-subtle);
+}
+
+/* ----- The journal index on a wide screen: a ledger. Date, title and opening lines sit in three columns, and
+   the newest entry is set large across the head of the list. ----- */
+@media (min-width: 1000px) {
+  html[data-sheet="blog"] .ui-feed-list .ui-feed-card:not(:has(> a)),
+  html[data-sheet="blog"] .ui-feed-list .ui-feed-card > a {
+    grid-template-columns: 9.5rem minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-areas: "meta title text";
+    column-gap: clamp(24px, 3vw, 48px);
+    align-items: start;
+  }
+
+  html[data-sheet="blog"] .ui-feed-list .ui-feed-text {
+    max-width: none;
+    padding-top: 4px;
+  }
+
+  html[data-sheet="blog"] .ui-feed-list .ui-feed-card:first-child:not(:has(> a)),
+  html[data-sheet="blog"] .ui-feed-list .ui-feed-card:first-child > a {
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    grid-template-areas: "meta title" "meta text";
+    padding-block: 36px 40px;
+  }
+
+  html[data-sheet="blog"] .ui-feed-list .ui-feed-card:first-child .ui-feed-title {
+    max-width: 18ch;
+    font-size: clamp(2.25rem, 1.4rem + 2.6vw, 3.75rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  html[data-sheet="blog"] .ui-feed-list .ui-feed-card:first-child .ui-feed-text {
+    max-width: 62ch;
+    font-size: 1.125rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .ui-record .ui-timeline-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
