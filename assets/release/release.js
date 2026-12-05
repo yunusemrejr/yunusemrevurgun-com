@@ -64,7 +64,7 @@
       var glow = Math.sin(Math.PI * s.life) * card.flame;
       ctx.fillStyle = 'rgba(255,' + (176 + s.warm) + ',110,' + (glow * 0.8).toFixed(3) + ')';
       ctx.beginPath();
-      ctx.arc(x * w, y * h, s.size * (w / 560), 0, 6.2832);
+      ctx.arc(x * w, y * h, s.size * (Math.max(w, 300) / 560), 0, 6.2832);
       ctx.fill();
     });
   }

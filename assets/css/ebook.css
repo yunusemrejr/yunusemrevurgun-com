@@ -15,7 +15,7 @@
 }
 
 :root:has(.ui-navbar-wrap .rl-strip:not([hidden])) {
-  --ui-header-h: calc(var(--navbar-height) + var(--ui-release-strip-h, 54px));
+  --ui-header-h: calc(var(--navbar-height) + var(--ui-release-strip-h, 44px));
 }
 
 .ui-navbar-wrap:has(:is(.ebook-notice, .rl-strip):not([hidden])) {
@@ -27,7 +27,8 @@ body:has(.ui-navbar-wrap :is(.ebook-notice, .rl-strip):not([hidden])) :is(.ui-ma
 }
 
 .ui-release-feature {
-  margin-bottom: var(--space-8);
+  margin-block: var(--space-8);
+  scroll-margin-top: calc(var(--ui-header-h) + var(--space-4));
 }
 
 .ebook-notice {

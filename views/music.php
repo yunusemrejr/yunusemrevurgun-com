@@ -45,11 +45,6 @@ ui_render_head(
     <?php ui_render_navbar('music'); ?>
 
     <main class="ui-main" id="main-content" tabindex="-1">
-        <?php if ($release !== []): ?>
-        <div class="ui-release-feature" id="<?= htmlspecialchars($release['slug'], ENT_QUOTES) ?>">
-            <?= rl_card(['heading' => 'h2']) ?>
-        </div>
-        <?php endif; ?>
         <?php ui_render_scene_band(); ?>
         <section class="ui-section">
             <p class="ui-eyebrow">Audio</p>
@@ -172,6 +167,12 @@ ui_render_head(
                 <?php endforeach; ?>
             </div>
         </section>
+        <?php endif; ?>
+
+        <?php if ($release !== []): ?>
+        <div class="ui-section ui-release-feature" id="<?= htmlspecialchars($release['slug'], ENT_QUOTES) ?>">
+            <?= rl_card(['heading' => 'h2']) ?>
+        </div>
         <?php endif; ?>
     </main>
 

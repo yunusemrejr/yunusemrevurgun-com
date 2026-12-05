@@ -193,7 +193,8 @@ function rl_cover(string $sizes, bool $lazy): string
 
 /**
  * The release card.
- * $opts: heading (h1|h2|h3), embers (bool, the drifting sparks), lazy (bool), class (extra classes).
+ * $opts: heading (h1|h2|h3), embers (bool, the drifting sparks), lazy (bool, true unless the card opens the page),
+ * class ('rl--compact', the in-page size, unless the pop-up asks for its full poster with 'rl--pop').
  */
 function rl_card(array $opts = []): string
 {
@@ -205,6 +206,7 @@ function rl_card(array $opts = []): string
     $n++;
     $heading = in_array($opts['heading'] ?? 'h2', ['h1', 'h2', 'h3'], true) ? ($opts['heading'] ?? 'h2') : 'h2';
     $id = 'rl-title-' . $n;
+    $class = (string) ($opts['class'] ?? 'rl--compact');
     $title = (string) $release['title'];
     $lockup = (string) @file_get_contents(rl_config()['dir'] . '/lockup.svg');
 
@@ -218,9 +220,9 @@ function rl_card(array $opts = []): string
     }
 
     $status = rl_config()['status'];
-    return '<section class="rl ' . rl_e((string) ($opts['class'] ?? '')) . '" data-rl' . (($opts['embers'] ?? true) ? ' data-rl-embers' : '')
+    return '<section class="rl ' . rl_e($class) . '" data-rl' . (($opts['embers'] ?? true) ? ' data-rl-embers' : '')
         . ($status !== '' ? ' data-rl-status="' . rl_e($status) . '" data-rl-slug="' . rl_e((string) $release['slug']) . '"' : '') . ' aria-labelledby="' . $id . '">'
-        . '<div class="rl-grid"><div class="rl-art"><div class="rl-scene">' . rl_cover('(min-width: 800px) 560px, 100vw', (bool) ($opts['lazy'] ?? false))
+        . '<div class="rl-grid"><div class="rl-art"><div class="rl-scene">' . rl_cover($class === 'rl--pop' ? '(min-width: 800px) 560px, 100vw' : '240px', (bool) ($opts['lazy'] ?? true))
         . '<span class="rl-dusk" aria-hidden="true"></span><span class="rl-flare" aria-hidden="true"></span>'
         . '<canvas class="rl-sparks" aria-hidden="true"></canvas></div>'
         . '<button type="button" class="rl-play" data-rl-play data-src="' . rl_e(rl_asset('preview.mp3')) . '"'
@@ -237,7 +239,7 @@ function rl_card(array $opts = []): string
         . '</div></div></section>';
 }
 
-/** Slim banner under the site header; its button opens the pop-up from rl_dialog(). */
+/** Slim one-line banner under the site header; its button opens the pop-up from rl_dialog(). */
 function rl_strip(): string
 {
     if (!rl_active()) {
@@ -248,7 +250,8 @@ function rl_strip(): string
     return '<aside class="rl-strip" data-rl-strip data-key="' . rl_e((string) rl_release()['slug']) . '">'
         . '<button type="button" class="rl-strip-open" data-rl-open aria-haspopup="dialog">'
         . '<span class="rl-strip-art"><img src="' . rl_e(rl_asset('cover-160.webp')) . '" width="36" height="36" alt=""></span>'
-        . '<span class="rl-strip-text">' . $text . '</span>'
+        . '<span class="rl-strip-text"><span class="rl-strip-long">' . $text . '</span>'
+        . '<b class="rl-strip-short" lang="en">' . rl_e($title) . '</b></span>'
         . '<span class="rl-strip-go">' . rl_icon('play') . rl_e(rl_s('listen')) . '</span></button>'
         . '<button type="button" class="rl-strip-x" data-rl-hide aria-label="' . rl_e(rl_s('hide')) . '">' . rl_icon('close') . '</button></aside>';
 }
@@ -262,7 +265,7 @@ function rl_dialog(bool $auto = false): string
     return '<dialog class="rl-dialog" data-rl-dialog data-key="' . rl_e((string) rl_release()['slug']) . '"' . ($auto ? ' data-rl-auto' : '') . ' tabindex="-1" autofocus'
         . ' aria-label="' . rl_e((string) rl_release()['title']) . '">'
         . '<button type="button" class="rl-close" data-rl-close aria-label="' . rl_e(rl_s('close')) . '">' . rl_icon('close') . '</button>'
-        . rl_card(['heading' => 'h2', 'embers' => false, 'lazy' => true, 'class' => 'rl--pop'])
+        . rl_card(['heading' => 'h2', 'embers' => false, 'class' => 'rl--pop'])
         . '</dialog>';
 }
 
