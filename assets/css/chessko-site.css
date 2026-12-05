@@ -99,7 +99,7 @@
     grid-column: 1;
     grid-row: 1 / span 10;
     position: sticky;
-    top: calc(var(--navbar-height) + var(--ebook-notice-h, 0px) + 28px);
+    top: calc(var(--ui-header-h) + 28px);
   }
   .ck-section > :not(h2) { grid-column: 2; }
   .ck-faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-8); }
@@ -203,7 +203,7 @@ html[data-sheet="chessko"] .ck-article .ck-title {
     align-items: start;
   }
   .ck-article > .ck-head { grid-column: 1 / -1; }
-  .ck-article > .ck-toc { grid-column: 1; grid-row: 2 / span 2; position: sticky; top: calc(var(--navbar-height) + var(--ebook-notice-h, 0px) + 28px); }
+  .ck-article > .ck-toc { grid-column: 1; grid-row: 2 / span 2; position: sticky; top: calc(var(--ui-header-h) + 28px); }
   .ck-article > .ck-body, .ck-article > .ck-cta { grid-column: 2; }
 }
 .ck-toc {
@@ -234,7 +234,7 @@ html[data-sheet="chessko"] .ck-article .ck-title {
   color: var(--color-accent-ink-hover);
 }
 .ck-body section {
-  scroll-margin-top: calc(var(--navbar-height, 64px) + var(--space-4));
+  scroll-margin-top: calc(var(--ui-header-h) + var(--space-4));
 }
 .ck-body table {
   width: 100%;

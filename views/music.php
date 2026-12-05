@@ -11,15 +11,32 @@ $trackItems = array_map(
     static fn($trackRow): array => ['anchor' => 'track-' . (int)$trackRow['id'], 'item' => seo_music_recording($trackRow)],
     $tracks
 );
+$release = rl_release();
+$promoteRelease = rl_active();
 $musicMeta = ['music' => true, $trackItems !== []
     ? seo_collection_graph('Music', 'music', $trackItems)
     : ui_collection_schema('Music', 'music', array_column($tracks, 'title'), array_map(fn($item) => 'track-' . $item['id'], $tracks))];
 $musicFresh = seo_newest_stamp($tracks, ['updated_at', 'uploaded_at']);
 if ($musicFresh !== null) $musicMeta['date_modified'] = $musicFresh;
 
+if ($release !== []) {
+    $musicMeta['og_image'] = FULL_BASE_PATH . 'assets/release/cover-600.jpg';
+    $musicMeta[] = seo_script([[
+        '@type' => 'MusicRecording',
+        '@id' => FULL_BASE_PATH . 'music#' . $release['slug'],
+        'name' => $release['title'],
+        'byArtist' => ['@type' => 'MusicGroup', 'name' => $release['artist']],
+        'duration' => 'PT' . intdiv((int)$release['duration_seconds'], 60) . 'M' . ((int)$release['duration_seconds'] % 60) . 'S',
+        'datePublished' => $release['released'],
+        'sameAs' => array_values($release['links']),
+    ]]);
+}
+
 ui_render_head(
-    'Music – Audio Recordings by Yunus Emre Vurgun',
-    'Listen to audio recordings shared by Yunus Emre Vurgun, with track details and links to music platforms.',
+    $promoteRelease ? $release['title'] . ' by ' . $release['artist'] . ' | Music' : 'Music – Audio Recordings by Yunus Emre Vurgun',
+    $promoteRelease
+        ? 'Listen to ' . $release['title'] . ', the single by ' . $release['artist'] . '. Hear a 30-second preview, choose a streaming service, or browse other recordings.'
+        : 'Listen to audio recordings shared by Yunus Emre Vurgun, with track details and links to music platforms.',
     $musicMeta
 );
 ?>
@@ -28,7 +45,12 @@ ui_render_head(
     <?php ui_render_navbar('music'); ?>
 
     <main class="ui-main" id="main-content" tabindex="-1">
-    <?php ui_render_scene_band(); ?>
+        <?php if ($release !== []): ?>
+        <div class="ui-release-feature" id="<?= htmlspecialchars($release['slug'], ENT_QUOTES) ?>">
+            <?= rl_card(['heading' => 'h2']) ?>
+        </div>
+        <?php endif; ?>
+        <?php ui_render_scene_band(); ?>
         <section class="ui-section">
             <p class="ui-eyebrow">Audio</p>
             <h1 class="ui-section-title">Music</h1>

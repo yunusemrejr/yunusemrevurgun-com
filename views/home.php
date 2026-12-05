@@ -111,6 +111,11 @@ ui_render_head(
     <?php ui_render_navbar('home'); ?>
 
 <main class="ui-landing-main" id="main-content" tabindex="-1">
+<?php if (rl_active()): ?>
+<div class="ui-release-feature">
+    <?= rl_card(['heading' => 'h2']) ?>
+</div>
+<?php endif; ?>
 <!-- Front page of the record: the studio on the knoll above the fog (the light follows the clock in
      Istanbul), the name and the three ways in; then the portrait and the facts. -->
 <header class="ui-masthead" data-light="<?= ui_scene_daypart() ?>">

@@ -9,6 +9,7 @@ $projectRoot = dirname(__DIR__);
 
 require_once $projectRoot . '/config/setPath.php';
 require_once $projectRoot . '/models/Database.php';
+require_once $projectRoot . '/views/includes/ui.php';
 
 $base = rtrim(FULL_BASE_PATH, '/');
 $base = $base === '' ? 'https://yunusemrevurgun.com' : $base;
@@ -105,6 +106,15 @@ echo $link('Random Memories for Random People', "{$base}/rmrp", 'Short dated mem
 echo $link('Gallery', "{$base}/gallery", 'Visual archive by Yunus Emre Vurgun — projects, processes, and technical explorations.');
 echo $link('Travel map', "{$base}/travel", 'An interactive map of places Yunus Emre Vurgun has been, with location photos and travel statistics, starting from Istanbul.');
 echo $link('Music', "{$base}/music", 'Listen to audio recordings shared by Yunus Emre Vurgun, with track details and links to music platforms.');
+$release = rl_release();
+if ($release !== []) {
+    $stores = [];
+    foreach ($release['links'] as $store => $url) {
+        $stores[] = '[' . RL_STORES[$store][0] . '](<' . $url . '>)';
+    }
+    echo '- ' . $release['title'] . ' by ' . $release['artist'] . ' (single, released ' . $release['released'] . ')'
+        . ($stores !== [] ? ': ' . implode(', ', $stores) : '.') . "\n";
+}
 echo $link('Videos', "{$base}/videos", 'Videos by Yunus Emre Vurgun: direct uploads plus YouTube and Odysee clips.');
 echo $link('Post-Code', "{$base}/post-code", 'Computing, mathematics and software foundations for the post-code era.');
 echo $link('Science Corner', "{$base}/science-corner", 'Physics, mathematics and computer science notes and biographies.');

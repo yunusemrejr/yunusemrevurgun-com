@@ -493,11 +493,45 @@
     });
   }
 
+  function initReleaseSpotlight() {
+    const strip = q('.ui-navbar-wrap [data-rl-strip]');
+    const root = document.documentElement;
+    if (strip && typeof ResizeObserver === 'function') {
+      new ResizeObserver(() => {
+        root.style.setProperty('--ui-release-strip-h', `${strip.offsetHeight}px`);
+      }).observe(strip);
+    }
+
+    const dialog = q('[data-rl-dialog]');
+    if (!dialog) return;
+    dialog.addEventListener('beforetoggle', (event) => {
+      if (event.newState !== 'open') return;
+      const otherOverlay = q('dialog[open], .ui-mobile-menu.is-open, .ui-x-popup.is-open, .ui-travel-modal.is-open, .ui-travel-lightbox[aria-hidden="false"]');
+      if (!otherOverlay) return;
+      event.preventDefault();
+
+      // The shared kit marks the attempt as seen and locks scrolling after
+      // showModal(), even when the browser cancels the open. Undo both.
+      const seenKey = `rl:${dialog.dataset.key}:popup`;
+      let seenBefore;
+      try { seenBefore = localStorage.getItem(seenKey); } catch {}
+      queueMicrotask(() => {
+        if (dialog.open) return;
+        root.classList.remove('rl-locked');
+        try {
+          if (seenBefore === null) localStorage.removeItem(seenKey);
+          else if (seenBefore !== undefined) localStorage.setItem(seenKey, seenBefore);
+        } catch {}
+      });
+    });
+  }
+
   function init() {
     initPortfolioFilters();
     initYunobotArchitectureModal();
     initYunobotTerminal();
     initXPopup();
+    initReleaseSpotlight();
   }
 
   if (document.readyState === "loading") {

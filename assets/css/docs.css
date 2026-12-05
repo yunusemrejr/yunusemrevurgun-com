@@ -32,7 +32,7 @@
     grid-column: 1;
     grid-row: 2 / 6;
     position: sticky;
-    top: calc(var(--navbar-height) + var(--ebook-notice-h, 0px) + 28px);
+    top: calc(var(--ui-header-h) + 28px);
   }
   .dx-page article > .dx-body { grid-row: 4; }
   .dx-page article > .dx-section { grid-row: 5; }
@@ -203,7 +203,7 @@
   max-width: 72ch;
 }
 .dx-body section {
-  scroll-margin-top: calc(var(--navbar-height, 64px) + var(--space-4));
+  scroll-margin-top: calc(var(--ui-header-h) + var(--space-4));
 }
 .dx-body h2,
 .dx-section h2 {

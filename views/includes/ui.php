@@ -7,6 +7,24 @@ require_once __DIR__ . '/icons.php';
 require_once __DIR__ . '/figure.php';
 require_once __DIR__ . '/seo.php';
 require_once __DIR__ . '/scene.php';
+require_once __DIR__ . '/release_spot.php';
+
+rl_config([
+    'data' => dirname(__DIR__, 2) . '/content/release-spotlight.json',
+    'dir' => dirname(__DIR__, 2) . '/assets/release',
+    'url' => '/assets/release',
+    'status' => '/api/release-status.php',
+]);
+
+if (!function_exists('ui_release_promos')) {
+    function ui_release_promos(string $path): bool
+    {
+        return http_response_code() < 400
+            && !preg_match('~^admin(?:/|$)~i', $path)
+            && !in_array(strtolower($path), ['yunobot', 'gemmaclaim', 'chessko', 'jelloshop'], true)
+            && rl_active();
+    }
+}
 
 if (!function_exists('ui_render_head')) {
     function ui_render_head(string $title, string $description, array $extraMeta = []): void
@@ -221,6 +239,7 @@ if (!function_exists('ui_render_head')) {
     <?php foreach ($coreCss as $href): ?>
     <link rel="stylesheet" href="<?= $href ?>">
     <?php endforeach; ?>
+    <?= ui_release_promos($sheetPath) || $sheetKey === 'music' ? rl_head() : '' ?>
     <?php if (isset($extraMeta['yunobot']) && $extraMeta['yunobot']): ?>
     <link rel="stylesheet" href="<?= FULL_BASE_PATH ?>assets/css/yunobot.css?v=<?= filemtime(__DIR__ . '/../../assets/css/yunobot.css') ?>">
     <?php endif; ?>
@@ -385,7 +404,12 @@ if (!function_exists('ui_render_navbar')) {
         ?>
 <a class="ui-skip-link" href="#main-content">Skip to content</a>
 <header class="ui-navbar-wrap">
-    <?php ui_render_ebook_notice(); ?>
+    <?php $releasePromos = ui_release_promos($requestPath); ?>
+    <?php if (!$releasePromos): ?>
+        <?php ui_render_ebook_notice(); ?>
+    <?php elseif (!in_array($requestPath, ['home', 'music'], true)): ?>
+        <?= rl_strip() ?>
+    <?php endif; ?>
     <nav class="ui-navbar" aria-label="Main">
         <div class="ui-nav-left">
             <a class="ui-wordmark" href="<?= FULL_BASE_PATH ?>" aria-label="Yemre — home">
@@ -434,6 +458,7 @@ if (!function_exists('ui_render_navbar')) {
         <?php ui_render_light_switch(); ?>
     </div>
 </div>
+<?= $releasePromos ? rl_dialog(true) : '' ?>
 <?php
     }
 }

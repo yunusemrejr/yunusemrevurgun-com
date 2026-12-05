@@ -162,6 +162,10 @@ class Sitemap {
             'music' => $this->latestModifiedTolerant('SELECT MAX(COALESCE(updated_at, uploaded_at)) FROM music_tracks WHERE is_archived = 0'),
             'videos' => $this->latestModifiedTolerant('SELECT MAX(COALESCE(updated_at, uploaded_at)) FROM videos WHERE is_archived = 0'),
         ];
+        if (is_file(dirname(__DIR__) . '/content/release-spotlight.json')
+            && ($latest['music'] === null || strtotime($latest['music']) < strtotime('2026-12-05'))) {
+            $latest['music'] = '2026-12-05';
+        }
         $musicFilms = require dirname(__DIR__) . '/content/music-videos.php';
         $shortFilms = require dirname(__DIR__) . '/content/films.php';
         foreach (array_merge($shortFilms, $musicFilms) as $film) {

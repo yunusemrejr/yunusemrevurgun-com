@@ -6,7 +6,7 @@ if (php_sapi_name() === 'cli-server') {
     $path = rawurldecode((string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
     $file = __DIR__ . $path;
     // Secrets, logs and databases never go out statically; dev/ scripts stay reachable.
-    if (preg_match('#^/(?:\.env|\.git|config/|models/|includes/|middleware/|router/)|(?:^|/)\.env[^/]*$|(?:^|/)(?:error_log\.txt|rate_limit_storage\.json[^/]*)$|\.(?:sqlite3?(?:-(?:wal|shm|journal))?|log|jsonl)$#i', $path)) {
+    if (preg_match('#^/(?:\.env|\.git|config/|content/|models/|includes/|middleware/|router/)|(?:^|/)\.env[^/]*$|(?:^|/)(?:error_log\.txt|rate_limit_storage\.json[^/]*)$|\.(?:sqlite3?(?:-(?:wal|shm|journal))?|log|jsonl)$#i', $path)) {
         http_response_code(403);
         return;
     }
