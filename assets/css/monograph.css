@@ -1,0 +1,686 @@
+/* ==========================================================================
+   YUNUS EMRE VURGUN — "ARCHITECTURAL MONOGRAPH" POLISH LAYER
+   Loaded right before atelier-ornaments.css in the core bundle.
+   Tokens only (variables.css): adapts seamlessly to Dawn, Day, and Night.
+   ========================================================================== */
+
+/* ===== 1. EDITORIAL DISPLAY TYPOGRAPHY & TABULAR NUMERALS =============== */
+h1,
+h2,
+.ui-section-title,
+.ui-hero-title,
+.ui-brand-name,
+.ui-page-title {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 45, "WONK" 0;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+time,
+table,
+th,
+td,
+.ui-stat-num,
+.ui-travel-stat,
+.ui-travel-stat-value,
+.ui-feed-meta,
+.ui-album-count,
+.ui-search-count,
+.ui-footer-hour,
+.ui-footer-coords,
+.ui-reading-date,
+.ui-update-date {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== 2. ARCHITECTURAL MONOGRAPH BUTTONS ================================= */
+.ui-btn,
+.ui-btn-primary,
+.ui-btn-secondary,
+.ui-per-apply,
+.ui-project-links .ui-case-link,
+.ui-masthead-links a {
+  border-radius: 6px;
+  border: 1px solid var(--color-border-strong);
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 1px 3px rgba(17, 33, 25, 0.07);
+  transition:
+    transform var(--dur-state, 160ms) var(--ease-field, ease),
+    box-shadow var(--dur-state, 160ms) var(--ease-field, ease),
+    background-color var(--dur-state, 160ms) var(--ease-field, ease),
+    border-color var(--dur-state, 160ms) var(--ease-field, ease),
+    color var(--dur-state, 160ms) var(--ease-field, ease);
+}
+
+.ui-btn-primary,
+.ui-masthead-links a:first-child {
+  background: var(--color-action);
+  border-color: var(--color-action);
+  color: var(--color-text-inverse);
+}
+
+.ui-btn-secondary,
+.ui-per-apply,
+.ui-project-links .ui-case-link,
+.ui-masthead-links a:not(:first-child) {
+  background: var(--color-bg-card);
+  border-color: var(--color-border-strong);
+  color: var(--color-text-primary);
+}
+
+html[data-light="night"] .ui-btn-secondary,
+html[data-light="night"] .ui-per-apply,
+html[data-light="night"] .ui-project-links .ui-case-link,
+html[data-light="night"] .ui-masthead-links a:not(:first-child) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 1px 3px rgba(4, 6, 14, 0.32);
+}
+
+@media (hover: hover) {
+  .ui-btn:hover,
+  .ui-btn-primary:hover,
+  .ui-btn-secondary:hover,
+  .ui-per-apply:hover,
+  .ui-project-links .ui-case-link:hover,
+  .ui-masthead-links a:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 6px 18px rgba(17, 33, 25, 0.12);
+  }
+
+  .ui-btn-primary:hover,
+  .ui-masthead-links a:first-child:hover {
+    background: var(--color-action-hover);
+    border-color: var(--color-action-hover);
+    color: var(--color-text-inverse);
+  }
+
+  .ui-btn-secondary:hover,
+  .ui-per-apply:hover,
+  .ui-project-links .ui-case-link:hover,
+  .ui-masthead-links a:not(:first-child):hover {
+    background: var(--color-bg-elevated);
+    border-color: var(--color-line-ink);
+    color: var(--color-text-primary);
+  }
+}
+
+.ui-btn:active,
+.ui-btn-primary:active,
+.ui-btn-secondary:active,
+.ui-per-apply:active,
+.ui-project-links .ui-case-link:active,
+.ui-masthead-links a:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 2px rgba(17, 33, 25, 0.14),
+    0 1px 2px rgba(17, 33, 25, 0.06);
+}
+
+.ui-btn:focus-visible,
+.ui-btn-primary:focus-visible,
+.ui-btn-secondary:focus-visible,
+.ui-per-apply:focus-visible,
+.ui-project-links .ui-case-link:focus-visible,
+.ui-masthead-links a:focus-visible {
+  outline: 2px solid var(--color-lit);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse), (max-width: 768px) {
+  .ui-btn,
+  .ui-btn-primary,
+  .ui-btn-secondary,
+  .ui-per-apply,
+  .ui-project-links .ui-case-link,
+  .ui-masthead-links a {
+    min-height: 44px;
+  }
+}
+
+/* ===== 3. ARCHITECTURAL INDEX-TABS (TAGS, FILTERS, CHIPS) ================= */
+.ui-tag,
+.ui-filter-pill,
+.ui-chip,
+.ui-tech-tag,
+a.ui-page-link,
+html[data-sheet="portfolio"] .ui-tech-tag {
+  border-radius: 4px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+  color: var(--color-text-secondary);
+  font-family: var(--font-label);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: none;
+  transition:
+    background-color var(--dur-state, 160ms) var(--ease-field, ease),
+    border-color var(--dur-state, 160ms) var(--ease-field, ease),
+    color var(--dur-state, 160ms) var(--ease-field, ease),
+    transform var(--dur-state, 160ms) var(--ease-field, ease);
+}
+
+.ui-tag:hover,
+.ui-filter-pill:hover,
+.ui-chip:hover,
+a.ui-page-link:hover {
+  background: var(--color-bg-elevated);
+  border-color: var(--color-border-strong);
+  color: var(--color-text-primary);
+  transform: none;
+}
+
+.ui-tag.is-active,
+.ui-filter-pill.is-active,
+.ui-filter-pill[aria-pressed="true"],
+.ui-chip.is-active,
+a.ui-page-link.is-active,
+a.ui-page-link[aria-current="page"],
+html[data-light="night"] .ui-tag.is-active,
+html[data-light="night"] .ui-filter-pill.is-active,
+html[data-light="night"] a.ui-page-link.is-active,
+html[data-light="night"] a.ui-page-link[aria-current="page"] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  border-bottom: 2px solid var(--color-lit);
+  color: var(--color-text-inverse);
+  box-shadow: none;
+  transform: none;
+}
+
+.ui-tag:focus-visible,
+.ui-filter-pill:focus-visible,
+.ui-chip:focus-visible,
+a.ui-page-link:focus-visible {
+  outline: 2px solid var(--color-lit);
+  outline-offset: 2px;
+}
+
+/* ===== 4. SCENE BAND TITLE CARD (VELLUM PLATE) ============================ */
+.ui-scene-band {
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+.ui-scene-band + .ui-section,
+.ui-hero-card,
+.ui-intro-card {
+  background: color-mix(in srgb, var(--color-bg-card) 96%, transparent);
+  border: 1px solid var(--color-border-strong);
+  border-top: 2px solid var(--color-lit);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 16px 40px rgba(17, 33, 25, 0.09),
+    0 2px 6px rgba(17, 33, 25, 0.04);
+}
+
+html[data-light="night"] .ui-scene-band + .ui-section,
+html[data-light="night"] .ui-hero-card,
+html[data-light="night"] .ui-intro-card {
+  background: color-mix(in srgb, var(--color-bg-card) 94%, transparent);
+  border-color: var(--color-border-strong);
+  border-top: 2px solid var(--color-lit);
+  box-shadow:
+    0 20px 44px rgba(4, 6, 14, 0.48),
+    0 2px 8px rgba(4, 6, 14, 0.28);
+}
+
+/* ===== 5. HEADER & LIGHT SWITCHER POLISH ================================== */
+.ui-navbar-wrap {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ui-nav-link.is-active::after,
+.ui-nav-link-more.is-active::after {
+  height: 2px;
+  bottom: 3px;
+  border-radius: 1px;
+  background: var(--color-lit);
+  box-shadow: none;
+}
+
+.ui-light {
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-subtle);
+}
+
+.ui-light-lamp {
+  color: var(--color-text-tertiary);
+}
+
+.ui-light-lamp:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-hover);
+}
+
+.ui-light-lamp[aria-pressed="true"] {
+  background: var(--color-lit);
+  color: var(--pine-900);
+  box-shadow: 0 1px 2px rgba(17, 33, 25, 0.16);
+}
+
+.ui-light-lamp:focus-visible {
+  outline: 2px solid var(--color-lit);
+  outline-offset: 2px;
+}
+
+/* ===== 6. VISIBLE BREADCRUMBS ============================================= */
+.ui-breadcrumbs {
+  margin: 0 0 var(--space-5);
+  min-width: 0;
+}
+
+.ui-breadcrumbs-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-label);
+  font-size: var(--text-xs);
+  letter-spacing: 0.03em;
+  color: var(--color-text-tertiary);
+}
+
+.ui-breadcrumbs-list li {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ui-breadcrumbs-list li + li::before {
+  content: "/";
+  margin-right: 0.5rem;
+  color: var(--color-border-strong);
+  font-weight: 400;
+}
+
+.ui-breadcrumbs-list a {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color var(--dur-state, 160ms) var(--ease-field, ease);
+}
+
+.ui-breadcrumbs-list a:hover {
+  color: var(--color-accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ui-breadcrumbs-list a:focus-visible {
+  outline: 2px solid var(--color-lit);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.ui-breadcrumbs-list [aria-current="page"] {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+/* ===== 7. FOOTER COLOPHON POLISH ========================================== */
+.ui-footer {
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.ui-footer-hour,
+.ui-footer-coords {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+  letter-spacing: 0.05em;
+  color: var(--color-fog-soft-text);
+}
+
+.ui-footer .ui-atelier-shuffle {
+  border-color: rgba(247, 248, 246, 0.24);
+  background: rgba(247, 248, 246, 0.06);
+  color: var(--color-stone-text);
+  border-radius: 4px;
+}
+
+.ui-footer .ui-atelier-shuffle:hover {
+  border-color: var(--color-lit);
+  background: rgba(247, 248, 246, 0.14);
+  color: var(--color-text-inverse);
+}
+
+.ui-footer .ui-atelier-shuffle:focus-visible {
+  outline: 2px solid var(--color-lit);
+  outline-offset: 2px;
+}
+
+/* ===== 8. CUSTOM SELECTS & INPUT FOCUS RINGS ============================== */
+select,
+.ui-select,
+.music-video-tools select,
+#uiRmrpPerPage {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 40px;
+  padding: 0.45rem 2.25rem 0.45rem 0.85rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  background-color: var(--color-bg-card);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 1.75L6 6.25L10.5 1.75' stroke='%2334493a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 12px 8px;
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: max(16px, var(--text-sm));
+  line-height: 1.3;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-state, 160ms) var(--ease-field, ease),
+    box-shadow var(--dur-state, 160ms) var(--ease-field, ease);
+}
+
+html[data-light="night"] select,
+html[data-light="night"] .ui-select,
+html[data-light="night"] .music-video-tools select,
+html[data-light="night"] #uiRmrpPerPage {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 1.75L6 6.25L10.5 1.75' stroke='%23c9d0e3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+@media (pointer: coarse), (max-width: 768px) {
+  select,
+  .ui-select,
+  .music-video-tools select,
+  #uiRmrpPerPage {
+    min-height: 44px;
+  }
+}
+
+.ui-input:focus,
+.ui-textarea:focus,
+.ui-select:focus,
+.ui-form input:focus,
+.ui-form textarea:focus,
+select:focus,
+input[type="search"]:focus {
+  border-color: var(--color-accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-lit-soft);
+}
+
+/* ===== 9. PAGE ELEVATIONS & MOBILE 360px/375px SAFETY ===================== */
+
+/* /comedy: framed cards and 1-col full-width on <= 640px */
+html[data-sheet="comedy"] .comedy-social-card {
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-card);
+  margin-bottom: var(--space-3);
+  transition:
+    transform var(--dur-state, 160ms) var(--ease-field, ease),
+    border-color var(--dur-state, 160ms) var(--ease-field, ease),
+    box-shadow var(--dur-state, 160ms) var(--ease-field, ease);
+}
+
+@media (hover: hover) {
+  html[data-sheet="comedy"] .comedy-social-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-border-strong);
+    box-shadow: 0 8px 20px rgba(17, 33, 25, 0.08);
+  }
+}
+
+html[data-sheet="comedy"] .comedy-memes > * {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-bg-card);
+}
+
+@media (max-width: 640px) {
+  html[data-sheet="comedy"] .comedy-memes,
+  html[data-sheet="comedy"] .comedy-socials {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  html[data-sheet="comedy"] .comedy-social-card {
+    width: 100%;
+    margin-bottom: 0;
+  }
+}
+
+/* /travel: tabular stat ledger, framed Leaflet map plate, tidy gazetteer */
+html[data-sheet="travel"] .ui-travel-stats-strip {
+  border-top: 1px solid var(--color-border-strong);
+  border-bottom: 1px solid var(--color-border-strong);
+  padding: var(--space-4) 0;
+  gap: var(--space-4);
+}
+
+html[data-sheet="travel"] .ui-travel-stat {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-sheet="travel"] .ui-travel-stat:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+html[data-sheet="travel"] .ui-map-view-container {
+  border-radius: 8px;
+  border: 1px solid var(--color-border-strong);
+  box-shadow: 0 10px 28px rgba(17, 33, 25, 0.08);
+  overflow: hidden;
+}
+
+html[data-sheet="travel"] .atlas-places ul {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 760px) {
+  html[data-sheet="travel"] .atlas-places ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* /videos & /music: framed screening/listening plates & responsive embeds */
+html[data-sheet="videos"] .music-video-player,
+html[data-sheet="videos"] .ui-video-embed-container {
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--color-bg-card);
+}
+
+html[data-sheet="videos"] .ui-video-card {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg-card);
+}
+
+html[data-sheet="videos"] .music-video-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+html[data-sheet="music"] .ui-music-track,
+html[data-sheet="music"] .ui-music-link-card {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-bg-card);
+  margin-bottom: var(--space-2);
+}
+
+html[data-sheet="music"] .ui-music-player {
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  background: var(--color-bg-card);
+}
+
+/* /gallery: museum-grade plate framing + centered empty monograph plate */
+html[data-sheet="gallery"] .atlas-gallery-grid a {
+  border: 1px solid var(--color-border-strong);
+  border-radius: 4px;
+  padding: 6px;
+  background: var(--color-bg-card);
+  box-shadow: 0 4px 14px rgba(17, 33, 25, 0.06);
+}
+
+html[data-sheet="gallery"] .atlas-gallery-grid img {
+  border-radius: 2px;
+}
+
+html[data-sheet="gallery"] .ui-empty-plate {
+  max-width: 34rem;
+  margin: var(--space-8) auto;
+  padding: clamp(24px, 4vw, 40px);
+  text-align: center;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-strong);
+  border-top: 2px solid var(--color-lit);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(17, 33, 25, 0.07);
+}
+
+/* /portfolio & /downloads: 4:3 framed thumbnails, uniform alignment & button rows */
+html[data-sheet="portfolio"] .ui-project-shot,
+html[data-sheet="downloads"] .ui-download-media {
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--color-bg-subtle);
+}
+
+html[data-sheet="portfolio"] .ui-project-card,
+html[data-sheet="downloads"] .ui-download-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+html[data-sheet="portfolio"] .ui-project-body,
+html[data-sheet="downloads"] .ui-download-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+html[data-sheet="portfolio"] .ui-project-links,
+html[data-sheet="downloads"] .ui-download-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-4);
+}
+
+/* /contact, /more, /rmrp, /slop: breathing room & mobile 360px/375px zero-overflow */
+html:is([data-sheet="contact"], [data-sheet="more"], [data-sheet="rmrp"], [data-sheet="slop"]) .ui-main {
+  overflow-x: clip;
+}
+
+html:is([data-sheet="contact"], [data-sheet="more"], [data-sheet="rmrp"], [data-sheet="slop"]) .ui-section > *,
+html[data-sheet="contact"] .ui-contact-grid > *,
+html[data-sheet="more"] .ui-more-grid > *,
+html[data-sheet="rmrp"] .ui-rmrp-grid > *,
+html[data-sheet="slop"] .ui-feed-card > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+html[data-sheet="contact"] .ui-contact-grid {
+  padding-block: var(--space-4);
+}
+
+html[data-sheet="rmrp"] .ui-rmrp-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  html[data-sheet="contact"] .ui-contact-grid,
+  html[data-sheet="more"] .ui-more-grid,
+  html[data-sheet="rmrp"] .ui-rmrp-grid,
+  html[data-sheet="slop"] .ui-feed-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html[data-sheet="contact"] .ui-captcha-answer {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  html[data-sheet="rmrp"] .ui-rmrp-per {
+    width: 100%;
+  }
+}
+
+/* Night mode: harmonize white-ground anatomy figure cards & plates */
+html[data-light="night"] .ui-figure-card,
+html[data-light="night"] .ui-figure-frame,
+html[data-light="night"] .ui-figure,
+html[data-light="night"] .ui-figure-plate {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  padding: var(--space-3);
+  box-shadow: 0 8px 24px rgba(4, 6, 14, 0.36);
+}
+
+html[data-light="night"] .ui-figure-card img,
+html[data-light="night"] .ui-figure-frame img,
+html[data-light="night"] .ui-figure img,
+html[data-light="night"] .ui-figure-plate img {
+  border-radius: 4px;
+  filter: brightness(0.92) contrast(1.04);
+}
+
+/* Portrait & record frame polish (soften legacy hard ink shadows) */
+.ui-record-portrait img {
+  border: 1px solid var(--color-border-strong);
+  box-shadow: 0 14px 32px rgba(17, 33, 25, 0.14), 0 2px 6px rgba(17, 33, 25, 0.06);
+}
+
+html[data-light="night"] .ui-record-portrait img {
+  box-shadow: 0 16px 38px rgba(4, 6, 14, 0.45), 0 2px 6px rgba(4, 6, 14, 0.24);
+}
+
+/* Comedy page consistent left alignment */
+html[data-sheet="comedy"] .ui-section-title,
+html[data-sheet="comedy"] .ui-main h2 {
+  text-align: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-btn,
+  .ui-btn-primary,
+  .ui-btn-secondary,
+  .ui-per-apply,
+  .ui-tag,
+  .ui-filter-pill,
+  .ui-chip,
+  .comedy-social-card {
+    transition: none;
+  }
+}

@@ -13,16 +13,30 @@ if (!isset($GLOBALS['current_rmrp'])) {
 
 $memory = $GLOBALS['current_rmrp'];
 
-$title = seo_title((string) ($memory['title'] ?? 'Memory'), ' — Yunus Emre Vurgun');
+$memoryTitle = (string) ($memory['title'] ?? 'Memory');
+$title = seo_title($memoryTitle, ' — Yunus Emre Vurgun');
 $plainText = RichText::plainText($memory['description'] ?? '');
-$description = seo_description($plainText, 155);
+$mTopic = vis_classify($memoryTitle . ' ' . $plainText);
+$memoryStamp = strtotime($memory['memory_date'] ?? $memory['created_at'] ?? 'now');
+// Descriptions used to come from the body alone, so memories sharing an opening
+// paragraph got identical meta descriptions. Leading with the title (then topic,
+// date and, if still short, the id) makes every /rmrp/<id> description unique.
+$descriptionSource = trim($memoryTitle . ' — ' . $plainText);
+if (mb_strlen($descriptionSource) < 60) {
+    $descriptionSource .= ' · ' . vis_topic_label($mTopic) . ' · ' . date('F j, Y', $memoryStamp);
+}
+if (mb_strlen($descriptionSource) < 60) {
+    $descriptionSource .= ' · Memory #' . (int) ($memory['id'] ?? 0);
+}
+$description = seo_description($descriptionSource, 155);
+$wordCount = str_word_count($plainText);
+$readingTime = max(1, (int) ceil($wordCount / 200));
 $memoryUrl = rtrim(FULL_BASE_PATH, '/') . '/rmrp/' . (int) ($memory['id'] ?? 0);
-$published = date('c', strtotime($memory['memory_date'] ?? $memory['created_at'] ?? 'now'));
+$published = date('c', $memoryStamp);
 $modified = date('c', strtotime($memory['updated_at'] ?? $memory['created_at'] ?? 'now'));
 // Stable social-share image (social platforms don't render the site's SVGs).
 $ogImage = FULL_BASE_PATH . 'assets/images/og-image.png';
-// Auto-added extras: topic, cover art, figures, neighbours and related reads.
-$mTopic = vis_classify(($memory['title'] ?? '') . ' ' . $plainText);
+// Auto-added extras: cover art, figures, neighbours and related reads.
 $figures = vis_key_numbers($plainText, 4);
 $minutes = vis_reading_minutes($plainText);
 $words = str_word_count($plainText);
@@ -52,10 +66,12 @@ $schema = [
     'description' => (string) mb_substr($plainText, 0, 220),
     'datePublished' => $published,
     'dateModified' => $modified,
-    'inLanguage' => 'en',
+    'inLanguage' => 'en-US',
+    'wordCount' => $wordCount,
+    'timeRequired' => 'PT' . $readingTime . 'M',
     // Author is the site owner (required for Article rich results); no
     // author/pfp UI on the page itself, unlike the Updates log.
-    'author' => ['@type' => 'Person', 'name' => 'Yunus Emre Vurgun', 'url' => rtrim(FULL_BASE_PATH, '/') . '/about'],
+    'author' => ['@type' => 'Person', '@id' => rtrim(FULL_BASE_PATH, '/') . '/#person', 'name' => 'Yunus Emre Vurgun', 'url' => rtrim(FULL_BASE_PATH, '/') . '/about'],
     'publisher' => ['@type' => 'Person', 'name' => 'Yunus Emre Vurgun', 'url' => rtrim(FULL_BASE_PATH, '/') . '/about'],
     'image' => $ogImage,
     'mainEntityOfPage' => $memoryUrl,
@@ -94,6 +110,7 @@ ui_render_head($title, $description, $pageMeta);
     <?php ui_render_navbar('Journal'); ?>
 
     <main class="ui-main" id="main-content" tabindex="-1">
+        <?php if (function_exists('ui_render_breadcrumbs')) { ui_render_breadcrumbs([['label' => 'Home', 'url' => '/'], ['label' => 'Random Memories', 'url' => '/rmrp'], ['label' => $memory['title'], 'url' => null]]); } ?>
         <article class="ui-rmrp-article">
             <nav class="ui-rmrp-crumbs" aria-label="Breadcrumb">
                 <a href="<?= FULL_BASE_PATH ?>rmrp">← All memories</a>

@@ -1,6 +1,6 @@
 <?php
 /**
- * The site's icon set: one 24 px grid, 1.7 px ink outlines, round joins. Each glyph is a small drawn
+ * The site's icon set: one 24 px grid, 1.5 px ink outlines, round joins. Each glyph is a small drawn
  * object (a drawer cabinet, a bound notebook, a tea glass) rather than a line symbol: the body is a
  * flat fog-light fill (`.ic-f`) and one working or lit part is filled in birch gold (`.ic-a`), so the
  * marks sit in the same cel-shaded ink language as the illustrations. They replace the Unicode
@@ -13,7 +13,7 @@
 if (!function_exists('ui_icon_paths')) {
     function ui_icon_paths(): array
     {
-        return [
+        return array_map(static fn (string $paths): string => '<g stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' . $paths . '</g>', [
             // Project archive: a drawer cabinet with a gold label slot
             'archive' => '<rect class="ic-f" x="3.6" y="4.3" width="16.8" height="15.6" rx="1.9"/><path d="M3.8 11.9h16.4"/><rect class="ic-a" x="8.9" y="6.9" width="6.2" height="2.6" rx=".8"/><path d="M10.4 15.9h3.2"/><path d="M7.4 19.9v1.5M16.6 19.9v1.5"/>',
             // Journal: a bound notebook with its gold elastic band
@@ -48,9 +48,17 @@ if (!function_exists('ui_icon_paths')) {
             'book' => '<rect class="ic-f" x="4.8" y="3.6" width="14.4" height="16.8" rx="1.8"/><path d="M7.6 3.8v16.4"/><path d="M9.9 8.4h3.6M9.9 11.4h2.6"/><path class="ic-a" d="M15.1 3.5h2.2v19.2l-1.1-1.4-1.1 1.4z"/>',
             // Home: a roof over a gold door
             'home' => '<rect class="ic-f" x="5.9" y="10.8" width="12.2" height="9.6" rx="1.3"/><path d="M4 11.8 12 4.3l8 7.5"/><rect class="ic-a" x="9.8" y="14.4" width="4.4" height="6"/>',
+            'compass' => '<circle class="ic-f" cx="12" cy="12" r="8.5"/><path class="ic-a" d="m15.5 8.5-2 5-5 2 2-5z"/>',
+            'video' => '<rect class="ic-f" x="3" y="6" width="13" height="12" rx="2"/><path class="ic-a" d="m16 10 5-3v10l-5-3z"/>',
+            'music' => '<path d="M10 17V6l8-2v11"/><ellipse class="ic-f" cx="7.5" cy="17.5" rx="2.5" ry="1.5"/><ellipse class="ic-a" cx="15.5" cy="15.5" rx="2.5" ry="1.5"/><path d="m10 9 8-2"/>',
+            'globe' => '<circle class="ic-f" cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 3-4 6-4 9s1 6 4 9M12 3c3 3 4 6 4 9s-1 6-4 9"/><circle class="ic-a" cx="16.5" cy="7.5" r="1.5"/>',
+            'mail' => '<rect class="ic-f" x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/><path class="ic-a" d="m9.5 11 2.5 2 2.5-2"/>',
+            'shuffle' => '<path d="M4 7h2c5 0 7 10 12 10h2M17 14l3 3-3 3M4 17h2c2 0 3.5-1.5 5-3.5M13 9.5C14.5 8 16 7 18 7h2M17 4l3 3-3 3"/><circle class="ic-a" cx="5" cy="7" r="1"/>',
+            'spark' => '<path class="ic-a" d="M12 3c.8 5 2 6.2 7 7-5 .8-6.2 2-7 7-.8-5-2-6.2-7-7 5-.8 6.2-2 7-7z"/><path d="M19 16v4M17 18h4"/>',
+            'chevron' => '<path class="ic-a" d="m9 5 7 7-7 7"/>',
             // Everything else: a 2x2 module grid with one lit cell
             'grid' => '<rect class="ic-f" x="3.8" y="3.8" width="7.2" height="7.2" rx="1.5"/><rect class="ic-f" x="13" y="3.8" width="7.2" height="7.2" rx="1.5"/><rect class="ic-f" x="3.8" y="13" width="7.2" height="7.2" rx="1.5"/><rect class="ic-a" x="13" y="13" width="7.2" height="7.2" rx="1.5"/>',
-        ];
+        ]);
     }
 }
 
@@ -62,6 +70,6 @@ if (!function_exists('ui_icon')) {
             return '';
         }
         $class = trim('ui-icon ' . preg_replace('/[^a-z0-9 _-]/i', '', $class));
-        return '<svg class="' . $class . '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' . $icons[$name] . '</svg>';
+        return '<svg class="' . $class . '" viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $icons[$name] . '</svg>';
     }
 }

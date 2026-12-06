@@ -58,11 +58,17 @@ if ($posts) {
     ]);
 }
 
-ui_render_head(
-    'Blog' . ($currentPage > 1 ? ' (Page ' . $currentPage . ')' : '') . ': Long-Form Notes on AI and Software Architecture',
-    'Long-form notes by Yunus Emre Vurgun (Yemre) on AI capability trends, model releases, free internet access, software architecture and post-code engineering.',
-    $pageMeta
-);
+$blogPageContext = $currentPage > 1 ? 'Page ' . $currentPage . ' of ' . $totalPages : '';
+// The page number goes first, before any descriptive tail: seo_title() would otherwise
+// spend the 60-character budget on the tagline and cut "Page 2 of 5" off the end.
+$blogTitle = $blogPageContext !== ''
+    ? seo_title('Blog — ' . $blogPageContext, ' | Yunus Emre Vurgun')
+    : seo_title('Blog: Long-Form Notes on AI and Software Architecture');
+$blogDescription = 'Long-form notes by Yunus Emre Vurgun (Yemre) on AI capability trends, model releases, free internet access, software architecture and post-code engineering.';
+if ($blogPageContext !== '') {
+    $blogDescription = seo_description($blogDescription . ' ' . $blogPageContext . '.', 155);
+}
+ui_render_head($blogTitle, $blogDescription, $pageMeta);
 ?>
 <body>
 <div class="ui-page">

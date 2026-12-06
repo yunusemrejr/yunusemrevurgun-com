@@ -76,8 +76,10 @@ if ($currentPage === 1 && ($updatesFresh = seo_newest_stamp($allUpdates, ['updat
     $pageMeta['date_modified'] = $updatesFresh;
 }
 
-$title = 'Updates — Journal by Yunus Emre Vurgun';
+$pageContext = $currentPage > 1 ? 'Page ' . $currentPage . ' of ' . $totalPages : '';
+$title = 'Updates — Journal by Yunus Emre Vurgun' . ($pageContext !== '' ? ' — ' . $pageContext : '');
 $description = 'Fresh notes and rapid changes by Yunus Emre Vurgun — ' . $totalUpdates . ' timestamped entries, searchable, with an RSS feed at /updates.xml.';
+if ($pageContext !== '') $description = seo_description($description . ' ' . $pageContext . '.', 155);
 
 ui_render_head($title, $description, $pageMeta);
 ?>

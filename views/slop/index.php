@@ -17,11 +17,28 @@ $sectionUrl = rtrim(FULL_BASE_PATH, '/') . '/slop';
 $modules = array_map(fn($item) => ['title' => $item['title'] ?? 'Untitled', 'anchor' => 'slop-' . $item['slug']], $list);
 $schemaItems = [];
 foreach (array_values($list) as $index => $item) {
+    $itemUrl = $sectionUrl . '/' . rawurlencode($item['slug']);
+    // The ListItem keeps the page URL; the item typed as a CreativeWork carries the
+    // facts each slop page states (title, description, creation date, author).
+    $work = [
+        '@type' => 'CreativeWork',
+        '@id' => $itemUrl . '#work',
+        'name' => $item['title'] ?? 'Untitled',
+        'url' => $itemUrl,
+        'author' => ['@id' => rtrim(FULL_BASE_PATH, '/') . '/#person'],
+    ];
+    $workDescription = trim((string)($item['description'] ?? ''));
+    if ($workDescription !== '') $work['description'] = $workDescription;
+    if (!empty($item['created_at'])) {
+        $workCreated = strtotime((string)$item['created_at']);
+        if ($workCreated !== false) $work['dateCreated'] = date('c', $workCreated);
+    }
     $schemaItems[] = [
         '@type' => 'ListItem',
         'position' => $index + 1,
-        'name' => $item['title'] ?? 'Untitled',
-        'url' => $sectionUrl . '/' . rawurlencode($item['slug']),
+        'name' => $work['name'],
+        'url' => $itemUrl,
+        'item' => $work,
     ];
 }
 $schema = '<script type="application/ld+json">' . json_encode(['@context' => 'https://schema.org', '@graph' => [

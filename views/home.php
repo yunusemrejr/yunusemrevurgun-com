@@ -69,6 +69,7 @@ $homeSchema = [
                 'industrial automation',
                 'full-stack web development',
                 'computational intelligence',
+                'C++', 'WebAssembly', 'PHP', 'Python',
             ],
             'sameAs' => array_values(array_filter(array_map(
                 fn($s) => !empty($s['url']) ? $s['url'] : null,
@@ -130,7 +131,7 @@ ui_render_head(
     <figure class="ui-intro-portrait">
         <picture>
             <source type="image/webp" srcset="<?= $portraitV('portrait-738.webp') ?>">
-            <img src="<?= $portraitV('portrait-738.jpg') ?>" width="738" height="1107" decoding="async" loading="lazy"
+            <img src="<?= $portraitV('portrait-738.jpg') ?>" width="738" height="1107" decoding="async" loading="eager" fetchpriority="high"
                  alt="Yunus Emre Vurgun standing on a gravel verge in a grey hoodie, jeans and a white cap, in front of a dark stand of pines with one birch turned gold above them, under an overcast sky.">
         </picture>
         <figcaption>The pine stand and the gold birch the studio scene is drawn from.</figcaption>
@@ -215,19 +216,23 @@ ui_render_head(
     <section class="ui-section">
         <h2 class="ui-brief-title">Projects you can run</h2>
         <div class="ui-more-grid">
-            <a class="ui-more-card ui-more-card--plain" href="<?= FULL_BASE_PATH ?>chessko">
+            <a class="ui-more-card" href="<?= FULL_BASE_PATH ?>chessko">
+                <span class="ui-more-icon" aria-hidden="true"><?= ui_icon('pawn') ?></span>
                 <h3 class="ui-more-title">Chessko</h3>
                 <p class="ui-more-desc">Chess against Stockfish 19 compiled to WebAssembly, or a home-grown engine that wobbles on purpose. Seven levels, no sign-up.</p>
             </a>
-            <a class="ui-more-card ui-more-card--plain" href="<?= FULL_BASE_PATH ?>gemmaclaim">
+            <a class="ui-more-card" href="<?= FULL_BASE_PATH ?>gemmaclaim">
+                <span class="ui-more-icon" aria-hidden="true"><?= ui_icon('split') ?></span>
                 <h3 class="ui-more-title">Claim Splitter</h3>
                 <p class="ui-more-desc">Paste a claim and a 270M-parameter model, running in your browser, lists its premises and hidden assumptions.</p>
             </a>
-            <a class="ui-more-card ui-more-card--plain" href="<?= FULL_BASE_PATH ?>jelloshop">
+            <a class="ui-more-card" href="<?= FULL_BASE_PATH ?>jelloshop">
+                <span class="ui-more-icon" aria-hidden="true"><?= ui_icon('mug') ?></span>
                 <h3 class="ui-more-title">Jello Shop</h3>
                 <p class="ui-more-desc">A calm coffee-shop game with a cat whose behaviour comes from a 1,194-weight neural network.</p>
             </a>
-            <a class="ui-more-card ui-more-card--plain" href="<?= FULL_BASE_PATH ?>downloads">
+            <a class="ui-more-card" href="<?= FULL_BASE_PATH ?>downloads">
+                <span class="ui-more-icon" aria-hidden="true"><?= ui_icon('download') ?></span>
                 <h3 class="ui-more-title">Open-source downloads</h3>
                 <p class="ui-more-desc">Eight Linux games, tools and coding agents, each with its requirements, how to run it and a GitHub link.</p>
             </a>

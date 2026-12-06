@@ -14,8 +14,14 @@ $light = is_string($choice) && in_array($choice, ['dawn', 'day', 'night'], true)
   <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
   <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/commissioner-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <?php if (is_file(__DIR__ . '/assets/css/core.bundle.min.css')): ?>
+  <link rel="stylesheet" href="/assets/css/core.bundle.min.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/core.bundle.min.css') ?>">
+  <?php else: ?>
   <link rel="stylesheet" href="/assets/css/variables.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/variables.css') ?>">
   <link rel="stylesheet" href="/assets/css/atlas.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/atlas.css') ?>">
+  <?php endif; ?>
 </head>
 <body class="ui-static-error">
   <main>

@@ -123,8 +123,10 @@ if ($currentPage === 1 && ($rmrpFresh = seo_newest_stamp($allMemories, ['updated
     $pageMeta['date_modified'] = $rmrpFresh;
 }
 
-$title = 'Random Memories for Random People — Yunus Emre Vurgun';
+$pageContext = $currentPage > 1 ? 'Page ' . $currentPage . ' of ' . $totalPages : '';
+$title = 'Random Memories for Random People — Yunus Emre Vurgun' . ($pageContext !== '' ? ' — ' . $pageContext : '');
 $description = 'Fragments, fleeting thoughts, and small moments worth keeping — ' . $grandTotal . ' random memories by Yunus Emre Vurgun, with an RSS feed at /rmrp.xml.';
+if ($pageContext !== '') $description = seo_description($description . ' ' . $pageContext . '.', 155);
 
 ui_render_head($title, $description, $pageMeta);
 ?>

@@ -17,6 +17,16 @@ $plainText = seo_plain((string)($post['content'] ?? ''));
 $wordCount = str_word_count($plainText);
 $readingTime = max(1, (int)ceil($wordCount / 200));
 $description = !empty($post['meta_description']) ? $post['meta_description'] : seo_description($plainText, 155);
+// Real post metadata, not site-wide constants: these drive both the OG tags and JSON-LD.
+$postKeywords = array_values(array_filter(array_map(
+    static fn($v) => trim((string)$v),
+    array_merge(
+        preg_split('/\s*,\s*/u', (string)($post['meta_keywords'] ?? '')) ?: [],
+        preg_split('/\s*,\s*/u', (string)($post['tags'] ?? '')) ?: []
+    )
+)));
+$postSection = trim((string)($post['category'] ?? ($post['articleSection'] ?? '')));
+if ($postSection === '') $postSection = 'Software Engineering';
 $publishedDate = date('c', strtotime($post['created_at'] ?? 'now'));
 $modifiedDate = date('c', strtotime($post['updated_at'] ?? $post['created_at'] ?? 'now'));
 $postUrl = rtrim(FULL_BASE_PATH, '/') . '/blog/' . rawurlencode($slug);
@@ -34,8 +44,9 @@ $extraMeta = [
     '<meta property="article:published_time" content="' . $publishedDate . '">',
     '<meta property="article:modified_time" content="' . $modifiedDate . '">',
     '<meta property="article:author" content="' . FULL_BASE_PATH . 'about">',
-    '<meta property="article:section" content="Technology">',
-    '<meta property="article:tag" content="software development">',
+    '<meta property="article:section" content="' . htmlspecialchars($postSection, ENT_QUOTES) . '">',
+    ...array_map(static fn(string $tag): string =>
+        '<meta property="article:tag" content="' . htmlspecialchars($tag, ENT_QUOTES) . '">', $postKeywords),
     '<meta name="twitter:card" content="summary_large_image">',
     '<meta name="twitter:url" content="' . htmlspecialchars($postUrl) . '">',
     '<meta name="twitter:title" content="' . htmlspecialchars($title, ENT_QUOTES) . '">',
@@ -63,18 +74,25 @@ $extraMeta = [
         'dateModified' => $modifiedDate,
         'author' => [
             '@type' => 'Person',
+            '@id' => rtrim(FULL_BASE_PATH, '/') . '/#person',
             'name' => 'Yunus Emre Vurgun',
-            'url' => FULL_BASE_PATH . 'about',
+            'url' => rtrim(FULL_BASE_PATH, '/') . '/about',
             'sameAs' => array_values(array_filter(array_map(
                 fn($s) => !empty($s['url']) ? $s['url'] : null,
                 (new Socials())->getActiveLinks()
             ))),
         ],
         'publisher' => [
-            '@type' => 'Person',
+            '@type' => 'Organization',
             'name' => 'Yunus Emre Vurgun',
-            'url' => FULL_BASE_PATH . 'about',
+            'url' => 'https://yunusemrevurgun.com/',
+            'logo' => [
+                '@type' => 'ImageObject',
+                'url' => 'https://yunusemrevurgun.com/assets/images/brand/pwa-icon-512.png',
+            ],
         ],
+        'keywords' => $postKeywords !== [] ? implode(', ', $postKeywords) : $postSection,
+        'articleSection' => $postSection,
         'wordCount' => $wordCount,
         'timeRequired' => 'PT' . $readingTime . 'M',
         'articleBody' => mb_substr($plainText, 0, 2000),
@@ -82,17 +100,14 @@ $extraMeta = [
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . '</script>',
 ];
 
-ui_render_head(
-    $title . ' | Yemre',
-    $description,
-    $extraMeta
-);
+ui_render_head(seo_title($title, ' | Yemre'), $description, $extraMeta);
 ?>
 <body class="ui-reading-post">
 <div class="ui-page">
     <?php ui_render_navbar('Journal'); ?>
 
     <main class="ui-main" id="main-content" tabindex="-1">
+        <?php if (function_exists('ui_render_breadcrumbs')) { ui_render_breadcrumbs([['label' => 'Home', 'url' => '/'], ['label' => 'Blog', 'url' => '/blog'], ['label' => $post['title'], 'url' => null]]); } ?>
         <section class="ui-section">
             <p class="ui-eyebrow">Journal</p>
             <h1 class="ui-section-title"><?= htmlspecialchars($post['title']) ?></h1>

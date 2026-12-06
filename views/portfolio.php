@@ -21,7 +21,7 @@ require_once __DIR__ . '/includes/collection.php';
 $projectItems = [];
 foreach ($projects as $projectRow) {
     $work = [
-        '@type' => 'CreativeWork',
+        '@type' => in_array((string)($projectRow['category'] ?? ''), ['AI/ML', 'Web Development'], true) ? 'SoftwareApplication' : 'CreativeWork',
         'name' => (string)$projectRow['title'],
         'author' => ['@id' => rtrim(FULL_BASE_PATH, '/') . '/#person'],
         'inLanguage' => 'en-US',
@@ -36,13 +36,13 @@ foreach ($projects as $projectRow) {
     if ($sameAs !== []) $work['sameAs'] = $sameAs;
     $projectItems[] = ['anchor' => 'project-' . (int)$projectRow['id'], 'item' => $work];
 }
-$portfolioMeta = $projectItems !== [] ? [seo_collection_graph('Portfolio', 'portfolio', $projectItems)] : [];
+$portfolioMeta = [seo_collection_graph('Portfolio', 'portfolio', $projectItems)];
 $portfolioFresh = seo_newest_stamp($projects, ['updated_at', 'created_at']);
 if ($portfolioFresh !== null) $portfolioMeta['date_modified'] = $portfolioFresh;
 
 ui_render_head(
     'Software Developer Portfolio – AI/ML, OT and Web Projects',
-    'Project archive by Yunus Emre Vurgun (Yemre): AI/ML, operational technology, industrial automation and web projects, each with the technologies it uses.',
+    'Explore Yunus Emre Vurgun’s projects in AI/ML, operational technology, industrial automation and web development.',
     $portfolioMeta
 );
 ?>
@@ -100,7 +100,7 @@ ui_render_head(
                         <article id="project-<?= (int)$project['id'] ?>" class="ui-project-card" data-year="<?= htmlspecialchars($year) ?>" data-featured="<?= $isFeatured ?>" data-tags="<?= htmlspecialchars($tagsRaw) ?>" data-category="<?= htmlspecialchars($project['category'] ?? '') ?>">
                             <?php if ($image !== ''): ?>
                                 <div class="ui-project-shot<?= $shotFit ?>">
-                                    <img class="ui-media" loading="lazy" decoding="async" src="<?= FULL_BASE_PATH . htmlspecialchars($image) . ($isFranok ? '?v=9e346749' : '') ?>"<?= ui_image_size_attrs($image) ?> alt="<?= htmlspecialchars($project['title']) ?>">
+                                    <img class="ui-media" loading="lazy" decoding="async" src="<?= FULL_BASE_PATH . htmlspecialchars($image) . ($isFranok ? '?v=9e346749' : '') ?>"<?= ui_image_size_attrs($image) ?> alt="<?= htmlspecialchars('Screenshot of ' . $project['title'] . ' — ' . (!empty($project['category']) ? $project['category'] : 'project'), ENT_QUOTES) ?>">
                                 </div>
                             <?php endif; ?>
                             <div class="ui-project-body">

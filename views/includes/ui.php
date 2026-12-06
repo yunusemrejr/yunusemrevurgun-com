@@ -48,8 +48,12 @@ if (!function_exists('ui_render_head')) {
         // is requested once.
         $cssHref = static fn(string $file): string => FULL_BASE_PATH . 'assets/css/' . $file . '?v=' . filemtime(__DIR__ . '/../../assets/css/' . $file);
         $fontHref = static fn(string $file): string => FULL_BASE_PATH . 'assets/fonts/' . $file;
-        $coreCss = array_map($cssHref, ['variables.css', 'ui-rebuild.css', 'ebook.css', 'field.css', 'blueprint.css', 'detail.css', 'scenery.css', 'atlas.css']);
-        $coreFonts = array_map($fontHref, ['bricolage-latin.woff2', 'atkinson-next-latin.woff2']);
+        $coreCss = is_file(__DIR__ . '/../../assets/css/core.bundle.min.css')
+            ? [$cssHref('core.bundle.min.css')]
+            : array_map($cssHref, ['variables.css', 'ui-rebuild.css', 'ebook.css', 'field.css', 'blueprint.css', 'detail.css', 'scenery.css', 'atlas.css']);
+        $fontFiles = is_file(__DIR__ . '/../../assets/fonts/fraunces-latin.woff2') && is_file(__DIR__ . '/../../assets/fonts/commissioner-latin.woff2')
+            ? ['fraunces-latin.woff2', 'commissioner-latin.woff2'] : ['bricolage-latin.woff2', 'atkinson-next-latin.woff2'];
+        $coreFonts = array_map($fontHref, $fontFiles);
         $lcpImage = is_array($extraMeta['lcp_image'] ?? null) ? $extraMeta['lcp_image'] : null;
         // The first path segment names the "sheet" (about, portfolio, yunobot ...). It rides on <html>
         // so the drafting layer can key a rule to one page without every view adding a body class.
@@ -140,6 +144,7 @@ if (!function_exists('ui_render_head')) {
         ? $extraMeta['og_image']
         : FULL_BASE_PATH . 'assets/images/og-image.png?v=' . (@filemtime($ogImageFile) ?: '1');
     $defaultOgTitle = htmlspecialchars($title, ENT_QUOTES);
+    $ogImageAlt = htmlspecialchars(is_string($extraMeta['og_image_alt'] ?? null) && $extraMeta['og_image_alt'] !== '' ? $extraMeta['og_image_alt'] : $title, ENT_QUOTES);
     $defaultOgDesc = htmlspecialchars($description, ENT_QUOTES);
     // Declaring the raster's real size lets platforms reserve preview space in one
     // pass. Measured, not assumed: omitted when the file is remote or unreadable.
@@ -166,7 +171,7 @@ if (!function_exists('ui_render_head')) {
     <meta property="og:description" content="<?= $defaultOgDesc ?>">
     <meta property="og:image" content="<?= htmlspecialchars($defaultOgImage) ?>">
     <?= $ogImageSize . "\n" ?>
-    <meta property="og:image:alt" content="<?= is_string($extraMeta['og_image'] ?? null) && $extraMeta['og_image'] !== '' ? $defaultOgTitle : 'Yunus Emre Vurgun, software developer and IT specialist, photographed in front of a pine stand with one gold birch' ?>">
+    <meta property="og:image:alt" content="<?= $ogImageAlt ?>">
     <meta property="og:site_name" content="Yunus Emre Vurgun">
     <meta name="author" content="Yunus Emre Vurgun">
     <meta name="twitter:card" content="summary_large_image">
@@ -174,6 +179,7 @@ if (!function_exists('ui_render_head')) {
     <meta name="twitter:title" content="<?= $defaultOgTitle ?>">
     <meta name="twitter:description" content="<?= $defaultOgDesc ?>">
     <meta name="twitter:image" content="<?= htmlspecialchars($defaultOgImage) ?>">
+    <meta name="twitter:image:alt" content="<?= $ogImageAlt ?>">
     <?php
     // Identity corroboration, derived from the same socials table the footer
     // renders: rel="me" lets Mastodon/Fediverse verify this domain belongs to
@@ -272,7 +278,7 @@ if (!function_exists('ui_render_head')) {
     <?php endif; ?>
     <?php foreach ($extraMeta as $key => $value):
         if (!is_int($key) && !is_string($key)) continue;
-        if (is_string($key) && in_array($key, ['yunobot', 'gemmaclaim', 'chessko', 'jelloshop', 'music', 'downloads', 'docs', 'hero', 'og_image', 'og_type', 'robots', 'canonical', 'lcp_image', 'date_modified'], true)) continue;
+        if (is_string($key) && in_array($key, ['yunobot', 'gemmaclaim', 'chessko', 'jelloshop', 'music', 'downloads', 'docs', 'hero', 'og_image', 'og_image_alt', 'og_type', 'robots', 'canonical', 'lcp_image', 'date_modified'], true)) continue;
         if (!empty($value) && is_string($value)) {
             // Defaults above already own these tags; page-specific article data remains.
             if (preg_match('/<meta (?:name|property)="(?:author|description|keywords|og:(?:type|url|title|description|image)|twitter:(?:card|url|title|description|image))"/', $value)) continue;
@@ -285,7 +291,7 @@ if (!function_exists('ui_render_head')) {
         if (is_string($value) && str_contains($value, 'BreadcrumbList')) { $ownCrumbs = true; break; }
     }
     $autoCrumbs = null;
-    if (!$ownCrumbs && !$isFacetRequest && http_response_code() < 400 && $normalizedPath !== '/' && !str_starts_with($normalizedPath, '/search')) {
+    if (!$ownCrumbs && !preg_match('/\bnoindex\b/i', $robots) && !$isFacetRequest && http_response_code() < 400 && $normalizedPath !== '/') {
         $autoCrumbs = seo_auto_breadcrumbs($normalizedPath, $title);
         if ($autoCrumbs) $autoCrumbs['@id'] = $canonical . '#breadcrumb';
     }
@@ -296,7 +302,7 @@ if (!function_exists('ui_render_head')) {
     // FAQPage...) keep theirs as the single page entity — never two.
     $ownPageNode = false;
     foreach ($extraMeta as $value) {
-        if (is_string($value) && preg_match('/"@type"\s*:\s*"(?:WebPage|CollectionPage|ProfilePage|FAQPage|AboutPage|ContactPage|SearchResultsPage|ItemPage)"/', $value)) { $ownPageNode = true; break; }
+        if (is_string($value) && preg_match('/"@type"\s*:\s*"(?:WebPage|CollectionPage|ProfilePage|FAQPage|AboutPage|ContactPage|SearchResultsPage|ItemPage|BlogPosting)"/', $value)) { $ownPageNode = true; break; }
     }
     $graphNodes = [];
     if ($autoCrumbs) $graphNodes[] = $autoCrumbs;
@@ -327,6 +333,25 @@ if (!function_exists('ui_render_head')) {
     ?>
 </head>
 <?php
+    }
+}
+
+if (!function_exists('ui_render_breadcrumbs')) {
+    function ui_render_breadcrumbs(array $items): void
+    {
+        if ($items === []) return;
+        echo '<nav class="ui-breadcrumbs" aria-label="Breadcrumb"><ol class="ui-breadcrumbs-list">';
+        $last = count($items) - 1;
+        foreach (array_values($items) as $i => $item) {
+            $label = htmlspecialchars((string)($item['label'] ?? ''), ENT_QUOTES, 'UTF-8');
+            $url = $item['url'] ?? null;
+            echo '<li>';
+            if ($i === $last) echo '<span aria-current="page">' . $label . '</span>';
+            elseif (is_string($url) && $url !== '') echo '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '">' . $label . '</a>';
+            else echo '<span>' . $label . '</span>';
+            echo '</li>';
+        }
+        echo '</ol></nav>';
     }
 }
 
@@ -555,7 +580,7 @@ if (!function_exists('ui_render_footer')) {
         <div>
             <p class="ui-footer-name">Yunus Emre Vurgun</p>
             <p class="ui-footer-tag">Software developer &amp; IT specialist in Istanbul — AI/ML systems and operational technology.</p>
-            <p class="ui-footer-heading ui-footer-hour">Istanbul <time data-istanbul-clock><?= (new DateTimeImmutable('now', new DateTimeZone('Europe/Istanbul')))->format('H:i') ?></time> · <?= ui_scene_daypart() ?> light</p>
+            <p class="ui-footer-heading ui-footer-hour">Istanbul <time data-istanbul-clock><?= (new DateTimeImmutable('now', new DateTimeZone('Europe/Istanbul')))->format('H:i') ?></time> · <?= ui_scene_daypart() ?> light · 41.0082° N · 28.9784° E <button type="button" class="ui-atelier-shuffle" data-atelier-shuffle aria-label="Shuffle decorative plate" title="Shuffle decorative plate"><span class="ui-atelier-plate" data-atelier-plate>Atelier plate</span></button></p>
             <p class="ui-footer-copy">© <?= date('Y') ?> Yunus Emre Vurgun. All rights reserved.</p>
         </div>
         <nav aria-label="Site sections">

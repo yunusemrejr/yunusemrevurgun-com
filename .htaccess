@@ -142,6 +142,9 @@ RewriteCond %{QUERY_STRING} (^|&)v=[0-9]+(&|$)
 RewriteCond %{REQUEST_FILENAME} -f
 RewriteRule ^assets/.+\.(?:css|js|mjs|wasm|webp|png|jpe?g|gif|svg|ico|json)$ - [E=YEV_VERSIONED_ASSET:1]
 
+# Redirect stale public copies to canonical root endpoints.
+RewriteRule ^public/(sitemap.*\.xml|robots\.txt)$ /$1 [R=301,L]
+
 # Route app requests
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

@@ -16,6 +16,7 @@ $aboutSchema = [
             'inLanguage' => 'en-US',
             'mainEntity' => [
                 '@type' => 'Person',
+                '@id' => rtrim(FULL_BASE_PATH, '/') . '/#person',
                 'name' => 'Yunus Emre Vurgun',
                 'givenName' => 'Yunus Emre',
                 'familyName' => 'Vurgun',
@@ -37,7 +38,7 @@ $aboutSchema = [
 
 ui_render_head(
     'About Yunus Emre Vurgun — Software Developer & IT Specialist',
-    'About Yunus Emre Vurgun (Yemre, YEV, yunusemrejr) — software developer and IT specialist in Istanbul, building AI/ML systems and operational technology.',
+    'Yunus Emre Vurgun (Yemre) is an Istanbul software developer and IT specialist building AI/ML systems and operational technology.',
     ['<script type="application/ld+json">' . json_encode($aboutSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . '</script>']
 );
 ?>

@@ -22,7 +22,7 @@ Labels use --font-label (Bricolage Grotesque).
   --rule-strong: rgba(28, 43, 32, 0.34);
   --press: cubic-bezier(0.25, 1.2, 0.5, 1);
   --ridge-h: 76px;
-  --key-shadow: 0 4px 0 var(--ink);
+  --key-shadow: 0 4px 12px rgba(17, 33, 25, 0.08);
 }
 
 /* Anchors (skip link, doc sections, #project-ID) must clear the fixed header, which is taller
@@ -69,7 +69,7 @@ html {
   box-shadow:
     inset 0 1.5px 0 rgb(var(--rim)),
     inset 0 -2px 0 rgba(28, 43, 32, 0.09),
-    0 3px 0 var(--color-shade),
+    0 4px 12px rgba(17, 33, 25, 0.08),
     0 8px 12px -8px rgba(16, 26, 19, 0.5);
 }
 

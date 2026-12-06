@@ -14,6 +14,8 @@ $update = $GLOBALS['current_update'];
 $title = seo_title((string) ($update['title'] ?? 'Update'), ' — Yunus Emre Vurgun');
 $plainText = RichText::plainText($update['description'] ?? '');
 $description = seo_description($plainText, 155);
+$wordCount = str_word_count($plainText);
+$readingTime = max(1, (int) ceil($wordCount / 200));
 $updateUrl = rtrim(FULL_BASE_PATH, '/') . '/updates/' . (int) ($update['id'] ?? 0);
 $published = date('c', strtotime($update['update_date'] ?? $update['created_at'] ?? 'now'));
 $modified = date('c', strtotime($update['updated_at'] ?? $update['created_at'] ?? 'now'));
@@ -29,8 +31,10 @@ $schema = [
     'description' => (string) mb_substr($plainText, 0, 220),
     'datePublished' => $published,
     'dateModified' => $modified,
-    'inLanguage' => 'en',
-    'author' => ['@type' => 'Person', 'name' => 'Yunus Emre Vurgun', 'url' => rtrim(FULL_BASE_PATH, '/') . '/about'],
+    'inLanguage' => 'en-US',
+    'wordCount' => $wordCount,
+    'timeRequired' => 'PT' . $readingTime . 'M',
+    'author' => ['@type' => 'Person', '@id' => rtrim(FULL_BASE_PATH, '/') . '/#person', 'name' => 'Yunus Emre Vurgun', 'url' => rtrim(FULL_BASE_PATH, '/') . '/about'],
     'publisher' => ['@type' => 'Person', 'name' => 'Yunus Emre Vurgun', 'url' => rtrim(FULL_BASE_PATH, '/') . '/about'],
     'image' => $ogImage,
     'mainEntityOfPage' => $updateUrl,
@@ -67,6 +71,7 @@ ui_render_head($title, $description, $pageMeta);
     <?php ui_render_navbar('Journal'); ?>
 
     <main class="ui-main" id="main-content" tabindex="-1">
+        <?php if (function_exists('ui_render_breadcrumbs')) { ui_render_breadcrumbs([['label' => 'Home', 'url' => '/'], ['label' => 'Updates', 'url' => '/updates'], ['label' => $update['title'], 'url' => null]]); } ?>
         <section class="ui-section">
             <?php
             $updateStamp = strtotime($update['update_date'] ?? $update['created_at'] ?? 'now');

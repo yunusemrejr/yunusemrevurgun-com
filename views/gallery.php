@@ -46,6 +46,51 @@ $galleryMeta = $galleryItems !== [] ? [seo_collection_graph('Gallery', 'gallery'
 $galleryFresh = seo_newest_stamp($galleryImages, ['uploaded_at']);
 if ($galleryFresh !== null) $galleryMeta['date_modified'] = $galleryFresh;
 
+// The set itself as a schema.org ImageGallery: one node per visible album (or the single grid),
+// each carrying its photos' metadata, so image search reads the photos as one gallery with an
+// owner instead of loose images that happen to share a URL.
+$galleryUrl = rtrim(FULL_BASE_PATH, '/') . '/gallery';
+$buildImageGallery = static function (string $name, ?string $description, array $set, string $fragment) use ($galleryUrl): array {
+    $media = [];
+    foreach ($set as $image) {
+        if (empty($image['filename'])) continue;
+        $media[] = seo_image_object(
+            'uploads/gallery/' . ltrim((string)$image['filename'], '/'),
+            (string)($image['title'] ?? ''),
+            isset($image['uploaded_at']) ? (string)$image['uploaded_at'] : null
+        );
+    }
+    $node = [
+        '@type' => 'ImageGallery',
+        '@id' => $galleryUrl . '#' . $fragment,
+        'url' => $galleryUrl . '#' . $fragment,
+        'name' => $name,
+        'isPartOf' => ['@id' => $galleryUrl . '#webpage'],
+        'author' => ['@id' => rtrim(FULL_BASE_PATH, '/') . '/#person'],
+    ];
+    $description = trim((string)$description);
+    if ($description !== '') $node['description'] = $description;
+    if ($media !== []) $node['image'] = $media;
+    return $node;
+};
+$imageGalleryNodes = [];
+if ($useSingleGrid) {
+    if ($galleryItems !== []) $imageGalleryNodes[] = $buildImageGallery('Gallery', null, $images, 'gallery');
+} else {
+    foreach (array_values($albumData) as $albumIndex => $album) {
+        if ((int)($album['image_count'] ?? 0) < 1) continue;
+        $albumName = trim((string)($album['name'] ?? ''));
+        if ($albumName === '') $albumName = 'Gallery';
+        $imageGalleryNodes[] = $buildImageGallery(
+            $albumName,
+            (string)($album['description'] ?? ''),
+            (array)($album['images'] ?? []),
+            'album-' . ($albumIndex + 1) . '-' . trim((string)preg_replace('/[^a-z0-9]+/', '-', strtolower($albumName)), '-')
+        );
+    }
+}
+if ($imageGalleryNodes !== []) $galleryMeta[] = seo_script($imageGalleryNodes);
+
 // One grid of photographs per set; the viewer (assets/js/gallery-viewer.js) opens them on the same page. "Untitled" is the
 // upload default, not a caption, so it is not shown; the alt text then names the set and the position instead.
 $renderAlbumGrid = static function (array $set, string $setName, int $eager): void {
@@ -93,7 +138,7 @@ ui_render_head(
             <!-- Backward compatible: single grid when no albums exist -->
             <section class="ui-section atlas-gallery-album atlas-gallery-album--plain" data-gallery-album data-album-name="Gallery">
                 <?php if (empty($images)): ?>
-                    <div class="ui-empty">No gallery images available yet. Explore <a href="<?= FULL_BASE_PATH ?>travel">travel</a> and <a href="<?= FULL_BASE_PATH ?>videos">videos</a>.</div>
+                    <div class="ui-empty ui-empty-plate">No gallery images available yet. Explore <a href="<?= FULL_BASE_PATH ?>travel">travel</a> and <a href="<?= FULL_BASE_PATH ?>videos">videos</a>.</div>
                 <?php else: ?>
                     <?php $renderAlbumGrid($images, 'Gallery', 4); ?>
                 <?php endif; ?>
@@ -126,7 +171,7 @@ ui_render_head(
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
             <figure class="atlas-viewer-figure">
-                <img data-viewer-image width="1600" height="1200" alt="" decoding="async">
+                <img data-viewer-image width="1600" height="1200" alt="Selected gallery photograph, enlarged" decoding="async">
                 <figcaption data-viewer-caption hidden></figcaption>
             </figure>
             <button type="button" class="atlas-viewer-button atlas-viewer-next" data-viewer-next aria-label="Next photo">

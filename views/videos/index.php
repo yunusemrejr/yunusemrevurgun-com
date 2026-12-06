@@ -9,34 +9,46 @@ $videoList = $videos->getAllVideos(false);
 $musicVideos = require dirname(__DIR__, 2) . '/content/music-videos.php';
 $shortFilms = require dirname(__DIR__, 2) . '/content/films.php';
 
+// Local posters are checked on disk before they are referenced: a poster file that is not
+// there yet would show a broken first frame and a 404 in the console, so it is left out
+// (both from the markup and from the schema) until the render writes it.
+$localPoster = static function (string $mediaPath): ?string {
+    $relative = ltrim($mediaPath, '/') . '-poster.jpg';
+    return is_file(dirname(__DIR__, 2) . '/' . $relative) ? FULL_BASE_PATH . $relative : null;
+};
+
 $videoItems = [];
 foreach ($shortFilms as $film) {
     $filmBase = FULL_BASE_PATH . $film['media_path'];
-    $videoItems[] = ['anchor' => $film['slug'], 'item' => [
+    $filmPoster = $localPoster((string)$film['media_path']);
+    $videoItem = [
         '@type' => 'VideoObject',
         'name' => $film['title'],
         'description' => $film['description'],
-        'thumbnailUrl' => [$filmBase . '-poster.jpg'],
         'contentUrl' => $filmBase . '-1080p.mp4',
         'uploadDate' => $film['published_at'],
         'duration' => 'PT' . (float)$film['duration'] . 'S',
         'author' => ['@id' => rtrim(FULL_BASE_PATH, '/') . '/#person'],
         'creditText' => 'Original Three.js render and synthesised soundtrack by Yunus Emre Vurgun. No stock footage.',
-    ]];
+    ];
+    if ($filmPoster !== null) $videoItem['thumbnailUrl'] = [$filmPoster];
+    $videoItems[] = ['anchor' => $film['slug'], 'item' => $videoItem];
 }
 foreach ($musicVideos as $film) {
     $filmBase = FULL_BASE_PATH . $film['media_path'];
-    $videoItems[] = ['anchor' => $film['slug'], 'item' => [
+    $filmPoster = $localPoster((string)$film['media_path']);
+    $videoItem = [
         '@type' => 'VideoObject',
         'name' => $film['title'] . ' — music video',
         'description' => $film['description'],
-        'thumbnailUrl' => [$filmBase . '-poster.jpg'],
         'contentUrl' => $filmBase . '-1080p.mp4',
         'uploadDate' => $film['published_at'],
         'duration' => 'PT' . (float)$film['duration'] . 'S',
         'author' => ['@id' => rtrim(FULL_BASE_PATH, '/') . '/#person'],
         'creditText' => 'Illustrative stock footage from Mixkit; original coded visuals and edit. Stock performers are not Yunus Emre Vurgun.',
-    ]];
+    ];
+    if ($filmPoster !== null) $videoItem['thumbnailUrl'] = [$filmPoster];
+    $videoItems[] = ['anchor' => $film['slug'], 'item' => $videoItem];
 }
 foreach ($videoList as $videoRow) {
     $object = seo_video_object($videoRow);
@@ -77,6 +89,7 @@ ui_render_head(
                 $filmBase = FULL_BASE_PATH . $film['media_path'];
                 $filmId = htmlspecialchars($film['slug']);
                 $filmDuration = (int)floor($film['duration'] / 60) . ':' . str_pad((string)((int)$film['duration'] % 60), 2, '0', STR_PAD_LEFT);
+                $filmPoster = $localPoster((string)$film['media_path']);
             ?>
             <article class="music-video-feature" id="<?= $filmId ?>" aria-labelledby="<?= $filmId ?>-title">
                 <div class="music-video-heading">
@@ -84,7 +97,7 @@ ui_render_head(
                     <a href="#<?= $filmId ?>" aria-label="Link to <?= htmlspecialchars($film['title']) ?>">Permalink</a>
                 </div>
                 <p class="music-video-advisory" id="<?= $filmId ?>-advisory"><strong>Motion advisory:</strong> fast flybys, a burst of television static and a closing sweep past the lens. Sound on: synthesised ambience and static, no dialogue.</p>
-                <video id="<?= $filmId ?>-player" class="music-video-player" width="1920" height="1080" controls playsinline preload="none" poster="<?= htmlspecialchars($filmBase) ?>-poster.jpg" aria-label="<?= htmlspecialchars($film['title']) ?>" aria-describedby="<?= $filmId ?>-advisory">
+                <video id="<?= $filmId ?>-player" class="music-video-player" width="1920" height="1080" controls playsinline preload="none"<?= $filmPoster !== null ? ' poster="' . htmlspecialchars($filmPoster) . '"' : '' ?> aria-label="<?= htmlspecialchars($film['title']) ?>" aria-describedby="<?= $filmId ?>-advisory">
                     <source src="<?= htmlspecialchars($filmBase) ?>-1080p.mp4" type="video/mp4">
                     <track kind="captions" src="<?= htmlspecialchars($filmBase) ?>-captions.vtt" srclang="en" label="Descriptive captions (no dialogue)">
                     <p><a href="<?= htmlspecialchars($filmBase) ?>-1080p.mp4">Watch the MP4 video</a>.</p>
@@ -115,6 +128,7 @@ ui_render_head(
                 $filmBase = FULL_BASE_PATH . $film['media_path'];
                 $filmId = htmlspecialchars($film['slug']);
                 $filmDuration = (int)floor($film['duration'] / 60) . ':' . str_pad((string)((int)$film['duration'] % 60), 2, '0', STR_PAD_LEFT);
+                $filmPoster = $localPoster((string)$film['media_path']);
             ?>
             <article class="music-video-feature" id="<?= $filmId ?>" aria-labelledby="<?= $filmId ?>-title">
                 <div class="music-video-heading">
@@ -122,7 +136,7 @@ ui_render_head(
                     <a href="#<?= $filmId ?>" aria-label="Link to <?= htmlspecialchars($film['title']) ?>">Permalink</a>
                 </div>
                 <p class="music-video-advisory" id="<?= $filmId ?>-advisory"><strong>Motion advisory:</strong> fast cuts, accelerated movement and blur effects.</p>
-                <video id="<?= $filmId ?>-player" class="music-video-player" width="1920" height="1080" controls playsinline preload="none" poster="<?= htmlspecialchars($filmBase) ?>-poster.jpg" aria-label="<?= htmlspecialchars($film['title']) ?> music video" aria-describedby="<?= $filmId ?>-advisory">
+                <video id="<?= $filmId ?>-player" class="music-video-player" width="1920" height="1080" controls playsinline preload="none"<?= $filmPoster !== null ? ' poster="' . htmlspecialchars($filmPoster) . '"' : '' ?> aria-label="<?= htmlspecialchars($film['title']) ?> music video" aria-describedby="<?= $filmId ?>-advisory">
                     <source src="<?= htmlspecialchars($filmBase) ?>-1080p.mp4" type="video/mp4">
                     <track kind="captions" src="<?= htmlspecialchars($filmBase) ?>-captions.vtt" srclang="en" label="Instrumental description">
                     <p><a href="<?= htmlspecialchars($filmBase) ?>-1080p.mp4">Watch the MP4 video</a>.</p>
@@ -172,7 +186,7 @@ ui_render_head(
                                 <div class="ui-video-embed-container">
                                     <div class="ui-video-embed" data-embed-url="<?= htmlspecialchars($embedUrl) ?>">
                                         <?php if (!empty($video['thumbnail_url'])): ?>
-                                            <img src="<?= htmlspecialchars($video['thumbnail_url']) ?>" alt="" class="ui-video-thumb"<?= str_starts_with((string)$video['thumbnail_url'], 'https://img.youtube.com/') ? ' width="480" height="360"' : ui_image_size_attrs(preg_replace('#^' . preg_quote(FULL_BASE_PATH, '#') . '#', '', (string)$video['thumbnail_url'])) ?> loading="lazy" decoding="async">
+                                            <img src="<?= htmlspecialchars($video['thumbnail_url']) ?>" alt="<?= htmlspecialchars(($video['title'] ?? 'Untitled') . ' — video thumbnail') ?>" class="ui-video-thumb"<?= str_starts_with((string)$video['thumbnail_url'], 'https://img.youtube.com/') ? ' width="480" height="360"' : ui_image_size_attrs(preg_replace('#^' . preg_quote(FULL_BASE_PATH, '#') . '#', '', (string)$video['thumbnail_url'])) ?> loading="lazy" decoding="async">
                                         <?php else: ?>
                                             <div class="ui-video-placeholder">
                                                 <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor" opacity="0.4"><path d="M8 5v14l11-7z"/></svg>

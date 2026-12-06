@@ -17,7 +17,31 @@ $list = $catalog; // schema entries; catalog replaces the old admin-managed rows
 // links to it, and the ItemList points search engines at those pages, not at anchors.
 $origin = seo_origin();
 $itemList = ['@type' => 'ItemList', '@id' => $origin . '/downloads#projects', 'name' => 'Open-source projects by Yunus Emre Vurgun', 'itemListElement' => array_map(
-    static fn(array $app, int $i): array => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $app['title'], 'url' => $origin . '/downloads/' . $app['slug']],
+    // Each entry is the project itself, typed as a SoftwareApplication, carrying only the
+    // facts the catalog states (kind, platforms, language, licence, release tag, repo).
+    static function (array $app, int $i) use ($origin): array {
+        $pageUrl = $origin . '/downloads/' . $app['slug'];
+        $software = [
+            '@type' => 'SoftwareApplication',
+            '@id' => $pageUrl . '#software',
+            'name' => $app['title'],
+            'url' => $pageUrl,
+            'description' => $app['description'],
+            'applicationCategory' => $app['kind'],
+            'operatingSystem' => implode(', ', (array)$app['platforms']),
+            'programmingLanguage' => $app['language'],
+            'isAccessibleForFree' => true,
+            'sameAs' => 'https://github.com/' . $app['repo'],
+            'author' => ['@id' => $origin . '/#person'],
+        ];
+        if (!empty($app['license'])) {
+            $software['license'] = 'https://spdx.org/licenses/' . rawurlencode((string)$app['license']) . '.html';
+        }
+        if (!empty($app['release']['tag'])) {
+            $software['softwareVersion'] = (string)$app['release']['tag'];
+        }
+        return ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $app['title'], 'url' => $pageUrl, 'item' => $software];
+    },
     $list, array_keys($list)
 )];
 

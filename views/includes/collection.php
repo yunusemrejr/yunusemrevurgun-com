@@ -4,9 +4,9 @@ function ui_entry_id(string $title): string {
     $ascii = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $title) ?: $title;
     return trim(strtolower(preg_replace('/[^a-zA-Z0-9]+/', '-', $ascii)), '-');
 }
-function ui_collection_schema(string $name, string $path, array $titles, array $anchors = []): string {
+function ui_collection_schema(string $name, string $path, array $titles, array $anchors = [], ?string $item_type = null): string {
     $url = rtrim(FULL_BASE_PATH, '/') . '/' . $path;
-    $list = array_map(fn($title, $index) => ['@type'=>'ListItem', 'position'=>$index+1, 'name'=>$title, 'url'=>$url.'#'.($anchors[$index] ?? ui_entry_id($title))], $titles, array_keys($titles));
+    $list = array_map(fn($title, $index) => ['@type'=>'ListItem', 'position'=>$index+1, 'name'=>$title, 'url'=>$url.'#'.($anchors[$index] ?? ui_entry_id($title))] + ($item_type ? ['item' => ['@type' => $item_type, 'name' => $title, 'url' => $url.'#'.($anchors[$index] ?? ui_entry_id($title))]] : []), $titles, array_keys($titles));
     return '<script type="application/ld+json">' . json_encode(['@context'=>'https://schema.org', '@graph'=>[
         ['@type'=>'CollectionPage', '@id'=>$url, 'url'=>$url, 'name'=>$name, 'mainEntity'=>['@type'=>'ItemList', 'itemListElement'=>$list]],
         ['@type'=>'BreadcrumbList', 'itemListElement'=>[

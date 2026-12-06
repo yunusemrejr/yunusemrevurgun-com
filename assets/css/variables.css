@@ -1,3 +1,52 @@
+@font-face {
+  font-family: 'Fraunces';
+  src: url('../fonts/fraunces-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('../fonts/fraunces-latin-ext.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('../fonts/fraunces-italic-latin.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('../fonts/fraunces-italic-latin-ext.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Commissioner';
+  src: url('../fonts/commissioner-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Commissioner';
+  src: url('../fonts/commissioner-latin-ext.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+A720-A7FF;
+}
+
 /* Self-hosted type for the whole site (both OFL, latin subset).
    Barlow Semi Condensed: a grotesk from the lineage of road and trail
    signage (DIN, the California highway alphabet), the lettering of a
@@ -115,10 +164,10 @@
   --bark-700: #4a3b2a;
 
   /* Public layout and accessible ink. */
-  --color-ink-body: #142019;
-  --color-ink-slate: #34493a;
-  --color-ink-slate-hover: #142019;
-  --color-focus-ring: #142019;
+  --color-ink-body: #112119;
+  --color-ink-slate: #31463A;
+  --color-ink-slate-hover: #112119;
+  --color-focus-ring: #112119;
   --text-5xl: 3.5rem;
   --text-6xl: 4.5rem;
   --space-32: 8rem;
@@ -150,30 +199,31 @@
   --space-24: 96px;
 
   /* ===== COLOR — OVERCAST PAGE, STONE SURFACES, PINE INK ===== */
-  --color-bg-primary: #eef2ee;
-  --color-bg-elevated: #f5f8f4;
-  --color-bg-card: #fbfcf9;
-  --color-bg-dark: #142019;
-  --color-bg-subtle: rgba(28, 43, 32, 0.055);
+  --color-bg-primary: #F1F3EE;
+  --color-bg-elevated: #FCFDFB;
+  --color-bg-card: #FCFDFB;
+  --color-bg-dark: #112119;
+  --color-bg-subtle: #E8ECE6;
   --color-bg-hover: rgba(28, 43, 32, 0.09);
   --color-bg-overlay: rgba(16, 26, 19, 0.62);
 
   /* Text — pine hierarchy (on the page colour: 15.0:1 / 8.6:1 / 5.6:1). */
-  --color-text-primary: #142019;
-  --color-text-secondary: #34493a;
-  --color-text-tertiary: #4d6450;
+  --color-text-primary: #112119;
+  --color-text-secondary: #31463A;
+  --color-text-tertiary: #51665A;
   --color-text-inverse: #f7f8f6;
   --color-text-disabled: #7f8d81;
 
   /* Action — moss green. --color-accent is the text-safe link/active colour
      (7.9:1 on the page); --color-action is the fill behind light labels
      (8.4:1 with the stone label colour). */
-  --color-accent: #2f5a3a;
-  --color-accent-hover: #1c2b20;
-  --color-action: #2f5a3a;
-  --color-action-hover: #1f3f28;
-  --color-fog: #a9c3dc;
-  --color-fog-soft: #cddcea;
+  --color-accent: #1E543A;
+  --color-accent-hover: #143B28;
+  --color-action: #1E543A;
+  --color-action-hover: #143B28;
+  --color-action-ink: #FCFDFB;
+  --color-fog: #63829E;
+  --color-fog-soft: #DCE6EE;
   /* fog as text on a dark ground: stays light in every light */
   --color-fog-text: var(--color-fog);
   --color-fog-soft-text: var(--color-fog-soft);
@@ -182,19 +232,19 @@
   --color-stone: #dfe3dd;
   /* Birch: the lit part. Decorative strokes and markers only; --color-lit-text
      is the darkened birch for the rare label that must read as birch (5.2:1). */
-  --color-lit: #e3a227;
+  --color-lit: #E09E26;
   --color-lit-soft: rgba(227, 162, 39, 0.18);
-  --color-lit-text: #8f5d06;
-  --color-accent-secondary: #4d6450;
+  --color-lit-text: #8A5804;
+  --color-accent-secondary: #51665A;
   --color-accent-subtle: rgba(53, 82, 56, 0.1);
 
   /* Grid / Lines */
   --color-grid: rgba(28, 43, 32, 0.06);
 
   /* Borders */
-  --color-border: rgba(28, 43, 32, 0.16);
-  --color-border-strong: rgba(28, 43, 32, 0.32);
-  --color-border-focus: #142019;
+  --color-border: rgba(17, 33, 25, 0.16);
+  --color-border-strong: rgba(17, 33, 25, 0.36);
+  --color-border-focus: #112119;
 
   /* Surfaces (translucent white lifts a panel off the fog without a hue shift) */
   --color-surface: rgba(255, 255, 255, 0.62);
@@ -215,12 +265,12 @@
   --color-info-bg: rgba(91, 122, 156, 0.14);
   --color-info-border: rgba(60, 80, 103, 0.34);
 
-  /* ===== TYPOGRAPHY (Bricolage Grotesque display + Atkinson Hyperlegible Next body) ===== */
-  --font-display: "Bricolage Grotesque", "Atkinson Hyperlegible Next", "Segoe UI", Roboto, sans-serif;
-  --font-body: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-heading: "Bricolage Grotesque", "Atkinson Hyperlegible Next", "Segoe UI", Roboto, sans-serif;
+  /* ===== TYPOGRAPHY ===== */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Commissioner', 'Atkinson Hyperlegible Next', sans-serif;
+  --font-heading: var(--font-display);
   /* Labels (dates, counts, part tags, eyebrows): the display face, small, semibold, tracked. */
-  --font-label: "Bricolage Grotesque", "Atkinson Hyperlegible Next", "Segoe UI", sans-serif;
+  --font-label: 'Commissioner', sans-serif;
   /* Real code only. */
   --font-mono:
     ui-monospace, SFMono-Regular, "SF Mono", "Roboto Mono", Menlo, Monaco,
@@ -331,9 +381,9 @@
    field as the public pages. Same type as the public site. */
 body.admin-container,
 body.admin-login-body {
-  --font-display: "Bricolage Grotesque", "Atkinson Hyperlegible Next", "Segoe UI", Roboto, sans-serif;
-  --font-body: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-heading: "Bricolage Grotesque", "Atkinson Hyperlegible Next", "Segoe UI", Roboto, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Commissioner', 'Atkinson Hyperlegible Next', sans-serif;
+  --font-heading: var(--font-display);
 }
 
 /* ===== THE LIGHT OF THE HOUR =====
@@ -346,53 +396,87 @@ body.admin-login-body {
      --color-shade          the hard shade under raised things
      --color-accent-ink     the accent as text or a line; --color-accent stays the accent as a fill */
 :root {
-  --color-ink: #17201b;
-  --color-line-ink: #17201b;
+  --color-ink: #112119;
+  --color-line-ink: #112119;
   --color-shade: #17201b;
   --color-field: #fff;
-  --color-bar: rgba(251, 252, 249, 0.9);
+  --color-bar: rgba(252, 253, 251, 0.92);
   --color-key-hover: #fff6dc;
   --rim: 255, 255, 255;
-  --icon-fill: var(--fog-100);
+  --icon-fill: var(--color-fog-soft);
   --key-top: #fcfdfb;
   --key-foot: #eef0ec;
   --key-top-hover: #ffffff;
   --key-foot-hover: #e4ecf2;
-  --color-accent-ink: #2f5a3a;
-  --color-accent-ink-hover: #1c2b20;
+  --color-accent-ink: #1E543A;
+  --color-accent-ink-hover: #143B28;
   color-scheme: light;
 }
 
 html[data-light="dawn"] {
-  --color-bg-primary: #efedeb;
-  --color-bg-elevated: #f5f3f1;
-  --color-bg-card: #fcfbf9;
-  --color-fog: #c3bfc9;
-  --color-fog-soft: #ddd8dc;
-  --color-border: rgba(43, 36, 32, 0.16);
+  --color-bg-primary: #F6EFE7;
+  --color-bg-elevated: #FFFBF6;
+  --color-bg-card: #FFFBF6;
+  --color-bg-dark: #1E1B24;
+  --color-bg-subtle: #EFE5D9;
+  --color-bg-hover: #E9DCCF;
+  --color-text-primary: #1E1B24;
+  --color-text-secondary: #473F4E;
+  --color-text-tertiary: #6A5E70;
+  --color-ink-body: #1E1B24;
+  --color-ink-slate: #473F4E;
+  --color-ink-slate-hover: #1E1B24;
+  --color-ink: #1E1B24;
+  --color-line-ink: #1E1B24;
+  --color-shade: #1E1B24;
+  --color-field: #FFFBF6;
+  --color-bar: rgba(255, 251, 246, 0.92);
+  --color-accent: #275445;
+  --color-accent-hover: #193A2F;
+  --color-action: #275445;
+  --color-action-hover: #193A2F;
+  --color-action-ink: #FFFBF6;
+  --color-accent-ink: #275445;
+  --color-accent-ink-hover: #193A2F;
+  --color-accent-secondary: #6A5E70;
+  --color-lit: #D67B20;
+  --color-lit-text: #8F4B08;
+  --color-lit-soft: rgba(214, 123, 32, 0.18);
+  --color-fog: #9E7F78;
+  --color-fog-soft: #EDE0D6;
+  --color-border: rgba(30, 27, 36, 0.16);
+  --color-border-strong: rgba(30, 27, 36, 0.36);
+  --color-border-focus: #1E1B24;
+  --color-focus-ring: #1E1B24;
+  --icon-fill: var(--color-fog-soft);
+  --key-top: #FFFBF6;
+  --key-foot: #EFE5D9;
+  --key-top-hover: #FFFFFF;
+  --key-foot-hover: #EDE0D6;
+  --rim: 255, 251, 246;
 }
 
 html[data-light="night"] {
   color-scheme: dark;
-  --color-bg-primary: #141a2e;
-  --color-bg-elevated: #19203a;
-  --color-bg-card: #1e2643;
+  --color-bg-primary: #0E1523;
+  --color-bg-elevated: #151F32;
+  --color-bg-card: #151F32;
   --color-bg-dark: #0c1122;
-  --color-bg-subtle: rgba(160, 172, 210, 0.07);
+  --color-bg-subtle: #1B273D;
   --color-bg-hover: rgba(160, 172, 210, 0.14);
   --color-bg-overlay: rgba(5, 8, 18, 0.74);
-  --color-text-primary: #f1ecdd;
-  --color-text-secondary: #c9d0e3;
-  --color-text-tertiary: #a3adc8;
+  --color-text-primary: #ECE9E1;
+  --color-text-secondary: #B5C0D0;
+  --color-text-tertiary: #8A99B0;
   --color-text-disabled: #6f7a99;
-  --color-ink-body: #f1ecdd;
-  --color-ink-slate: #c9d0e3;
-  --color-ink-slate-hover: #f1ecdd;
-  --color-ink: #f1ecdd;
-  --color-line-ink: #8f9abe;
+  --color-ink-body: #ECE9E1;
+  --color-ink-slate: #B5C0D0;
+  --color-ink-slate-hover: #ECE9E1;
+  --color-ink: #ECE9E1;
+  --color-line-ink: #ECE9E1;
   --color-shade: #080b17;
-  --color-field: #10162a;
-  --color-bar: rgba(20, 26, 46, 0.9);
+  --color-field: #0E1523;
+  --color-bar: rgba(14, 21, 35, 0.90);
   --color-key-hover: #34406a;
   --rim: 30, 38, 67;
   --icon-fill: #2b3558;
@@ -402,25 +486,26 @@ html[data-light="night"] {
   --key-foot-hover: #283157;
   --color-pine: #34406a;
   --color-stone: #2b3558;
-  --color-fog: #45547d;
+  --color-fog: #7FA1C3;
   --color-fog-soft: #2b3558;
-  --color-fog-text: #9fb0dc;
+  --color-fog-text: #7FA1C3;
   --color-fog-soft-text: #c5cfee;
   --color-stone-text: #d3d9ee;
-  --color-accent: #3f7a4d;
-  --color-accent-hover: #4b8c5a;
-  --color-action: #3f7a4d;
-  --color-action-hover: #4b8c5a;
-  --color-accent-ink: #f0c869;
-  --color-accent-ink-hover: #f7dc98;
-  --color-accent-secondary: #a3adc8;
+  --color-accent: #4E9D73;
+  --color-accent-hover: #64B489;
+  --color-action: #4E9D73;
+  --color-action-hover: #64B489;
+  --color-action-ink: #0A1410;
+  --color-accent-ink: #4E9D73;
+  --color-accent-ink-hover: #64B489;
+  --color-accent-secondary: #8A99B0;
   --color-accent-subtle: rgba(240, 200, 105, 0.12);
-  --color-lit: #f0c869;
+  --color-lit: #EBB244;
   --color-lit-soft: rgba(240, 200, 105, 0.16);
-  --color-lit-text: #f0c869;
+  --color-lit-text: #F1C15E;
   --color-grid: rgba(160, 172, 210, 0.07);
-  --color-border: rgba(160, 172, 210, 0.2);
-  --color-border-strong: rgba(160, 172, 210, 0.42);
+  --color-border: rgba(236, 233, 225, 0.16);
+  --color-border-strong: rgba(236, 233, 225, 0.34);
   --color-border-focus: #f0c869;
   --color-focus-ring: #f0c869;
   --color-surface: rgba(160, 172, 210, 0.08);

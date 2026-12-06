@@ -84,7 +84,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 ui_render_head(
     'Contact — Yunus Emre Vurgun | Developer & IT Specialist',
-    'Send a message to Yunus Emre Vurgun (Yemre, yunusemrejr) for projects, collaborations, or technical consulting.'
+    'Send a message to Yunus Emre Vurgun (Yemre, yunusemrejr) for projects, collaborations, or technical consulting.',
+    [seo_script([[
+        '@type' => 'ContactPage', '@id' => seo_origin() . '/contact#webpage',
+        'url' => seo_origin() . '/contact', 'name' => 'Contact Yunus Emre Vurgun',
+        'about' => ['@id' => seo_origin() . '/#person'],
+        'mainEntity' => ['@id' => seo_origin() . '/#person'],
+    ], [
+        '@type' => 'Person', '@id' => seo_origin() . '/#person',
+        'contactPoint' => ['@type' => 'ContactPoint', 'contactType' => 'general inquiries',
+            'url' => seo_origin() . '/contact'],
+    ]])]
 );
 ?>
 <body>
