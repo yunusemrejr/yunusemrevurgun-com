@@ -60,7 +60,7 @@ if (!function_exists('ui_scene_for_page')) {
         static $map = [
             'home' => 'lookout', 'more' => 'lookout', 'downloads' => 'lookout',
             'about' => 'study', 'contact' => 'study', 'blog' => 'study', 'updates' => 'study',
-            'rmrp' => 'study', 'portfolio' => 'study',
+            'rmrp' => 'study', 'portfolio' => 'study', 'papers' => 'study',
             'travel' => 'bosphorus', 'gallery' => 'bosphorus', 'videos' => 'bosphorus', 'music' => 'bosphorus',
         ];
         return $map[$segment] ?? null;

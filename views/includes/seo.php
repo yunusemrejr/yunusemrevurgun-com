@@ -244,7 +244,7 @@ if (!function_exists('seo_auto_breadcrumbs')) {
             'about' => 'About', 'portfolio' => 'Portfolio', 'gallery' => 'Gallery', 'blog' => 'Blog', 'travel' => 'Travel',
             'updates' => 'Updates', 'contact' => 'Contact', 'more' => 'Explore', 'rmrp' => 'Random Memories', 'sitemap' => 'Sitemap',
             'privacy' => 'Privacy policy', 'terms' => 'Terms of service', 'cookies' => 'Cookie policy', 'music' => 'Music',
-            'videos' => 'Videos', 'comedy' => 'Comedy', 'slop' => 'Quality 3D AI Slop', 'downloads' => 'Downloads',
+            'videos' => 'Videos', 'comedy' => 'Comedy', 'slop' => 'Quality 3D AI Slop', 'papers' => 'Papers', 'downloads' => 'Downloads',
             'post-code' => 'Post-Code', 'science-corner' => 'Science Corner',
         ];
         $segments = explode('/', $path);

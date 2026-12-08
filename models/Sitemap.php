@@ -9,7 +9,7 @@ require_once __DIR__ . '/Database.php';
  * from published content (serving a sitemap never writes files):
  *
  *   sitemap-pages.xml   static pages + project documentation
- *   sitemap-posts.xml   blog posts, updates, memories, slop pages
+ *   sitemap-posts.xml   blog posts, updates, memories, slop pages, papers
  *   sitemap-images.xml  image extension entries (gallery, travel, covers)
  *   sitemap-videos.xml  video extension entries for /videos
  *
@@ -156,6 +156,7 @@ class Sitemap {
             'updates' => $this->latestModified('SELECT MAX(COALESCE(updated_at, created_at)) FROM updates'),
             'rmrp' => $this->latestModified('SELECT MAX(COALESCE(updated_at, created_at)) FROM rmrp_memories'),
             'slop' => $this->latestModified('SELECT MAX(COALESCE(updated_at, created_at)) FROM slop_pages'),
+            'papers' => $this->latestModifiedTolerant('SELECT MAX(COALESCE(updated_at, created_at)) FROM papers'),
             'portfolio' => $this->latestModifiedTolerant('SELECT MAX(COALESCE(updated_at, created_at)) FROM portfolio_projects'),
             'gallery' => $this->latestModifiedTolerant('SELECT MAX(uploaded_at) FROM gallery_images WHERE is_archived = 0'),
             'travel' => $this->latestModifiedTolerant('SELECT MAX(created_at) FROM travel_locations'),
@@ -181,7 +182,7 @@ class Sitemap {
         ]);
         $latest[''] = $homeStamps ? date('c', max($homeStamps)) : null;
 
-        $staticPages = ['', 'about', 'portfolio', 'blog', 'gallery', 'travel', 'updates', 'rmrp', 'contact', 'music', 'videos', 'downloads', 'slop', 'yunobot', 'gemmaclaim', 'chessko', 'chessko/how-it-works', 'chessko/search-and-evaluation', 'chessko/machine-learning', 'chessko/stockfish-webassembly', 'chessko/difficulty-levels', 'jelloshop', 'post-code', 'science-corner', 'comedy', 'more', 'sitemap', 'privacy', 'terms', 'cookies'];
+        $staticPages = ['', 'about', 'portfolio', 'blog', 'gallery', 'travel', 'updates', 'rmrp', 'contact', 'music', 'videos', 'downloads', 'slop', 'papers', 'yunobot', 'gemmaclaim', 'chessko', 'chessko/how-it-works', 'chessko/search-and-evaluation', 'chessko/machine-learning', 'chessko/stockfish-webassembly', 'chessko/difficulty-levels', 'jelloshop', 'post-code', 'science-corner', 'comedy', 'more', 'sitemap', 'privacy', 'terms', 'cookies'];
         foreach ($staticPages as $page) {
             $modified = $latest[$page] ?? $this->staticPageModified($page);
             $entry = ['path' => $page, 'lastmod' => $modified, 'group' => 'pages'] + $blank;
@@ -207,12 +208,13 @@ class Sitemap {
             $add($entry);
         }
 
-        // ---- posts: journal, updates, memories, slop
+        // ---- posts: journal, updates, memories, slop, papers
         foreach ([
             ['blog', "SELECT slug AS path, title, featured_image AS image, COALESCE(updated_at, created_at) AS lastmod FROM blog_posts WHERE status = 'published' ORDER BY created_at DESC"],
             ['updates', 'SELECT id AS path, title, NULL AS image, COALESCE(updated_at, created_at) AS lastmod FROM updates ORDER BY created_at DESC'],
             ['rmrp', 'SELECT id AS path, title, NULL AS image, COALESCE(updated_at, created_at) AS lastmod FROM rmrp_memories ORDER BY created_at DESC'],
             ['slop', 'SELECT slug AS path, title, NULL AS image, COALESCE(updated_at, created_at) AS lastmod FROM slop_pages ORDER BY created_at DESC'],
+            ['papers', 'SELECT slug AS path, title, cover AS image, COALESCE(updated_at, created_at) AS lastmod FROM papers ORDER BY created_at DESC'],
         ] as [$section, $query]) {
             try {
                 $statement = $this->db->query($query);
@@ -226,8 +228,8 @@ class Sitemap {
                 $missingColumn = str_contains($message, 'no such column') || $error->getCode() === '42S22';
                 if (!$missingTable && !$missingColumn) throw $error;
                 if ($missingTable) continue;
-                $idColumn = $section === 'blog' || $section === 'slop' ? 'slug' : 'id';
-                $table = ['blog' => 'blog_posts', 'updates' => 'updates', 'rmrp' => 'rmrp_memories', 'slop' => 'slop_pages'][$section];
+                $idColumn = in_array($section, ['blog', 'slop', 'papers'], true) ? 'slug' : 'id';
+                $table = ['blog' => 'blog_posts', 'updates' => 'updates', 'rmrp' => 'rmrp_memories', 'slop' => 'slop_pages', 'papers' => 'papers'][$section];
                 $statusFilter = $section === 'blog' ? " WHERE status = 'published'" : '';
                 try {
                     $statement = $this->db->query("SELECT {$idColumn} AS path, NULL AS title, NULL AS image, COALESCE(updated_at, created_at) AS lastmod FROM {$table}{$statusFilter} ORDER BY created_at DESC");
@@ -239,7 +241,9 @@ class Sitemap {
                 if ((string)$row['path'] === '') continue;
                 $entry = ['path' => $section . '/' . rawurlencode((string)$row['path']), 'lastmod' => $row['lastmod'], 'group' => 'posts'] + $blank;
                 if (!empty($row['image'])) {
-                    $entry['images'][] = ['loc' => $this->absUrl((string)$row['image']), 'title' => (string)($row['title'] ?? ''), 'caption' => null];
+                    // Paper covers are stored as bare file names under uploads/papers/.
+                    $image = $section === 'papers' ? 'uploads/papers/' . rawurlencode((string)$row['image']) : (string)$row['image'];
+                    $entry['images'][] = ['loc' => $this->absUrl($image), 'title' => (string)($row['title'] ?? ''), 'caption' => null];
                 }
                 $add($entry);
             }

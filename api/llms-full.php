@@ -60,6 +60,7 @@ foreach ([
     ['Music', 'music', 'Audio recordings and links to music platforms.'],
     ['Videos', 'videos', 'Short films, music videos and other clips.'],
     ['Quality 3D AI Slop', 'slop', 'Single-file interactive 3D experiments.'],
+    ['AI Assisted Math & Physics Papers', 'papers', 'Papers on mathematics and physics written with AI agents, as PDFs with abstracts.'],
     ['Science Corner', 'science-corner', 'Notes on scientists, mathematics and scientific ideas.'],
     ['Post-Code', 'post-code', 'Modules on software architecture, mathematics and engineering in the AI era.'],
     ['Comedy', 'comedy', 'Shower Thoughts & Memes: a TikTok profile and animated memes.'],
@@ -123,6 +124,7 @@ foreach ([
     ['Gallery', 'gallery', 'SELECT * FROM gallery_images WHERE is_archived = 0 ORDER BY uploaded_at DESC LIMIT 50', ''],
     ['Music', 'music', 'SELECT * FROM music_tracks WHERE is_archived = 0 ORDER BY sort_order ASC, uploaded_at DESC LIMIT 50', 'track-'],
     ['Quality 3D AI Slop', 'slop', 'SELECT * FROM slop_pages ORDER BY created_at DESC, id DESC LIMIT 50', ''],
+    ['AI Assisted Math & Physics Papers', 'papers', 'SELECT * FROM papers ORDER BY created_at DESC, id DESC LIMIT 50', ''],
 ] as [$heading, $path, $query, $anchor]) {
     $items = $rows($query);
     if ($items === []) continue;
@@ -131,10 +133,11 @@ foreach ([
         $title = trim((string)($item['title'] ?? ''));
         if ($title === '') continue;
         $url = $base . '/' . $path;
-        if ($path === 'slop' && !empty($item['slug'])) $url .= '/' . rawurlencode((string)$item['slug']);
+        if (in_array($path, ['slop', 'papers'], true) && !empty($item['slug'])) $url .= '/' . rawurlencode((string)$item['slug']);
         elseif ($anchor !== '') $url .= '#' . $anchor . (int)$item['id'];
         echo '## ' . $text($title) . "\n\nURL: {$url}\n\n";
-        if (!empty($item['description'])) echo $text((string)$item['description']) . "\n\n";
+        $summary = (string)($item['description'] ?? $item['abstract'] ?? '');
+        if ($summary !== '') echo $text($summary) . "\n\n";
     }
 }
 $locations = $rows('SELECT city, country, visited FROM travel_locations ORDER BY sort_order ASC, country ASC, city ASC LIMIT 50');

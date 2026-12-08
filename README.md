@@ -63,6 +63,7 @@ The whole public interface takes the same light as its scene: dawn, day or night
 - **Gallery.** Each album is a record section with a lazy-loaded photo grid (two, three or four columns by width). A photo opens in a native `<dialog>` viewer (`assets/js/gallery-viewer.js`, loaded only on `/gallery`): arrow keys and buttons move within the album, a counter reads "3 of 9", Escape closes. "Untitled" (the upload default) is not shown as a caption, and those images get "<album>, photo N of M" as alt text.
 - **End of an article.** `/blog/<slug>` and `/updates/<id>` end in a share bar whose top rule is a scale, share keys with icons, the book as a card with its cover (`ebook-remain-valuable-240.webp`, 12 KB) and a spec row, further reading as cards with excerpt, date and reading time, and an author card.
 - **Avatar bezel.** `.ui-avatar-bezel` frames the portrait in a dial bezel (long tick every 45 degrees, short every 15, birch index at the top); hovering turns the inner scale a quarter.
+- **Papers.** `/papers` lists PDFs uploaded in the admin (`/admin/papers`); each has a page at `/papers/<slug>`. Files and their page-1 covers live in `uploads/papers/`, rows in the `papers` table (`models/Papers.php`). The admin reads the PDF in the browser with pdf.js and sends the title, abstract, page count and a cover picture of page 1 with the upload; uploads are capped at 80 MB (`.user.ini` allows 82M files and 90M posts).
 - **Contact.** The arithmetic check is a readout plate, a reset key and the answer field in one dashed panel. `contact.js` now uses the server's limits (name 2-80, subject 3-140, message 10-2000 characters).
 
 ## Page inventory
@@ -73,13 +74,13 @@ The whole public interface takes the same light as its scene: dawn, day or night
 | Work | `/portfolio`; database projects with filters, technology lists and stable `#project-ID` anchors |
 | Writing | `/blog`, `/blog/SLUG`; published posts, paginated list, author/reading details and related writing |
 | Personal archive | `/updates`, `/updates/ID`, `/rmrp`, `/rmrp/ID`; paginated entries and individual detail pages |
-| Media | `/gallery`, `/travel`, `/music`, `/videos`, `/downloads`, `/slop`, `/slop/SLUG` |
+| Media | `/gallery`, `/travel`, `/music`, `/videos`, `/downloads`, `/slop`, `/slop/SLUG`, `/papers`, `/papers/SLUG` |
 | Interests | `/post-code`, `/science-corner`, `/comedy`, `/yunobot`, `/gemmaclaim` (Claim Splitter: in-browser GemmaClaim-270M via vendored wllama; model streams from Hugging Face, so CSP `connect-src` allows `*.hf.co`) |
 | Project clusters | Each project hub has documentation pages beneath it: `/downloads/<app>` (eight open-source apps), `/yunobot/how-it-works`, `/yunobot/does-it-send-my-messages`, `/gemmaclaim/how-it-works`, `/gemmaclaim/example-output`, `/jelloshop/cat-brain`, and the five Chessko articles under `/chessko/<slug>` |
 | Discovery | `/more`, `/search`, `/sitemap`; search results are noindex |
 | Policies/errors | `/privacy`, `/terms`, `/cookies`, `/404`; unknown URLs return 404, maintenance returns 503 |
 | Machine-readable | `/sitemap.xml`, `/blog.xml`, `/updates.xml`, `/rmrp.xml`, `/llms.txt`, `/robots.txt` |
-| Admin | Login/logout, dashboard, blog, updates, memories, portfolio, gallery/albums, travel/photos, music/links, videos, downloads, slop, socials, settings, tracker codes, search and export |
+| Admin | Login/logout, dashboard, blog, updates, memories, portfolio, gallery/albums, travel/photos, music/links, videos, downloads, slop, papers, socials, settings, tracker codes, search and export |
 
 The homepage's latest-writing section is populated only from published database entries. No invented projects, testimonials, statistics or biography were added.
 

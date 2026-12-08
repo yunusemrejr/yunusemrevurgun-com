@@ -18,6 +18,7 @@ require_once __DIR__ . '/../../models/Music.php';
 require_once __DIR__ . '/../../models/Videos.php';
 require_once __DIR__ . '/../../models/Downloads.php';
 require_once __DIR__ . '/../../models/Slop.php';
+require_once __DIR__ . '/../../models/Papers.php';
 require_once __DIR__ . '/../../models/Socials.php';
 require_once __DIR__ . '/../../models/Travel.php';
 require_once __DIR__ . '/../../models/Tracker.php';
@@ -105,6 +106,7 @@ $countGroups = [
         ['Projects', (int)$portfolio->getTotalProjects(), '', 'admin/portfolio'],
         ['Downloads', (int)(new Downloads())->getTotalDownloads(), '', 'admin/downloads'],
         ['Slop', (int)(new Slop())->getTotalSlops(), '', 'admin/slop'],
+        ['Papers', (int)(new Papers())->getTotalPapers(), '', 'admin/papers'],
     ],
     'Media' => [
         ['Gallery images', (int)$gallery->getTotalActiveImages(), ($a = (int)$gallery->getTotalArchivedImages()) > 0 ? $n($a) . ' archived' : '', 'admin/gallery'],

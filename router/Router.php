@@ -32,6 +32,7 @@ class Router {
         'videos' => 'views/videos/index.php',
         'downloads' => 'views/downloads/index.php',
         'slop' => 'views/slop/index.php',
+        'papers' => 'views/papers/index.php',
         'more' => 'views/more.php',
         'admin/login' => 'views/admin/login.php',
         'admin' => 'views/admin/login.php',
@@ -98,6 +99,7 @@ class Router {
         'admin/videos' => 'views/admin/videos/index.php',
         'admin/downloads' => 'views/admin/downloads/index.php',
         'admin/slop' => 'views/admin/slop/index.php',
+        'admin/papers' => 'views/admin/papers/index.php',
         'admin/socials' => 'views/admin/socials/index.php',
     ];
 
@@ -309,6 +311,26 @@ class Router {
             return;
         }
 
+        // Individual paper page: /papers/<slug>
+        if (strpos($url, 'papers/') === 0) {
+            $slug = trim(substr($url, strlen('papers/')), '/');
+
+            if ($slug !== '' && preg_match('#^[a-z0-9-]+$#', $slug)) {
+                require_once dirname(__DIR__) . '/models/Papers.php';
+                $paper = (new Papers())->getPaperBySlug($slug);
+
+                if ($paper) {
+                    $GLOBALS['current_paper'] = $paper;
+                    require_once dirname(__DIR__) . '/views/papers/single.php';
+                    return;
+                }
+            }
+
+            $notFoundPath = dirname(__DIR__) . '/' . $this->routes['404'];
+            require_once $notFoundPath;
+            return;
+        }
+
         // Documentation pages inside a project's topic cluster: downloads/<app>,
         // yunobot/<topic>, gemmaclaim/<topic>, jelloshop/<topic>. The registry in
         // views/docs/pages.php decides which slugs exist; the view answers 404 for
@@ -348,7 +370,7 @@ class Router {
         }
 
         // Pages that manage their own layout via ui.php functions
-        $selfLayoutPages = ['', 'home', 'about', 'portfolio', 'gallery', 'contact', 'travel', 'updates', 'rmrp', 'blog', 'post-code', 'science-corner', 'yunobot', 'gemmaclaim', 'chessko', 'jelloshop', 'videos', 'downloads', 'slop', 'search', 'privacy', 'terms', 'cookies', 'more', 'sitemap', 'llms', 'music'];
+        $selfLayoutPages = ['', 'home', 'about', 'portfolio', 'gallery', 'contact', 'travel', 'updates', 'rmrp', 'blog', 'post-code', 'science-corner', 'yunobot', 'gemmaclaim', 'chessko', 'jelloshop', 'videos', 'downloads', 'slop', 'papers', 'search', 'privacy', 'terms', 'cookies', 'more', 'sitemap', 'llms', 'music'];
         $skipLayout = str_starts_with($url, 'admin/') || str_starts_with($url, 'api/') || str_starts_with($url, 'chessko/') || in_array($url, $selfLayoutPages, true);
 
         // Layout is self-contained via ui.php functions; no separate header/footer files

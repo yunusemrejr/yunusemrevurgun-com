@@ -77,6 +77,12 @@ $morePages = [
         'icon' => 'cube',
     ],
     [
+        'title' => 'AI Assisted Math & Physics Papers',
+        'href' => FULL_BASE_PATH . 'papers',
+        'description' => 'Papers I work out with my AI agents when I want to understand some piece of math or physics.',
+        'icon' => 'journal',
+    ],
+    [
         'title' => 'The Book',
         'href' => EBOOK_URL,
         'description' => 'How to Remain Valuable When Intelligence Becomes Cheap — the 224-page ebook on staying valuable as AI advances. On Gumroad ↗',

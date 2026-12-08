@@ -51,6 +51,7 @@ $adminNavGroups = [
         ['id' => 'portfolio', 'label' => 'Portfolio', 'icon' => 'briefcase', 'href' => $adminBase . 'admin/portfolio'],
         ['id' => 'downloads', 'label' => 'Downloads', 'icon' => 'box-arrow-down', 'href' => $adminBase . 'admin/downloads'],
         ['id' => 'slop', 'label' => 'Slop', 'icon' => 'box', 'href' => $adminBase . 'admin/slop'],
+        ['id' => 'papers', 'label' => 'Papers', 'icon' => 'file-earmark-pdf', 'href' => $adminBase . 'admin/papers'],
     ]],
     ['label' => 'Media', 'items' => [
         ['id' => 'gallery', 'label' => 'Gallery', 'icon' => 'images', 'href' => $adminBase . 'admin/gallery'],
@@ -77,7 +78,7 @@ $adminCss = static function (string $file) use ($adminAsset): string {
 };
 $adminSectionCss = [
     'admin-blog.css' => ['blog', 'blog-create', 'blog-edit'],
-    'admin-gallery.css' => ['gallery', 'music', 'videos', 'slop'],
+    'admin-gallery.css' => ['gallery', 'music', 'videos', 'slop', 'papers'],
     'admin-portfolio.css' => ['portfolio', 'portfolio-create', 'portfolio-edit'],
     'admin-settings.css' => ['settings'],
     'admin-updates.css' => ['updates', 'updates-create', 'updates-edit'],
@@ -86,6 +87,7 @@ $adminSectionCss = [
     'admin-travel.css' => ['travel'],
     'admin-downloads.css' => ['downloads'],
     'admin-socials.css' => ['socials'],
+    'admin-papers.css' => ['papers'],
 ];
 $faviconUrl = $adminAsset('assets/images/favicon.svg');
 $touchIconUrl = $adminAsset('assets/images/apple-touch-icon.png');

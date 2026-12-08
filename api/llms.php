@@ -119,6 +119,7 @@ echo $link('Videos', "{$base}/videos", 'Videos by Yunus Emre Vurgun: direct uplo
 echo $link('Post-Code', "{$base}/post-code", 'Computing, mathematics and software foundations for the post-code era.');
 echo $link('Science Corner', "{$base}/science-corner", 'Physics, mathematics and computer science notes and biographies.');
 echo $link('Quality 3D AI Slop', "{$base}/slop", 'Interactive 3D experiments.');
+echo $link('AI Assisted Math & Physics Papers', "{$base}/papers", 'Papers on mathematics and physics written with AI agents, as PDFs with abstracts.');
 echo $link('Comedy', "{$base}/comedy", 'Shower thoughts and memes.');
 echo $link('Search', "{$base}/search", 'Search the whole site: journal, updates, memories, projects and documentation.');
 echo "\n";

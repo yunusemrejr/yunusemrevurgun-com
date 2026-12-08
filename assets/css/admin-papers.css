@@ -1,0 +1,19 @@
+/* Admin: Papers (upload queue with read-from-PDF fields, list thumbnails). */
+.papers-muted { color: color-mix(in srgb, var(--adm-ink) 66%, transparent); }
+.papers-thumb { width: 48px; min-width: 48px; max-width: none; aspect-ratio: 3 / 4; object-fit: cover; object-position: top; border: 1px solid var(--adm-line); border-radius: 3px; background: #fff; display: block; }
+.papers-thumb-empty { display: grid; place-items: center; color: color-mix(in srgb, var(--adm-ink) 66%, transparent); }
+.papers-queue { display: grid; gap: 14px; margin-top: 14px; }
+.papers-item { display: grid; grid-template-columns: 96px 1fr; gap: 14px; padding: 14px; border: 1px solid var(--adm-line); border-radius: var(--adm-r-panel); background: var(--adm-panel); }
+.papers-item img, .papers-item .papers-item-cover { width: 96px; aspect-ratio: 3 / 4; object-fit: cover; object-position: top; border: 1px solid var(--adm-line); border-radius: 3px; background: #fff; }
+.papers-item-cover { display: grid; place-items: center; font-size: 12px; text-align: center; padding: 6px; color: color-mix(in srgb, var(--adm-ink) 66%, transparent); }
+.papers-item-meta { font-size: 13px; margin: 0 0 8px; overflow-wrap: anywhere; color: color-mix(in srgb, var(--adm-ink) 66%, transparent); }
+.papers-item .admin-form-group { margin-bottom: 10px; }
+.papers-item textarea { min-height: 110px; }
+.papers-serp { border: 1px solid var(--adm-line); border-radius: var(--adm-r-control); background: var(--adm-panel-quiet); padding: 8px 10px; font-size: 13px; line-height: 1.45; }
+.papers-serp strong { display: block; color: var(--adm-action); font-weight: 600; font-size: 15px; }
+.papers-item-status { font-size: 13px; margin: 8px 0; }
+.papers-item-status[data-tone="error"] { color: var(--adm-danger); }
+.papers-item-status[data-tone="warn"] { background: var(--adm-lit-soft); border-radius: var(--adm-r-control); padding: 6px 8px; }
+.papers-item-status[data-tone="ok"] { color: var(--adm-action); }
+@media (max-width: 560px) { .papers-item { grid-template-columns: 1fr; } .papers-item img, .papers-item .papers-item-cover { width: 120px; } }
+.papers-public-link { display: inline-block; max-width: 15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }

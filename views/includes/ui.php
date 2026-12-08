@@ -231,7 +231,7 @@ if (!function_exists('ui_render_head')) {
     <link rel="apple-touch-icon" sizes="180x180" href="<?= $iconV('apple-touch-icon.png') ?>">
     <meta name="msapplication-TileImage" content="<?= $iconV('pwa-icon-192.png') ?>">
     <meta name="msapplication-TileColor" content="#1c2b20">
-    <?php $collectionPage = in_array(trim($requestPath, '/'), ['post-code','science-corner','comedy','music','videos','downloads','slop','more','rmrp'], true); ?>
+    <?php $collectionPage = in_array(trim($requestPath, '/'), ['post-code','science-corner','comedy','music','videos','downloads','slop','papers','more','rmrp'], true); ?>
     <?php foreach ($coreFonts as $href): ?>
     <link rel="preload" href="<?= $href ?>" as="font" type="font/woff2" crossorigin>
     <?php endforeach; ?>
@@ -413,7 +413,7 @@ if (!function_exists('ui_render_navbar')) {
         if ($requestPath === '') {
             $requestPath = 'home';
         }
-        $morePaths = ['yunobot', 'gemmaclaim', 'chessko', 'jelloshop', 'post-code', 'science-corner', 'music', 'comedy', 'videos', 'downloads', 'rmrp'];
+        $morePaths = ['yunobot', 'gemmaclaim', 'chessko', 'jelloshop', 'post-code', 'science-corner', 'music', 'comedy', 'videos', 'downloads', 'rmrp', 'papers'];
         $firstSegment = strtok($requestPath, '/');
         $moreActive = $requestPath === 'more' || in_array($firstSegment, $morePaths, true);
         $pathHitsSection = false;

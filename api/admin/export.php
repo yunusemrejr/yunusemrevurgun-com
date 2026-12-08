@@ -34,6 +34,7 @@ require_once dirname(__DIR__, 2) . '/models/Travel.php';
 require_once dirname(__DIR__, 2) . '/models/Videos.php';
 require_once dirname(__DIR__, 2) . '/models/Downloads.php';
 require_once dirname(__DIR__, 2) . '/models/Slop.php';
+require_once dirname(__DIR__, 2) . '/models/Papers.php';
 require_once dirname(__DIR__, 2) . '/models/Settings.php';
 
 $blog = new Blog();
@@ -46,6 +47,7 @@ $travel = new Travel();
 $videos = new Videos();
 $downloads = new Downloads();
 $slop = new Slop();
+$papers = new Papers();
 $settings = new Settings();
 
 // Create a temp directory for the export
@@ -108,6 +110,10 @@ try {
     // Quality 3D AI Slop entries (files copied below)
     $allSlops = $slop->getAllSlops();
     file_put_contents($dataDir . '/slop-pages.json', json_encode($allSlops, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+    // AI Assisted Math & Physics Papers (PDFs and covers copied below)
+    $allPapers = $papers->getAllPapers();
+    file_put_contents($dataDir . '/papers.json', json_encode($allPapers, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 
     // Travel
     $travelLocations = $travel->getAllLocations();
@@ -184,6 +190,11 @@ try {
     // Slop HTML files
     if (is_dir($rootDir . '/uploads/slop')) {
         copyDir($rootDir . '/uploads/slop', $exportDir . '/uploads/slop');
+    }
+
+    // Paper PDFs and their page-1 covers
+    if (is_dir($rootDir . '/uploads/papers')) {
+        copyDir($rootDir . '/uploads/papers', $exportDir . '/uploads/papers');
     }
 
     // Static assets (only travel images that might be referenced)

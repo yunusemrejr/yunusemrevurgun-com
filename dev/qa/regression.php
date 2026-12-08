@@ -60,6 +60,24 @@ check(str_contains($slopXml, '/slop</loc>'), 'Slop section in sitemap');
 $injected = Slop::injectSeoAndHomeButton('<!DOCTYPE html><html><head></head><body><p>x</p></body></html>', ['title' => 'Cube Test', 'description' => 'A cube.'], 'http://localhost/slop/cube-test');
 check(str_contains($injected, 'rel="canonical"') && str_contains($injected, 'yev-slop-home'), 'Slop SEO and home button injected');
 check(str_contains($injected, '"@type":"CreativeWork"'), 'Slop structured data injected');
+require_once __DIR__ . '/../../models/Papers.php';
+$papersModel = new Papers();
+$db->exec("INSERT INTO papers (title, slug, identifier, abstract, filename, created_at) VALUES ('Fourier Test', 'fourier-test', 'YEV:2612.01', 'A transform.', 'a.pdf', '2026-12-03 10:00:00'), ('Noether Test', 'noether-test', 'YEV:2612.02', 'A symmetry.', 'b.pdf', '2026-12-09 10:00:00')");
+check($papersModel->createSlug('Spinning Tops: A Study!') === 'spinning-tops-a-study', 'Paper slug generated from title');
+check($papersModel->createSlug('Fourier Test') === 'fourier-test-1', 'Paper slug conflict gets a number');
+$papersXml = (new Sitemap())->renderXML();
+check(str_contains($papersXml, '/papers/fourier-test'), 'Paper page in sitemap');
+check(str_contains($papersXml, '/papers</loc>'), 'Papers section in sitemap');
+$longAbstract = ['title' => 'T', 'abstract' => str_repeat('A long sentence about symmetry and conservation. ', 12)];
+$description = Papers::metaDescription($longAbstract);
+check(mb_strlen($description) <= 160 && str_ends_with($description, '…'), 'Paper description cut to search-result length');
+$listed = array_column($papersModel->getAllPapers(), 'identifier', 'slug');
+check(($listed['fourier-test'] ?? '') === 'YEV:2612.01' && ($listed['noether-test'] ?? '') === 'YEV:2612.02', 'Listed papers carry their identifier');
+$month = gmdate('ym');
+$db->exec("INSERT INTO papers (title, slug, identifier, filename) VALUES ('Gap Test', 'gap-test', 'YEV:$month.07', 'c.pdf')");
+check($papersModel->nextIdentifier() === "YEV:$month.08", 'Next identifier follows the highest stored number of the month');
+$db->exec("DELETE FROM papers WHERE slug = 'gap-test'");
+check(Papers::cleanText("  Line one \n\t line   two  ", 100) === 'Line one line two', 'Paper text whitespace collapsed');
 // Sitemap index + children (SEO overhaul): the index names typed children,
 // posts land in the posts child, pages carry the image extension, and no
 // child resurrects the ignored priority/changefreq hints.

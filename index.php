@@ -35,7 +35,7 @@ $isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ||
 $yevPath = trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
 $yevStateless = in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)
     && !isset($_COOKIE[session_name()])
-    && ($yevPath === '' || preg_match('#^(?:home|about|portfolio|gallery|travel|blog|updates|rmrp|post-code|science-corner|yunobot|gemmaclaim|chessko|jelloshop|videos|downloads|slop|music|comedy|more|sitemap|privacy|terms|cookies|search|llms\.txt|sitemap\.xml|blog\.xml|updates\.xml|rmrp\.xml)(?:/|$)#', $yevPath) === 1);
+    && ($yevPath === '' || preg_match('#^(?:home|about|portfolio|gallery|travel|blog|updates|rmrp|post-code|science-corner|yunobot|gemmaclaim|chessko|jelloshop|videos|downloads|slop|papers|music|comedy|more|sitemap|privacy|terms|cookies|search|llms\.txt|sitemap\.xml|blog\.xml|updates\.xml|rmrp\.xml)(?:/|$)#', $yevPath) === 1);
 $GLOBALS['yev_stateless'] = $yevStateless;
 
 if ($yevStateless) {
