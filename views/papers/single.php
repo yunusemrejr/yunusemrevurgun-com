@@ -20,7 +20,8 @@ if (!is_array($paper) || (string)($paper['slug'] ?? '') === '' || Papers::stored
 
 $origin = rtrim(FULL_BASE_PATH, '/');
 $sectionUrl = $origin . '/' . Papers::SECTION_PATH;
-$title = trim((string)$paper['title']) ?: 'Untitled';
+$title = trim((string)$paper['title']);
+if ($title === '') $title = 'Untitled';
 $abstract = trim((string)$paper['abstract']);
 $description = Papers::metaDescription($paper);
 $pageUrl = Papers::pageUrl($paper);
@@ -132,7 +133,7 @@ $neighbours = array_filter(['Newer' => $paper['newer'] ?? null, 'Older' => $pape
             <?php if ($neighbours): ?>
                 <div class="papers-neighbours">
                     <?php foreach ($neighbours as $label => $other): ?>
-                        <a href="<?= htmlspecialchars(Papers::pageUrl($other)) ?>"><span class="papers-neighbour-label"><?= $label ?> paper</span> <?= htmlspecialchars($other['title'] ?: 'Untitled') ?></a>
+                        <a href="<?= htmlspecialchars(Papers::pageUrl($other)) ?>"><span class="papers-neighbour-label"><?= $label ?> paper</span> <?= htmlspecialchars(trim((string)($other['title'] ?? '')) !== '' ? (string)$other['title'] : 'Untitled') ?></a>
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>

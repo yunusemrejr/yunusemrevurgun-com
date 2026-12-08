@@ -139,7 +139,9 @@ class Papers {
                 return (int)$this->db->lastInsertId();
             } catch (PDOException $e) {
                 // Two uploads at once can pick the same free slug or number; the unique keys refuse one, so it picks again.
-                if ($attempt >= 3 || (string)($e->errorInfo[0] ?? $e->getCode()) !== '23000') throw $e;
+                // Only a duplicate key is worth another try (MySQL 1062, SQLite "UNIQUE constraint failed"), not a foreign-key error.
+                $duplicate = (int)($e->errorInfo[1] ?? 0) === 1062 || str_contains($e->getMessage(), 'UNIQUE constraint failed');
+                if ($attempt >= 3 || !$duplicate) throw $e;
             }
         }
     }

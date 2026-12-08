@@ -15,7 +15,7 @@ $list = $papers->getAllPapers();
 
 $origin = rtrim(FULL_BASE_PATH, '/');
 $sectionUrl = $origin . '/' . Papers::SECTION_PATH;
-$modules = array_map(fn($item) => ['title' => $item['title'] ?: 'Untitled', 'anchor' => 'paper-' . $item['slug']], $list);
+$modules = array_map(fn($item) => ['title' => (string)$item['title'] !== '' ? (string)$item['title'] : 'Untitled', 'anchor' => 'paper-' . $item['slug']], $list);
 
 $schemaItems = [];
 foreach (array_values($list) as $index => $item) {
@@ -75,7 +75,7 @@ ui_render_head(
                 <?php if (count($list) > 3) ui_collection_tools($modules); ?>
                 <div class="papers-toc">
                     <?php foreach ($list as $item):
-                        $title = $item['title'] ?: 'Untitled';
+                        $title = (string)$item['title'] !== '' ? (string)$item['title'] : 'Untitled';
                         $url = Papers::pageUrl($item);
                         $pages = (int)$item['page_count'];
                         $created = strtotime((string)$item['created_at']);
