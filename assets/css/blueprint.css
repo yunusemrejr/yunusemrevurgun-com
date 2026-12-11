@@ -17,12 +17,12 @@ Labels use --font-label (Bricolage Grotesque).
   /* Height of the scale strip that closes a sheet. */
   --lobe: 14px;
   --ink: var(--color-ink);
-  --paper: var(--stone-50);
-  --rule: rgba(28, 43, 32, 0.16);
-  --rule-strong: rgba(28, 43, 32, 0.34);
+  --paper: var(--sk-sheet);
+  --rule: var(--sk-rule);
+  --rule-strong: var(--sk-graphite);
   --press: cubic-bezier(0.25, 1.2, 0.5, 1);
   --ridge-h: 76px;
-  --key-shadow: 0 4px 12px rgba(17, 33, 25, 0.08);
+  --key-shadow: none;
 }
 
 /* Anchors (skip link, doc sections, #project-ID) must clear the fixed header, which is taller
@@ -49,11 +49,7 @@ html {
   color: var(--ink);
   background: var(--key-face);
   border: 1.5px solid var(--color-line-ink);
-  box-shadow:
-    inset 0 1.5px 0 rgb(var(--rim)),
-    inset 0 -2px 0 rgba(28, 43, 32, 0.09),
-    var(--key-shadow),
-    0 10px 14px -8px rgba(16, 26, 19, 0.5);
+  box-shadow: none;
   transition:
     transform 220ms var(--press),
     box-shadow 160ms ease,
@@ -66,21 +62,13 @@ html {
   color: var(--ink);
   background: var(--key-face-hover);
   transform: translateY(1px);
-  box-shadow:
-    inset 0 1.5px 0 rgb(var(--rim)),
-    inset 0 -2px 0 rgba(28, 43, 32, 0.09),
-    0 4px 12px rgba(17, 33, 25, 0.08),
-    0 8px 12px -8px rgba(16, 26, 19, 0.5);
+  box-shadow: none;
 }
 
 .ui-btn-secondary:active,
 .ui-masthead-links a:not(:first-child):active {
   transform: translateY(4px);
-  box-shadow:
-    inset 0 1.5px 0 rgba(var(--rim), 0.7),
-    inset 0 -1px 0 rgba(28, 43, 32, 0.09),
-    0 0 0 var(--color-shade),
-    0 2px 4px -2px rgba(16, 26, 19, 0.4);
+  box-shadow: none;
 }
 
 .ui-btn-secondary:focus-visible,
@@ -156,7 +144,7 @@ button:hover > .ui-arrow {
 }
 
 .ui-icon .ic-a {
-  fill: var(--birch-500);
+  fill: var(--sk-graphite);
 }
 
 .ui-icon .ic-dot {
@@ -171,9 +159,7 @@ button:hover > .ui-arrow {
   border-radius: 6px;
   background: var(--color-fog-soft);
   color: var(--ink);
-  box-shadow:
-    inset 0 0 0 1.5px rgba(28, 43, 32, 0.22),
-    inset 0 1.5px 0 rgba(var(--rim), 0.7);
+  box-shadow: none;
   transition: background-color 160ms ease, transform 260ms var(--press);
 }
 
@@ -255,7 +241,7 @@ button:hover > .ui-arrow {
   padding: 50px 28px 58px;
   border-radius: var(--radius-xl);
   background: var(--color-bg-card);
-  box-shadow: var(--shadow-md);
+  box-shadow: none;
 }
 
 .fig-plate::before {
@@ -281,12 +267,13 @@ button:hover > .ui-arrow {
 
 .fig-corner {
   position: absolute;
-  font-family: var(--font-label);
+  font-family: var(--sk-hand);
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
+  font-variation-settings: var(--sk-hand-note);
   color: var(--color-text-tertiary);
 }
 
@@ -372,10 +359,7 @@ button:hover > .ui-arrow {
   overflow: hidden;
   background: var(--color-bar);
   border-radius: var(--radius-lg);
-  box-shadow:
-    inset 0 1.5px 0 rgb(var(--rim)),
-    0 0 0 1px rgba(28, 43, 32, 0.12),
-    0 10px 22px -14px rgba(16, 26, 19, 0.5);
+  box-shadow: none;
 }
 
 .ui-masthead-fact {
@@ -383,7 +367,7 @@ button:hover > .ui-arrow {
   border-radius: 0;
   box-shadow: none;
   padding: 11px 18px;
-  border-top: 1px dashed rgba(28, 43, 32, 0.22);
+  border-top: 1px dashed var(--sk-rule);
 }
 
 .ui-masthead-fact:first-child {
@@ -391,12 +375,13 @@ button:hover > .ui-arrow {
 }
 
 .ui-masthead-fact-term {
-  font-family: var(--font-label);
+  font-family: var(--sk-hand);
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.13em;
+  letter-spacing: normal;
   line-height: 1.9;
-  text-transform: uppercase;
+  text-transform: none;
+  font-variation-settings: var(--sk-hand-note);
 }
 
 /* ===== HOME LAYOUT FIX ============================================================== */

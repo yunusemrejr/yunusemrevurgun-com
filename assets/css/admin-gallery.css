@@ -216,11 +216,11 @@ Shared upload-modal/dropzone styles live in admin.css (loaded on all admin pages
   top: var(--space-2);
   right: var(--space-2);
   padding: 0.2rem 0.5rem;
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   font-family: var(--font-display);
   font-weight: var(--font-normal);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  text-transform: none;
+  letter-spacing: 0;
   z-index: 2;
 }
 
@@ -444,10 +444,10 @@ Shared upload-modal/dropzone styles live in admin.css (loaded on all admin pages
 }
 
 .admin-form-label-sm {
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   font-weight: var(--font-medium);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--color-ink-slate);
   margin-bottom: 0.2rem;
   display: block;

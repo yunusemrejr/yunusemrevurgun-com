@@ -50,9 +50,8 @@ if (!function_exists('ui_render_head')) {
         $fontHref = static fn(string $file): string => FULL_BASE_PATH . 'assets/fonts/' . $file;
         $coreCss = is_file(__DIR__ . '/../../assets/css/core.bundle.min.css')
             ? [$cssHref('core.bundle.min.css')]
-            : array_map($cssHref, ['variables.css', 'ui-rebuild.css', 'ebook.css', 'field.css', 'blueprint.css', 'detail.css', 'scenery.css', 'atlas.css']);
-        $fontFiles = is_file(__DIR__ . '/../../assets/fonts/fraunces-latin.woff2') && is_file(__DIR__ . '/../../assets/fonts/commissioner-latin.woff2')
-            ? ['fraunces-latin.woff2', 'commissioner-latin.woff2'] : ['bricolage-latin.woff2', 'atkinson-next-latin.woff2'];
+            : array_map($cssHref, ['variables.css', 'ui-rebuild.css', 'ebook.css', 'field.css', 'blueprint.css', 'detail.css', 'scenery.css', 'atlas.css', 'monograph.css', 'sketch-doodles.css', 'sketch.css']);
+        $fontFiles = ['shantell-latin.woff2', 'atkinson-next-latin.woff2'];
         $coreFonts = array_map($fontHref, $fontFiles);
         $lcpImage = is_array($extraMeta['lcp_image'] ?? null) ? $extraMeta['lcp_image'] : null;
         // The first path segment names the "sheet" (about, portfolio, yunobot ...). It rides on <html>
@@ -382,14 +381,13 @@ if (!function_exists('ui_render_light_switch')) {
         $choice = ui_light_choice();
         $lights = [
             'auto' => ['Follow Istanbul\'s hour', '<circle cx="12" cy="12" r="8.2"/><path d="M12 7.4V12l3.1 1.9"/>'],
-            'dawn' => ['Dawn', '<path d="M3 18h18M6.6 18a5.4 5.4 0 0 1 10.8 0M12 6.2v2.9M5 11l2 2M19 11l-2 2"/>'],
-            'day' => ['Day', '<circle cx="12" cy="12" r="3.9"/><path d="M12 3.4v2.3M12 18.3v2.3M3.4 12h2.3M18.3 12h2.3M5.9 5.9l1.6 1.6M16.5 16.5l1.6 1.6M18.1 5.9l-1.6 1.6M7.5 16.5l-1.6 1.6"/>'],
-            'night' => ['Night', '<path d="M19.6 14.4A8 8 0 1 1 9.6 4.4a6.4 6.4 0 0 0 10 10Z"/>'],
+            'day' => ['White pages', '<circle cx="12" cy="12" r="3.9"/><path d="M12 3.4v2.3M12 18.3v2.3M3.4 12h2.3M18.3 12h2.3M5.9 5.9l1.6 1.6M16.5 16.5l1.6 1.6M18.1 5.9l-1.6 1.6M7.5 16.5l-1.6 1.6"/>'],
+            'night' => ['Black pages', '<path d="M19.6 14.4A8 8 0 1 1 9.6 4.4a6.4 6.4 0 0 0 10 10Z"/>'],
         ];
         ?>
 <div class="ui-light" role="group" aria-label="Light" data-light-switch hidden>
     <?php foreach ($lights as $key => [$label, $paths]):
-        $on = $key === 'auto' ? $choice === null : $choice === $key; ?>
+        $on = $key === 'auto' ? $choice === null : ($choice === 'dawn' ? 'day' : $choice) === $key; ?>
     <button class="ui-light-lamp" type="button" data-light-set="<?= $key ?>" aria-pressed="<?= $on ? 'true' : 'false' ?>" title="<?= htmlspecialchars($label) ?>">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $paths ?></svg>
         <span class="ui-sr-only"><?= htmlspecialchars($label) ?></span>
@@ -427,6 +425,7 @@ if (!function_exists('ui_render_navbar')) {
             }
         }
         ?>
+<?php include __DIR__ . '/sketch-defs.svg.php'; ?>
 <a class="ui-skip-link" href="#main-content">Skip to content</a>
 <header class="ui-navbar-wrap">
     <?php $releasePromos = ui_release_promos($requestPath); ?>
@@ -580,7 +579,7 @@ if (!function_exists('ui_render_footer')) {
         <div>
             <p class="ui-footer-name">Yunus Emre Vurgun</p>
             <p class="ui-footer-tag">Software developer &amp; IT specialist in Istanbul — AI/ML systems and operational technology.</p>
-            <p class="ui-footer-heading ui-footer-hour">Istanbul <time data-istanbul-clock><?= (new DateTimeImmutable('now', new DateTimeZone('Europe/Istanbul')))->format('H:i') ?></time> · <?= ui_scene_daypart() ?> light · 41.0082° N · 28.9784° E <button type="button" class="ui-atelier-shuffle" data-atelier-shuffle aria-label="Shuffle decorative plate" title="Shuffle decorative plate"><span class="ui-atelier-plate" data-atelier-plate>Atelier plate</span></button></p>
+            <p class="ui-footer-heading ui-footer-hour">Istanbul <time data-istanbul-clock><?= (new DateTimeImmutable('now', new DateTimeZone('Europe/Istanbul')))->format('H:i') ?></time> · <?= ui_scene_daypart() ?> light · 41.0082° N · 28.9784° E <button type="button" class="ui-atelier-shuffle" data-atelier-shuffle aria-label="Redraw the margin sketches" title="Redraw the margin sketches"><span class="ui-atelier-plate" data-atelier-plate>Redraw</span></button></p>
             <p class="ui-footer-copy">© <?= date('Y') ?> Yunus Emre Vurgun. All rights reserved.</p>
         </div>
         <nav aria-label="Site sections">
@@ -651,6 +650,7 @@ if (!function_exists('ui_render_footer')) {
    tags), leaving the mobile menu dead for the first seconds. */ ?>
 <script data-cfasync="false" src="<?= FULL_BASE_PATH ?>assets/js/navigation.js?v=<?= filemtime(__DIR__ . '/../../assets/js/navigation.js') ?>"></script>
 <script data-cfasync="false" src="<?= FULL_BASE_PATH ?>assets/js/ui-interactions.js?v=<?= filemtime(__DIR__ . '/../../assets/js/ui-interactions.js') ?>"></script>
+<script data-cfasync="false" defer src="<?= FULL_BASE_PATH ?>assets/js/sketch.js?v=<?= filemtime(__DIR__ . '/../../assets/js/sketch.js') ?>"></script>
 <script data-cfasync="false" defer src="<?= FULL_BASE_PATH ?>assets/js/marginalia.js?v=<?= filemtime(__DIR__ . '/../../assets/js/marginalia.js') ?>"></script>
 <?php ui_scene_boot_script(); ?>
 <?php

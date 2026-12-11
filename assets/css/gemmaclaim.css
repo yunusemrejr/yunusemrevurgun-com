@@ -1,7 +1,4 @@
-/* Claim Splitter (/gemmaclaim): the tool page, in the site's Field system.
-   Stone panels on the page field, pine ink, moss green for the one main action.
-   The head sprite is a claim split into pieces. Motion is the
-   shared press-and-release spring on buttons only. */
+/* Claim Splitter: graphite claim and evidence notes. */
 
 .gc {
   --gc-panel: var(--color-bg-card);
@@ -28,26 +25,26 @@
   margin: 4px;
   padding: 10px 24px 11px;
   border: 2px solid var(--color-action);
-  border-radius: var(--radius-full);
+  border-radius: 0;
   background: var(--color-action);
-  color: #fff;
-  font-family: var(--font-display);
+  color: var(--sk-sheet);
+  font-family: var(--sk-hand);
   font-size: var(--text-base);
   font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: inset 0 2px 0 rgba(var(--rim), 0.35), inset 0 -3px 0 rgba(12, 22, 15, 0.28), 0 6px 14px -6px rgba(40, 64, 43, 0.55);
-  transition: transform 320ms var(--ease-settle), background-color var(--transition-fast);
+
+
 }
 .gc-btn:hover {
   background: var(--color-action-hover);
   border-color: var(--color-action-hover);
-  color: #fff;
-  transform: scale(1.04, 0.97);
+  color: var(--sk-sheet);
+
 }
 .gc-btn:active {
-  transform: scale(0.95, 1.06);
+
 }
 .gc-btn:focus-visible,
 .gc-input:focus-visible {
@@ -58,7 +55,7 @@
   background: var(--color-fog-soft);
   border-color: var(--color-fog-soft);
   color: var(--color-text-tertiary);
-  box-shadow: none;
+
   cursor: not-allowed;
   transform: none;
 }
@@ -66,7 +63,7 @@
   background: var(--color-bg-card);
   border-color: var(--color-line-ink);
   color: var(--color-ink);
-  box-shadow: 0 4px 12px rgba(17, 33, 25, 0.08);
+
 }
 .gc-btn-ghost:hover {
   background: var(--color-fog-soft);
@@ -92,7 +89,7 @@
 }
 .gc-title {
   margin: 0 0 12px;
-  font-family: var(--font-display);
+  font-family: var(--sk-hand);
   font-size: clamp(1.75rem, 4.6vw, 2.75rem);
   font-weight: 600;
   line-height: 1.12;
@@ -116,8 +113,8 @@
   margin: 8px 0 12px;
   padding: 24px;
   background: var(--gc-panel);
-  border-radius: var(--radius-2xl);
-  box-shadow: var(--shadow-lg);
+  border-radius: 0;
+
 }
 
 .gc-status {
@@ -138,7 +135,7 @@
   flex: 1 1 100%;
   height: 16px;
   padding: 3px;
-  border-radius: var(--radius-full);
+  border-radius: 0;
   background: var(--color-fog-soft);
 }
 .gc-bar[hidden] {
@@ -148,16 +145,16 @@
   display: block;
   height: 100%;
   width: 0;
-  border-radius: var(--radius-full);
+  border-radius: 0;
   background: var(--color-action);
 }
 
 .gc-label {
   margin: 0 0 8px;
-  font-family: var(--font-display);
+  font-family: var(--sk-hand);
   font-size: var(--text-sm);
   font-weight: 600;
-  letter-spacing: 0.04em;
+
   color: var(--gc-dim);
 }
 
@@ -181,7 +178,7 @@
   align-self: flex-end;
   max-width: 88%;
   padding: 12px 18px;
-  border-radius: var(--radius-xl) var(--radius-xl) 6px var(--radius-xl);
+  border-radius: 0;
   background: var(--color-pine);
   color: var(--color-text-inverse);
   white-space: pre-wrap;
@@ -199,17 +196,17 @@
   position: relative;
   padding: 14px 18px 16px;
   background: var(--color-bg-elevated);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  border-radius: 0;
+
   overflow-wrap: anywhere;
 }
 .gc-brick-head {
   margin: 0 0 8px;
-  font-family: var(--font-display);
+  font-family: var(--sk-hand);
   font-size: var(--text-sm);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+
+
   color: var(--color-accent-ink);
   max-width: none;
 }
@@ -242,7 +239,7 @@
   top: 0.5em;
   width: 10px;
   height: 10px;
-  border-radius: var(--radius-full);
+  border-radius: 0;
   background: var(--color-action);
 }
 .gc-plain {
@@ -257,7 +254,7 @@
 .gc-system {
   padding: 10px 16px;
   border: 2px dashed var(--gc-line);
-  border-radius: var(--radius-lg);
+  border-radius: 0;
   color: var(--gc-dim);
   max-width: none;
 }
@@ -265,7 +262,7 @@
 /* ---------- examples + form ---------- */
 .gc-examples {
   padding-top: 12px;
-  border-top: 2px dotted var(--gc-line);
+ border-top: 1px dashed var(--gc-line);
 }
 .gc-example-list {
   display: flex;
@@ -291,17 +288,17 @@
   padding: 14px 16px;
   resize: vertical;
   border: 2px solid var(--color-control-border);
-  border-radius: var(--radius-lg);
+  border-radius: 0;
   background: var(--color-field);
   color: var(--gc-text);
-  font-family: var(--font-body);
+  font-family: var(--sk-text);
   font-size: var(--text-base);
   line-height: 1.5;
 }
 .gc-input:focus {
   outline: 0;
   border-color: var(--color-line-ink);
-  box-shadow: 0 0 0 4px rgba(227, 162, 39, 0.55);
+
 }
 .gc-input::placeholder {
   color: var(--color-text-tertiary);
@@ -332,7 +329,7 @@
 }
 .gc-h2 {
   margin: 0 0 20px;
-  font-family: var(--font-display);
+  font-family: var(--sk-hand);
   font-size: var(--text-2xl);
   font-weight: 600;
   max-width: none;
@@ -340,8 +337,8 @@
 .gc-facts {
   margin: 0;
   background: var(--color-bg-card);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-md);
+  border-radius: 0;
+
   padding: 8px 24px;
 }
 .gc-facts > div {
@@ -349,13 +346,13 @@
   grid-template-columns: 7.5rem 1fr;
   gap: 4px 16px;
   padding: 14px 0;
-  border-top: 2px dotted var(--gc-line);
+ border-top: 1px dashed var(--gc-line);
 }
 .gc-facts > div:first-child {
   border-top: 0;
 }
 .gc-facts dt {
-  font-family: var(--font-display);
+  font-family: var(--sk-hand);
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-accent-ink);
@@ -431,15 +428,15 @@
 
 .gc { max-width: var(--content-max-width); }
 .gc-title { max-width: 20ch; font-size: clamp(2rem, 1.3rem + 2.2vw, 3.25rem); line-height: 1.04; text-wrap: balance; }
-.gc-chat { border: 1px solid var(--color-line-ink); box-shadow: none; min-width: 0; }
+.gc-chat { border: 1px solid var(--color-line-ink); min-width: 0; }
 .gc-how { max-width: none; margin: 0; padding: clamp(28px, 4vw, 52px) 0; border-top: 1px solid var(--color-border-strong); }
-.gc-facts { padding: 0; background: transparent; border-radius: 0; box-shadow: none; }
+.gc-facts { padding: 0; background: transparent; border-radius: 0; }
 .gc-facts > div { border-top: 1px solid var(--color-border); }
 .gc-facts > div:first-child { border-top: 1px solid var(--color-border); }
 .gc-more { list-style: none; padding: 0; }
 .gc-more li { padding: 1rem 0; border-top: 1px solid var(--color-border); }
 .gc-more li + li { margin: 0; }
-.gc-more a { font-family: var(--font-display); font-weight: 600; }
+.gc-more a { font-family: var(--sk-hand); font-weight: 600; }
 @media (min-width: 1000px) {
  .gc { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 clamp(32px, 4vw, 64px); align-items: start; }
  .gc > .gc-back { grid-column: 1 / -1; justify-self: start; }
@@ -453,3 +450,13 @@
  .gc-how > :not(h2) { grid-column: 2; }
  .gc-faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-8); }
 }
+
+.gc-title, .gc-how h2 { font-family: var(--sk-hand); font-variation-settings: var(--sk-hand-head); }
+.gc-btn { background: var(--sk-sheet); color: var(--sk-graphite); border: 1px solid var(--sk-pencil); }
+.gc-btn:hover:not([disabled]) { background: var(--sk-hatch), var(--sk-sheet); color: var(--sk-graphite); }
+.gc-user { background: var(--sk-paper); color: var(--sk-graphite); border: 1px solid var(--sk-rule); }
+.gc-brick { border: 1px solid var(--sk-rule); }
+.gc-input:focus-visible { outline: 2px dashed var(--sk-graphite); outline-offset: 3px; }
+.gc-sprite { color: var(--sk-graphite); }
+.gc-sprite rect { stroke: currentColor; stroke-width: .17; fill: var(--sk-smudge); }
+.gc-sprite rect:nth-child(3n) { fill: var(--sk-rule); }

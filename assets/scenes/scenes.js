@@ -4,7 +4,7 @@
    style variants; the pages show a poster until the live canvas is ready.
 
    export function mount(el, {scene:'lookout'|'study'|'bosphorus', variant, quality:'auto'|'low'|'high'})
-     -> { start(), stop(), dispose(), ready, stats(), view() }
+     -> { start(), stop(), dispose(), ready, stats(), view(), setDraw(value) }
    export function manager()
 
    Nothing here runs until start() is called. Only the most visible scene on a page animates.
@@ -223,14 +223,15 @@ function loadInk(scene) {
 export function mount(el, opts = {}) {
   if (!INK.includes(opts.scene) && !MODULES.includes(opts.scene)) {
     const ready = Promise.resolve({ fallback: 'unknown' }), noop = () => {};
-    return { el, sceneName: opts.scene, ready, start: noop, stop: noop, dispose: noop, stats: () => ({ quality: 'auto', variant: opts.variant, frames: 0, median: 0, ratio: 0, size: [0, 0] }), view: () => null };
+    return { el, sceneName: opts.scene, ready, start: noop, stop: noop, dispose: noop, setDraw: noop, stats: () => ({ quality: 'auto', variant: opts.variant, frames: 0, median: 0, ratio: 0, size: [0, 0] }), view: () => null };
   }
-  let real = null, wanted = false, gone = false, done;
+  let real = null, wanted = false, gone = false, done, pendingDraw;
   const ready = new Promise((res) => { done = res; });
   const ctrl = {
     el, sceneName: opts.scene, ready,
     start() { wanted = true; if (real) real.start(); },
     stop() { wanted = false; if (real) real.stop(); },
+    setDraw(value) { if (real) real.setDraw(value); else if (Number.isFinite(value)) pendingDraw = value; },
     dispose() { gone = true; if (real) real.dispose(); done({ fallback: 'webgl' }); },
     stats: () => (real ? real.stats() : { quality: 'auto', variant: opts.variant, frames: 0, median: 0, ratio: 0, size: [0, 0] }),
     view: () => (real && real.view ? real.view() : null)
@@ -238,11 +239,26 @@ export function mount(el, opts = {}) {
   loadInk(opts.scene).then((ink) => {
     if (gone) return;
     real = mountScene(el, opts, ink);
+    if (pendingDraw !== undefined) real.setDraw(pendingDraw);
     Object.defineProperty(ctrl, '_real', { value: real });
     real.ready.then(done);
     if (wanted) real.start();
   }, () => done({ fallback: 'load' }));
   return ctrl;
+}
+
+// Reproduce the poster's cover crop without drawing pixels outside the band.
+function posterSheet(el, cw, ch) {
+  const img = el.querySelector('img.scene-poster');
+  if (!img || getComputedStyle(img).objectFit !== 'cover') return null;
+  const source = [...el.querySelectorAll('picture source[media]')].find((s) => matchMedia(s.media).matches) || img;
+  const width = Number(source.getAttribute('width')), height = Number(source.getAttribute('height'));
+  if (!(width > 0 && height > 0)) return null;
+  const scale = Math.max(cw / width, ch / height);
+  const w = cw / scale, h = ch / scale;
+  const [px, py] = getComputedStyle(img).objectPosition.split(' ');
+  const fraction = (v) => v?.endsWith('%') ? parseFloat(v) / 100 : .5;
+  return { width, height, w, h, x: (width - w) * fraction(px), y: (height - h) * fraction(py) };
 }
 
 function mountScene(el, { scene = 'lookout', variant, quality = 'auto', poster = false } = {}, ink) {
@@ -261,6 +277,7 @@ function mountScene(el, { scene = 'lookout', variant, quality = 'auto', poster =
     _metrics: { frames: 0, median: 0 }
   };
   const noop = () => {};
+  ctrl.setDraw = noop;
   ctrl.stats = () => ({ quality: q, variant: v, frames: ctrl._frames, median: ctrl._metrics.median, ratio: ctrl._ratio || 0, size: ctrl._size || [0, 0] });
 
   if (!webglSupport()) {
@@ -286,9 +303,10 @@ function mountScene(el, { scene = 'lookout', variant, quality = 'auto', poster =
   const world = ink.build(scene, v, q, renderer, { poster });
   renderer.setClearColor(world.clear, 1); renderer.toneMapping = THREE.NoToneMapping;
   const { scene: sc, camera } = world;
-  const draw = () => world.render();
+  const draw = () => world.render(sheet);
 
-  let w = 0, h = 0, ratio = 1;
+  let w = 0, h = 0, ratio = 1, sheet = null;
+  const crop = new THREE.Matrix4();
   function measure() {
     const r = el.getBoundingClientRect();
     const cw = Math.max(1, Math.round(r.width || el.clientWidth || 800));
@@ -302,20 +320,33 @@ function mountScene(el, { scene = 'lookout', variant, quality = 'auto', poster =
       w = cw; h = ch;
       renderer.setPixelRatio(ratio);
       renderer.setSize(cw, ch, false);
-      world.resize(cw / ch);
+      sheet = !poster && posterSheet(el, cw, ch);
+      world.resize(sheet ? sheet.width / sheet.height : cw / ch);
+      if (sheet) {
+        const { width, height, w, h, x, y } = sheet;
+        crop.set(width / w, 0, 0, (width - w - 2 * x) / w,
+          0, height / h, 0, (2 * y + h - height) / h, 0, 0, 1, 0, 0, 0, 0, 1);
+        camera.projectionMatrix.premultiply(crop);
+        camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+      }
       if (look) look.rebase();
     }
     ctrl._ratio = ratio; ctrl._size = [cw, ch];
   }
   let look = null, lookRaf = 0, lookLast = 0;
   measure();
-  world.resize(w / h);
+  if (!poster) world.update(0.016);
   draw();
   if (!poster) {
     look = lookRig(ctrl, canvas, camera, world, wake);
     look.rebase();
     ctrl.view = () => look.view();
   }
+  ctrl.setDraw = (value) => {
+    if (ctrl._disposed || !world.setDraw(value) || ctrl._animating) return;
+    if (poster) draw();
+    else wake();
+  };
   /* a drag on a band that is not animating (resting, or second on the page) draws its own frames until the view is home */
   function wake() {
     if (ctrl._animating || lookRaf || ctrl._disposed) return;
@@ -401,6 +432,8 @@ function mountScene(el, { scene = 'lookout', variant, quality = 'auto', poster =
     ctrl.stop();
     ctrl._disposed = true;
     if (lookRaf) cancelAnimationFrame(lookRaf);
+    ctrl._ro?.disconnect();
+    ctrl._motionOff?.();
     if (look) look.dispose();
     try { world.dispose && world.dispose(); } catch (e) {}
     sc.traverse((o) => {

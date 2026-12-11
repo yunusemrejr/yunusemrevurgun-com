@@ -59,36 +59,13 @@
 
   import(scenesUrl()).then(function (mod) {
     var ctrl = mod.mount(fig, { scene: scene, variant: variant || undefined, quality: 'high', poster: true });
-    var parked = false;
+    var draw = q.has('draw') ? Number(q.get('draw')) : 0.62;
+    ctrl.setDraw(draw);
     ctrl.start();
-
-    function park(canvas) {
-      canvas.classList.add('scene-canvas');
-      canvas.setAttribute('aria-hidden', 'true');
-      if (parked) return;
-      parked = true;
-      requestAnimationFrame(function () {
-        try { ctrl.stop(); } catch (e) {}
-        status.stats = ctrl.stats();
-        status.ready = true;
-      });
-    }
-
-    var canvas = fig.querySelector('canvas');
-    if (canvas) park(canvas);
-    else {
-      var mo = new MutationObserver(function () {
-        var cv = fig.querySelector('canvas');
-        if (cv) { mo.disconnect(); park(cv); }
-      });
-      mo.observe(fig, { childList: true });
-    }
-
-    ctrl.ready.then(function (r) {
-      status.result = r || null;
-      if (r && r.fallback) { status.fallback = r.fallback; status.ready = true; }
-    }, function (err) {
-      status.error = String((err && err.message) || err);
+    return ctrl.ready.then(function (result) {
+      status.result = result;
+      status.fallback = (result && result.fallback) || null;
+      status.stats = ctrl.stats();
       status.ready = true;
     });
   }).catch(function (err) {

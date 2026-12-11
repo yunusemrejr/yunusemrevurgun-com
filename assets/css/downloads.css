@@ -58,10 +58,11 @@
 }
 
 .ui-download-section-label {
-  font-family: var(--font-display);
+  font-family: var(--sk-hand);
   font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  text-transform: none;
+  font-variation-settings: var(--sk-hand-note);
+  letter-spacing: normal;
   color: var(--color-text-secondary);
   margin: var(--space-4) 0 var(--space-2);
 }
@@ -91,22 +92,23 @@
 
 /* GitHub is the primary action: pine ink with the mark, so it reads as the source link. */
 .ui-btn-github {
-  background: var(--color-ink, #1c2b20);
-  color: #fff;
-  border-color: var(--color-ink, #1c2b20);
+  background: var(--color-ink, var(--sk-graphite));
+  color: var(--sk-paper);
+  border-color: var(--color-ink, var(--sk-rule));
 }
 
 .ui-btn-github:hover,
 .ui-btn-github:focus-visible {
-  background: #142019;
-  color: #fff;
+  background: var(--sk-graphite);
+  color: var(--sk-paper);
 }
 
 .ui-download-kind {
-  font-family: var(--font-display);
+  font-family: var(--sk-hand);
   font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  text-transform: none;
+  font-variation-settings: var(--sk-hand-note);
+  letter-spacing: normal;
   color: var(--color-text-secondary);
   margin: 0 0 var(--space-1);
 }

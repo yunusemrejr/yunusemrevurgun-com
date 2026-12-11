@@ -73,16 +73,41 @@
   }
 
   var records = [];
+  var drawFrame = 0;
+
+  function finishDrawing(rec) {
+    if (!rec.near || !rec.dressed || rec.dead || !rec.ctrl || rec.draw >= 1) return;
+    var band = rec.el.getBoundingClientRect();
+    if (band.top >= 0 || band.height <= 0) return;
+    var next = 0.62 + 0.38 * Math.min(1, -band.top / (0.4 * band.height));
+    if (next > rec.draw) {
+      rec.draw = next;
+      rec.ctrl.setDraw(next);
+    }
+  }
+
+  function queueDrawing() {
+    if (drawFrame || document.hidden || !motionAllowed()) return;
+    drawFrame = requestAnimationFrame(function () {
+      drawFrame = 0;
+      records.forEach(finishDrawing);
+    });
+  }
 
   function dress(rec, canvas) {
     canvas.classList.add('scene-canvas');
     canvas.setAttribute('aria-hidden', 'true');
     if (rec.dressed) return;
-    rec.dressed = true;
-    // The canvas is appended before mount() draws its first frame. Wait for that frame to be composited.
+    // Present the same drawing stage as the poster before applying any scroll already accrued.
+    var ctrl = rec.ctrl;
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
-        if (!rec.dead && rec.ctrl && document.documentElement.contains(rec.el)) rec.el.classList.add('is-live');
+        if (rec.dead || rec.ctrl !== ctrl || !document.documentElement.contains(rec.el)) return;
+        rec.el.classList.add('is-live');
+        rec.dressed = true;
+        if (rec.near && !document.hidden) ctrl.start();
+        if (rec.draw > 0.62) ctrl.setDraw(rec.draw);
+        queueDrawing();
       });
     });
   }
@@ -102,7 +127,6 @@
           quality: 'auto'
         });
         rec.ctrl = ctrl;
-        ctrl.start();
       } catch (err) {
         rec.dead = true;
         warn(err);
@@ -147,7 +171,9 @@
       if (!rec) return;
       rec.near = entry.isIntersecting;
       if (entry.isIntersecting) {
-        ensure(rec);
+        if (rec.ctrl) rec.ctrl.start();
+        else ensure(rec);
+        queueDrawing();
       } else if (rec.ctrl) {
         rec.ctrl.stop();
       }
@@ -155,11 +181,14 @@
   }, { rootMargin: '200px 0px', threshold: 0 });
 
   figures.forEach(function (el) {
-    var rec = { el: el, ctrl: null, near: false, dead: false, loading: false, dressed: false, observer: null };
+    var rec = { el: el, ctrl: null, near: false, dead: false, loading: false, dressed: false, observer: null, draw: 0.62 };
     el._sceneBoot = rec;
     records.push(rec);
     io.observe(el);
   });
+
+  window.addEventListener('scroll', queueDrawing, { passive: true });
+  window.addEventListener('resize', queueDrawing);
 
   document.addEventListener('visibilitychange', function () {
     records.forEach(function (rec) {

@@ -1,5 +1,5 @@
 /* Section pages: lists, stacked rows on a phone, row actions, empty states, file inputs.
-   Loads after admin-space.css; same tokens, no new colours. */
+   Loads after admin-space.css; same tokens, no new colours. Ends with the Bootstrap 5 components set to paper and graphite. */
 
 body.admin-container .admin-inline-form { display: inline-flex; margin: 0; }
 body.admin-container .admin-empty-state a.admin-btn { margin-top: 16px; text-decoration: none; }
@@ -10,7 +10,7 @@ body.admin-container .admin-cell-title > strong { display: block; }
 body.admin-container .admin-cell-actions { text-align: right; }
 body.admin-container .admin-cell-actions .admin-action-buttons { justify-content: flex-end; }
 body.admin-container .admin-list-note { margin: 0 0 16px; color: var(--adm-ink-2); font-size: var(--text-sm); max-width: 68ch; }
-body.admin-container .admin-link { color: var(--adm-action); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+body.admin-container .admin-link { color: var(--adm-action); font-weight: 600; text-decoration: none; background: var(--sk-underline) left bottom / 100% 5px no-repeat; padding-bottom: 2px; }
 body.admin-container .admin-link:hover { color: var(--adm-action-hover); }
 body.admin-container .admin-pagination-wrap { margin-top: 16px; }
 
@@ -22,20 +22,21 @@ body.admin-container input[type="file"]::file-selector-button {
   min-height: 32px;
   margin-right: 12px;
   padding: 0 12px;
-  border: 1px solid var(--adm-line-strong);
-  border-radius: 8px;
-  background: var(--adm-panel-quiet);
+  border: 1.5px solid var(--adm-line-strong);
+  border-radius: var(--sk-wobble);
+  background: transparent;
   color: var(--adm-ink);
-  font-family: var(--font-label);
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-ui);
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: 520;
   cursor: pointer;
 }
 
 /* Keyboard focus on every control of a section page. */
 body.admin-container .admin-content :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 2px;
+  outline: 2px dashed var(--sk-graphite);
+  outline-offset: 3px;
 }
 
 body.admin-container .field-error[hidden] { display: none; }
@@ -98,4 +99,149 @@ body.admin-container [aria-invalid="true"] { border-color: var(--adm-danger); }
   body.admin-container .admin-table-stack tbody tr:hover { background: var(--adm-panel); }
   body.admin-container .admin-page-actions { width: 100%; margin-left: 0; }
   body.admin-container .admin-page-actions > .admin-btn { flex: 1 1 auto; }
+}
+
+/* ===== BOOTSTRAP 5 COMPONENTS, DRAWN IN GRAPHITE ===== */
+body.admin-container {
+  --bs-body-bg: var(--sk-paper);
+  --bs-body-color: var(--sk-graphite);
+  --bs-border-color: var(--sk-rule);
+  --bs-link-color: var(--sk-graphite);
+  --bs-link-hover-color: var(--sk-graphite);
+  --bs-emphasis-color: var(--sk-graphite);
+  --bs-secondary-color: var(--sk-lead);
+}
+
+body.admin-container .btn {
+  --bs-btn-border-width: 1.5px;
+  --bs-btn-border-radius: 0;
+  --bs-btn-focus-box-shadow: none;
+  border: 1.5px solid var(--sk-graphite);
+  border-radius: var(--sk-wobble);
+  background: transparent;
+  color: var(--sk-graphite);
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-ui);
+  font-weight: 520;
+  box-shadow: none;
+}
+body.admin-container .btn:hover, body.admin-container .btn:focus-visible { background: var(--sk-hatch), transparent; color: var(--sk-graphite); border-color: var(--sk-graphite); }
+body.admin-container :is(.btn-primary, .btn-success, .btn-info, .btn-dark) { background: var(--sk-graphite); color: var(--sk-paper); }
+body.admin-container :is(.btn-primary, .btn-success, .btn-info, .btn-dark):hover,
+body.admin-container :is(.btn-primary, .btn-success, .btn-info, .btn-dark):focus-visible { background-color: var(--sk-graphite); background-image: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--sk-paper) 38%, transparent) 0 1px, transparent 1px 5px); color: var(--sk-paper); }
+body.admin-container :is(.btn-danger, .btn-outline-danger) { border-style: dashed; border-width: 2px; }
+body.admin-container .btn-danger { background: var(--sk-graphite); color: var(--sk-paper); }
+body.admin-container .btn-danger:hover { background-color: var(--sk-graphite); color: var(--sk-paper); }
+body.admin-container .btn-warning, body.admin-container .btn-outline-warning { border-style: dashed; }
+body.admin-container .btn:disabled, body.admin-container .btn.disabled { opacity: 0.5; }
+body.admin-container .btn-close { background: none; opacity: 1; position: relative; width: 2.75rem; height: 2.75rem; padding: 0; color: var(--sk-graphite); }
+body.admin-container .btn-close::before { content: "\00D7"; position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--sk-hand); font-size: 1.75rem; line-height: 1; }
+body.admin-container .btn-close:hover { background: var(--sk-hatch), transparent; }
+
+/* modals: a sheet laid on the page */
+body.admin-container .modal-backdrop { --bs-backdrop-bg: #141414; --bs-backdrop-opacity: 0.4; }
+body.admin-container .modal-content {
+  border: 1.5px solid var(--sk-graphite);
+  border-radius: 2px;
+  background-color: var(--sk-sheet);
+  background-image: var(--sk-tooth);
+  color: var(--sk-graphite);
+  box-shadow: 7px 7px 0 -1px var(--sk-paper), 8px 8px 0 0 var(--sk-rule);
+}
+body.admin-container :is(.modal-header, .modal-footer) { border-color: var(--sk-rule); border-style: dashed; border-width: 0 0 1.5px; background: transparent; }
+body.admin-container .modal-footer { border-width: 1.5px 0 0; }
+body.admin-container .modal-title { font-family: var(--sk-hand); font-variation-settings: var(--sk-hand-head); font-weight: 640; }
+
+/* dropdowns */
+body.admin-container .dropdown-menu { --bs-dropdown-bg: var(--sk-sheet); --bs-dropdown-border-color: var(--sk-graphite); --bs-dropdown-link-hover-bg: transparent; --bs-dropdown-link-active-bg: transparent; --bs-dropdown-link-active-color: var(--sk-graphite); border-width: 1.5px; border-radius: 2px; box-shadow: 5px 5px 0 -1px var(--sk-paper), 6px 6px 0 0 var(--sk-rule); }
+body.admin-container .dropdown-item { color: var(--sk-graphite); }
+body.admin-container .dropdown-item:hover, body.admin-container .dropdown-item:focus, body.admin-container .dropdown-item.active { background: var(--sk-hatch), transparent; color: var(--sk-graphite); }
+body.admin-container .dropdown-divider { border-top: 1.5px dashed var(--sk-rule); opacity: 1; }
+
+/* tabs */
+body.admin-container .nav-tabs { --bs-nav-tabs-border-color: var(--sk-rule); --bs-nav-tabs-link-active-bg: transparent; --bs-nav-tabs-link-active-border-color: transparent; --bs-nav-tabs-link-hover-border-color: transparent; border-bottom: 1.5px dashed var(--sk-rule); }
+body.admin-container .nav-tabs .nav-link { border-radius: 0; color: var(--sk-pencil); font-family: var(--sk-hand); font-variation-settings: var(--sk-hand-ui); }
+body.admin-container .nav-tabs .nav-link:hover { color: var(--sk-graphite); background: var(--sk-hatch), transparent; }
+body.admin-container .nav-tabs .nav-link.active { color: var(--sk-graphite); background: var(--sk-underline) left bottom 4px / 100% 5px no-repeat; }
+
+/* badges, never pills and never coloured */
+body.admin-container .badge { border: 1px solid var(--sk-graphite); border-radius: var(--sk-wobble); background: transparent !important; color: var(--sk-graphite) !important; font-family: var(--sk-hand); font-variation-settings: var(--sk-hand-note); font-weight: 420; letter-spacing: 0; text-transform: none; }
+body.admin-container .badge.bg-primary, body.admin-container .badge.bg-success, body.admin-container .badge.bg-dark { background: var(--sk-graphite) !important; color: var(--sk-paper) !important; }
+body.admin-container .badge.bg-warning, body.admin-container .badge.bg-secondary { border-style: dashed; }
+body.admin-container .badge.bg-danger { border-style: dashed; border-width: 2px; background: var(--sk-hatch) !important; }
+
+/* checks, radios, switches */
+body.admin-container .form-check-input { --bs-form-check-bg: var(--sk-sheet); border: 1.5px solid var(--sk-graphite); box-shadow: none; }
+body.admin-container .form-check-input:checked { background-color: var(--sk-graphite); border-color: var(--sk-graphite); }
+body.admin-container .form-check-input:focus { box-shadow: none; outline: 2px dashed var(--sk-graphite); outline-offset: 3px; border-color: var(--sk-graphite); }
+body.admin-container .form-check-label { color: var(--sk-graphite); }
+body.admin-container :is(.form-control, .form-select) { border: 1.5px solid var(--sk-graphite); border-radius: 10px 3px 9px 4px / 4px 9px 3px 10px; background-color: var(--sk-sheet); color: var(--sk-graphite); box-shadow: none; }
+body.admin-container :is(.form-control, .form-select):focus { border-color: var(--sk-graphite); box-shadow: none; outline: 2px dashed var(--sk-graphite); outline-offset: 3px; }
+body.admin-container :is(.form-control, .form-select).is-invalid { border-style: dashed; border-width: 2px; background-image: none; }
+body.admin-container .invalid-feedback { color: var(--sk-graphite); font-family: var(--sk-hand); font-variation-settings: var(--sk-hand-note); }
+
+/* list groups, cards, tables, progress, spinners, toasts */
+body.admin-container .list-group { --bs-list-group-bg: transparent; --bs-list-group-border-color: var(--sk-rule); --bs-list-group-action-hover-bg: var(--sk-smudge); --bs-list-group-active-bg: var(--sk-graphite); --bs-list-group-active-border-color: var(--sk-graphite); --bs-list-group-active-color: var(--sk-paper); --bs-list-group-border-radius: 0; }
+body.admin-container .card { --bs-card-bg: var(--sk-sheet); --bs-card-border-color: var(--sk-graphite); --bs-card-cap-bg: transparent; --bs-card-border-radius: 2px; border-width: 1.5px; }
+body.admin-container .table { --bs-table-bg: transparent; --bs-table-color: var(--sk-pencil); --bs-table-border-color: var(--sk-rule); --bs-table-hover-bg: var(--sk-smudge); --bs-table-striped-bg: var(--sk-smudge); }
+body.admin-container .progress { --bs-progress-bg: transparent; --bs-progress-bar-bg: var(--sk-graphite); --bs-progress-border-radius: 3px; border: 1.5px solid var(--sk-graphite); }
+body.admin-container .progress-bar { background-color: var(--sk-graphite); color: var(--sk-paper); }
+body.admin-container .spinner-border { color: var(--sk-graphite); border-style: dashed; }
+body.admin-container .toast { --bs-toast-bg: var(--sk-sheet); --bs-toast-border-color: var(--sk-graphite); --bs-toast-color: var(--sk-graphite); --bs-toast-border-radius: 2px; border-width: 1.5px; box-shadow: 5px 5px 0 -1px var(--sk-paper), 6px 6px 0 0 var(--sk-rule); }
+body.admin-container .alert { --bs-alert-bg: var(--sk-sheet); --bs-alert-color: var(--sk-graphite); --bs-alert-border-color: var(--sk-graphite); border-width: 1.5px; border-radius: 2px; }
+body.admin-container .alert-danger { border-style: dashed; border-width: 2.5px; }
+body.admin-container .alert-warning { border-style: dashed; }
+body.admin-container .alert-link { color: var(--sk-graphite); }
+
+/* editors: ruled boxes with a pencil toolbar */
+body.admin-container :is(.blog-admin-content-editor, .blog-admin-preview, .rmrp-md-preview, .updates-md-preview, .updates-preview, .updates-reply-preview) {
+  border: 1.5px solid var(--sk-graphite);
+  border-radius: 10px 3px 9px 4px / 4px 9px 3px 10px;
+  background-color: var(--sk-sheet);
+  color: var(--sk-graphite);
+}
+body.admin-container :is(.blog-admin-content-editor, .rmrp-md-preview, .updates-md-preview) :is(h1, h2, h3, h4) { font-family: var(--sk-hand); font-variation-settings: var(--sk-hand-head); }
+body.admin-container :is(.blog-admin-content-editor, .rmrp-md-preview, .updates-md-preview) a { color: var(--sk-graphite); text-decoration: none; background: var(--sk-underline) left bottom / 100% 5px no-repeat; }
+body.admin-container :is(.blog-admin-content-editor, .rmrp-md-preview, .updates-md-preview) blockquote { border-left: 0; padding-left: 1.2rem; font-family: var(--sk-hand); font-variation-settings: var(--sk-hand-note); }
+body.admin-container :is(.blog-admin-content-editor, .rmrp-md-preview, .updates-md-preview) img { border-radius: 0; }
+body.admin-container :is(.blog-admin-content-editor):focus { border-color: var(--sk-graphite); box-shadow: none; outline: 2px dashed var(--sk-graphite); outline-offset: 3px; }
+body.admin-container :is(.blog-admin-editor-toolbar, .rmrp-md-toolbar, .updates-md-toolbar) { background: transparent; border: 0; border-bottom: 1.5px dashed var(--sk-rule); border-radius: 0; }
+body.admin-container :is(.blog-admin-editor-toolbar, .rmrp-md-toolbar, .updates-md-toolbar) button {
+  border: 1px solid var(--sk-rule);
+  border-radius: var(--sk-wobble);
+  background: transparent;
+  color: var(--sk-graphite);
+}
+body.admin-container :is(.blog-admin-editor-toolbar, .rmrp-md-toolbar, .updates-md-toolbar) button:hover { background: var(--sk-hatch), transparent; border-color: var(--sk-graphite); color: var(--sk-graphite); }
+body.admin-container :is(.rmrp-md-editor, .updates-md-editor) .rmrp-source, body.admin-container :is(.rmrp-md-editor, .updates-md-editor) textarea { border-radius: 10px 3px 9px 4px / 4px 9px 3px 10px; }
+
+body.admin-container :is(.blog-admin-preview, .rmrp-md-preview, .updates-md-preview, .updates-preview) { border-style: dashed; border-width: 1.5px; background: transparent; }
+
+/* icons drawn with a soft pencil wobble */
+body.admin-container i.bi { filter: url(#sk-wobble); }
+
+/* destructive confirm: filled graphite with a dashed edge; the dialog sits in the middle of the sheet */
+body.admin-container .admin-dialog { margin: auto; }
+body.admin-container .admin-btn.admin-btn-danger-solid { background-color: var(--sk-graphite); border-style: dashed; border-width: 2px; border-color: var(--sk-graphite); color: var(--sk-paper); }
+body.admin-container .admin-btn.admin-btn-danger-solid:hover { background-image: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--sk-paper) 38%, transparent) 0 1px, transparent 1px 5px); color: var(--sk-paper); }
+body.admin-container :is(.blog-admin-form-control, .portfolio-admin-form-control, .settings-textarea, input, textarea, select)[aria-invalid="true"],
+body.admin-container :is(.blog-admin-form-control, .portfolio-admin-form-control).is-invalid { border-style: dashed; border-width: 2px; }
+
+/* utility colours used in the views: all graphite */
+body.admin-container :is(.text-success, .text-danger, .text-warning, .text-info, .text-primary) { color: var(--sk-graphite) !important; }
+body.admin-container .text-danger { text-decoration: underline dashed; text-underline-offset: 3px; }
+body.admin-container :is(.text-muted, .text-secondary, .text-body-secondary) { color: var(--sk-lead) !important; }
+body.admin-container :is(.bg-success, .bg-danger, .bg-warning, .bg-info, .bg-primary, .bg-light, .bg-body-secondary) { background-color: var(--sk-smudge) !important; color: var(--sk-graphite) !important; }
+body.admin-container .bg-dark { background-color: var(--sk-graphite) !important; color: var(--sk-paper) !important; }
+body.admin-container :is(.border-success, .border-danger, .border-warning, .border-info, .border-primary) { border-color: var(--sk-graphite) !important; }
+
+/* tables and the dense text inside them stay in the reading face */
+body.admin-container :is(td, .admin-table td) { font-family: var(--sk-text); }
+body.admin-container :is(.admin-card-header, .settings-card-header) { border-bottom-style: dashed; }
+body.admin-container hr { border: 0; height: 2px; background: var(--sk-underline) center / 100% 6px no-repeat; opacity: 0.7; }
+body.admin-container code, body.admin-container kbd { background: var(--sk-smudge); color: var(--sk-graphite); border-radius: 2px; }
+body.admin-container img { filter: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  body.admin-container * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }

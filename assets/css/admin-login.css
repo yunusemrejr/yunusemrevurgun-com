@@ -5,7 +5,8 @@ body.admin-login-body {
   min-height: 100vh;
   min-height: 100svh;
   margin: 0;
-  background: var(--adm-page);
+  background-color: var(--adm-page);
+  background-image: var(--sk-tooth);
   color: var(--adm-ink);
 }
 
@@ -23,6 +24,7 @@ body.admin-login-body {
   margin: 0;
   overflow: hidden;
   background: var(--adm-ground);
+  border-bottom: 1.5px dashed var(--sk-graphite);
 }
 .admin-login-scene > picture, .admin-login-scene img { display: block; }
 .admin-login-scene > picture img { width: 100%; height: 100%; object-fit: cover; object-position: center 60%; }
@@ -35,28 +37,28 @@ body.admin-login-body {
   gap: 12px;
   max-width: calc(100% - 32px);
   padding: 10px 16px 10px 10px;
+  border: 1.5px solid var(--sk-graphite);
   border-radius: var(--adm-r-panel);
-  background: var(--adm-ground);
-  color: var(--adm-side-ink);
+  background-color: var(--sk-sheet);
+  background-image: var(--sk-tooth);
+  color: var(--sk-graphite);
 }
-.admin-login-mascot { width: 36px; height: 36px; flex-shrink: 0; border-radius: 8px; }
+.admin-login-mascot { width: 36px; height: 36px; flex-shrink: 0; border-radius: 0; filter: grayscale(1) contrast(1.15); }
 .admin-login-site {
-  font-family: var(--font-label);
+  font-family: var(--sk-hand);
+  font-variation-settings: "wght" 700, "INFM" 70;
   font-size: 1.25rem;
   font-weight: 700;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   line-height: 1.1;
 }
 
 /* ----- Form ----- */
 .admin-login-panel { display: flex; align-items: center; justify-content: center; padding: 32px 20px 48px; }
-.admin-login-form-container { width: min(100%, 400px); }
+.admin-login-form-container { width: min(100%, 400px); padding: 28px 28px 24px; background: var(--sk-sheet); background-image: var(--sk-tooth); }
 body.admin-login-body .admin-login-title {
   margin: 0 0 24px;
-  font-family: var(--font-label);
-  font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 2.25rem;
   line-height: 1.1;
 }
 .admin-login-form { display: block; }
@@ -68,10 +70,11 @@ body.admin-login-body .admin-login-title {
   align-items: center;
   min-height: 44px;
   padding: 0 16px;
-  border: 1px solid var(--adm-line);
-  border-radius: var(--adm-r-control);
-  background: var(--adm-panel-quiet);
-  font-family: var(--font-label);
+  border: 1.5px dashed var(--adm-line-strong);
+  border-radius: var(--adm-field-r);
+  background: transparent;
+  font-family: var(--sk-hand);
+  font-variation-settings: "wght" 700, "INFM" 70;
   font-size: 1.375rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -87,15 +90,13 @@ body.admin-login-body .admin-login-title {
   width: 48px;
   height: 100%;
   border: 0;
-  border-radius: 0 var(--adm-r-control) var(--adm-r-control) 0;
+  border-radius: 0;
   background: transparent;
   color: var(--adm-ink-2);
   font-size: 1.125rem;
   cursor: pointer;
 }
 .admin-password-toggle:hover { color: var(--adm-ink); }
-body.admin-login-body .field-error { margin-top: 6px; color: var(--adm-danger); font-size: var(--text-xs); font-weight: 600; }
-body.admin-login-body .admin-form-control.is-invalid { border-color: var(--adm-danger); }
 
 .admin-login-submit { width: 100%; margin-top: 4px; }
 .admin-login-submit .btn-loading { display: none; align-items: center; gap: 8px; }
@@ -109,7 +110,7 @@ body.admin-login-body .admin-alert { margin-bottom: 20px; }
 
 /* ----- No JavaScript ----- */
 .admin-login-noscript { position: fixed; inset: 0; z-index: var(--z-toast); display: grid; place-items: center; padding: 32px; background: var(--adm-page); text-align: center; }
-.admin-login-noscript h1 { margin: 0 0 12px; font-family: var(--font-label); font-size: 1.75rem; }
+.admin-login-noscript h1 { margin: 0 0 12px; font-size: 1.75rem; }
 .admin-login-noscript a { color: var(--adm-ink); text-decoration: underline; }
 
 @media (min-width: 900px) {
@@ -117,6 +118,7 @@ body.admin-login-body .admin-alert { margin-bottom: 20px; }
   .admin-login-scene { height: auto; min-height: 100vh; min-height: 100svh; }
   .admin-login-scene > picture { position: absolute; inset: 0; }
   .admin-login-scene > picture img { object-position: center; }
+  .admin-login-scene { border-bottom: 0; border-right: 1.5px dashed var(--sk-graphite); }
   .admin-login-plate { left: 32px; bottom: 32px; gap: 16px; padding: 14px 24px 14px 14px; }
   .admin-login-mascot { width: 48px; height: 48px; }
   .admin-login-site { font-size: 2rem; }

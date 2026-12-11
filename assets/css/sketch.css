@@ -1,0 +1,387 @@
+/* ==========================================================================
+   SKETCHBOOK: the last core layer (dev/SKETCHBOOK.md)
+   Paper, graphite and one dab of watercolour per page. Owns the ground, type, the shell (binding, nav, footer),
+   drawn outlines (assets/js/sketch.js), buttons, fields, links, the splash and the writing motion.
+   Never styles photographs, covers, video or the release promo (.rl).
+   ========================================================================== */
+
+/* ---------- paper ---------- */
+:root {
+  --sk-tooth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.1 .62'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23t)' opacity='.16'/%3E%3C/svg%3E");
+  --sk-underline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.6C20 2.4 38 4.4 60 3.2S100 2.6 119 3.8' fill='none' stroke='%231F1F1F' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  --sk-binding: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='22'%3E%3Cellipse cx='13' cy='15.5' rx='3' ry='2.4' fill='%23b9b9b9'/%3E%3Cpath d='M10.6 15.2C9.2 9 10.4 3.4 13.4 1.6c2.4-1.4 4.3 1.2 3.6 5.8' fill='none' stroke='%231F1F1F' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  --sk-rule-dash: repeating-linear-gradient(90deg, var(--sk-rule) 0 7px, transparent 7px 12px);
+}
+html[data-light="night"] {
+  --sk-tooth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -1.1 .62'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23t)' opacity='.1'/%3E%3C/svg%3E");
+  --sk-underline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.6C20 2.4 38 4.4 60 3.2S100 2.6 119 3.8' fill='none' stroke='%23ECECEC' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  --sk-binding: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='22'%3E%3Cellipse cx='13' cy='15.5' rx='2.6' ry='2' fill='none' stroke='%23d9d9d9' stroke-width='.9'/%3E%3Cpath d='M10.6 15.2C9.2 9 10.4 3.4 13.4 1.6c2.4-1.4 4.3 1.2 3.6 5.8' fill='none' stroke='%23d9d9d9' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+html { background-color: var(--sk-paper); scrollbar-color: var(--sk-lead) var(--sk-paper); }
+body {
+  background-color: var(--sk-paper);
+  background-image: var(--sk-tooth);
+  color: var(--sk-graphite);
+  font-family: var(--sk-text);
+}
+::selection { background: var(--sk-graphite); color: var(--sk-paper); }
+:focus-visible:not(.rl *, .rl) { outline: 2px dashed var(--sk-graphite) !important; outline-offset: 3px; box-shadow: none; }
+
+/* ---------- hand lettering ---------- */
+h1, h2, h3, h4,
+.ui-section-title, .ui-hero-title, .ui-page-title, .ui-brand-name, .ui-masthead-title {
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-head);
+  font-weight: 640;
+  letter-spacing: -0.01em;
+  color: var(--sk-graphite);
+  text-wrap: balance;
+}
+h3, h4 { font-variation-settings: "wght" 600, "INFM" 40; font-weight: 600; }
+.ui-eyebrow, .ui-label, .ui-feed-meta, .ui-kicker {
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-note);
+  font-weight: 420;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--sk-pencil);
+}
+p, li, dd, td, th, label, input, textarea, select, button { font-family: inherit; }
+body :is(p, li, dd) { color: inherit; }
+code, pre, kbd, samp { font-family: var(--font-mono); }
+
+/* ---------- writing: headings are written left to right ---------- */
+.sk-js .sk-write > .sk-ink {
+  clip-path: inset(-0.4em 100% -0.5em -0.4em);
+  transition: clip-path var(--sk-write) steps(18, end);
+}
+.sk-js .sk-write.is-written > .sk-ink { clip-path: inset(-0.6em -1.4em -0.8em -1.4em); }
+.sk-js .sk-write.is-inked > .sk-ink { clip-path: none; }
+
+/* ---------- the splash: one dab of watercolour per page ---------- */
+.sk-splash-host { position: relative; isolation: isolate; }
+.sk-splash {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  display: block;
+  mix-blend-mode: var(--pigment-blend);
+  clip-path: circle(0% at 38% 55%);
+  transition: clip-path 1.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sk-splash.is-wet { clip-path: circle(120% at 38% 55%); }
+.sk-splash-art { display: block; overflow: visible; width: 100%; height: 100%; }
+.sk-splash-wash { fill: var(--pigment); fill-opacity: 0.62; stroke: var(--pigment); stroke-opacity: 0.55; stroke-width: 2.2; }
+.sk-splash-drop { fill: var(--pigment); fill-opacity: 0.7; }
+html[data-light="night"] .sk-splash { opacity: 0.92; }
+html[data-light="night"] .sk-splash-wash { fill-opacity: 0.7; }
+
+/* ---------- drawn outlines (sketch.js) ---------- */
+.sk-on {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 2px !important;
+}
+.sk-on > .sk-line, .sk-loop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--sk-graphite);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  z-index: 1;
+}
+.sk-line path, .sk-loop path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--sk-draw) var(--sk-ease); }
+.sk-line .sk-s1 { stroke-width: 1.35; }
+.sk-line .sk-s2 { stroke-width: 0.8; opacity: 0.5; }
+.sk-line .sk-hatch {
+  stroke-width: 0.85;
+  opacity: 0.55;
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 700ms var(--sk-ease) 650ms;
+}
+.sk-drawn > .sk-line path, .sk-drawn > .sk-loop path { stroke-dashoffset: 0; }
+.sk-drawn > .sk-line .sk-hatch { clip-path: inset(-10px -10px -10px -10px); }
+.sk-loop path { stroke-width: 1.5; transition-duration: 1s; transition-delay: 250ms; }
+
+/* scroll-drawn figures: fills arrive at the end of the drawing */
+.sk-figure :is(path, circle, rect, ellipse, polygon)[fill]:not([fill="none"]) { fill-opacity: var(--sk-fill, 1); }
+
+/* ---------- the binding and the nav ---------- */
+.ui-navbar-wrap {
+  background: var(--sk-paper);
+  background-image: var(--sk-tooth);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom: 0;
+  box-shadow: none;
+  padding-top: 20px;
+  position: relative;
+}
+.ui-navbar-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 22px;
+  background: var(--sk-binding) repeat-x 6px 0 / 26px 22px;
+  pointer-events: none;
+}
+.ui-navbar-wrap::after {
+  content: "";
+  position: absolute;
+  left: clamp(12px, 3vw, 40px);
+  right: clamp(12px, 3vw, 40px);
+  bottom: 0;
+  height: 1.5px;
+  background: var(--sk-rule-dash);
+}
+.ui-navbar { background: transparent; box-shadow: none; border: 0; }
+.ui-wordmark {
+  font-family: var(--sk-hand);
+  font-variation-settings: "wght" 700, "INFM" 70;
+  font-weight: 700;
+  font-size: 1.45rem;
+  letter-spacing: -0.01em;
+  color: var(--sk-graphite);
+}
+.ui-wordmark-mark, .ui-static-mark { filter: grayscale(1) contrast(1.15); border-radius: 0; }
+.ui-nav-link, .ui-nav-links a {
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-ui);
+  font-weight: 520;
+  font-size: 1.02rem;
+  color: var(--sk-pencil);
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+.ui-nav-link:hover { color: var(--sk-graphite); text-decoration: none; background: var(--sk-underline) left bottom 2px / 100% 5px no-repeat !important; }
+.ui-nav-link.is-active { color: var(--sk-graphite); }
+.ui-nav-link::after, .ui-nav-link.is-active::after, .ui-nav-link::before { display: none !important; }
+
+/* the light switch: white pages or black pages */
+.ui-light { background: transparent; border: 0; box-shadow: none; gap: 2px; }
+.ui-light-lamp { color: var(--sk-lead); background: transparent !important; border: 0; box-shadow: none !important; border-radius: 50%; }
+.ui-light-lamp svg { filter: url(#sk-wobble); }
+.ui-light-lamp:hover { color: var(--sk-graphite); }
+.ui-light-lamp[aria-pressed="true"] { color: var(--sk-graphite); background: var(--sk-hatch) !important; }
+
+.ui-mobile-toggle span { background: var(--sk-graphite); height: 2px; border-radius: 2px; }
+.ui-mobile-toggle span:nth-child(2) { transform: rotate(-1.5deg); }
+.ui-mobile-panel {
+  background: var(--sk-sheet);
+  background-image: var(--sk-tooth);
+  border-left: 1.5px solid var(--sk-graphite);
+  box-shadow: none;
+}
+.ui-mobile-links a { font-family: var(--sk-hand); font-variation-settings: "wght" 600, "INFM" 70; font-size: 1.6rem; color: var(--sk-graphite); }
+.ui-mobile-backdrop { background: rgba(20, 20, 20, 0.35); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+.ui-skip-link { background: var(--sk-graphite); color: var(--sk-paper); }
+
+/* ---------- breadcrumbs, eyebrows, small print ---------- */
+.ui-breadcrumbs, .ui-breadcrumbs a { font-family: var(--sk-hand); font-variation-settings: var(--sk-hand-note); color: var(--sk-lead); }
+.ui-breadcrumbs a:hover { color: var(--sk-graphite); }
+
+/* ---------- links in reading text ---------- */
+main :is(p, li, dd, td, blockquote, figcaption) a:not([class]):not(.rl *),
+.ui-prose a, .ui-reading-body a, .ui-post-body a {
+  color: var(--sk-graphite);
+  text-decoration: none;
+  background: var(--sk-underline) left bottom / 100% 5px no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-bottom: 2px;
+}
+main :is(p, li, dd, td, blockquote, figcaption) a:not([class]):hover,
+.ui-prose a:hover, .ui-reading-body a:hover, .ui-post-body a:hover { background-size: 100% 8px; background-color: var(--sk-smudge); }
+
+/* ---------- buttons: pencil outline; the primary one is filled in graphite ---------- */
+:is(.ui-btn, .ui-btn-secondary, .ui-per-apply, .ui-case-link, .ui-masthead-links a, .ui-filter-pill) {
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-ui);
+  font-weight: 520;
+  background: transparent;
+  color: var(--sk-graphite);
+  border: 1.5px solid var(--sk-graphite);
+  border-radius: var(--sk-wobble);
+  box-shadow: none;
+  transform: none !important;
+  text-shadow: none;
+}
+:is(.ui-btn, .ui-btn-secondary, .ui-per-apply, .ui-case-link, .ui-masthead-links a, .ui-filter-pill):hover {
+  background: var(--sk-hatch), transparent;
+  color: var(--sk-graphite);
+  box-shadow: none;
+}
+:is(.ui-btn-primary, .ui-btn.ui-btn-primary, .ui-filter-pill.is-active, .ui-filter-pill[aria-pressed="true"], .ui-filter-pill[aria-current]) {
+  background: var(--sk-graphite) !important;
+  color: var(--sk-paper) !important;
+  border-color: var(--sk-graphite);
+}
+:is(.ui-btn-primary, .ui-btn.ui-btn-primary):hover { background: #000 !important; }
+html[data-light="night"] :is(.ui-btn-primary, .ui-btn.ui-btn-primary):hover { background: #fff !important; }
+:is(.ui-btn, .ui-btn-secondary, .ui-btn-primary) svg { filter: url(#sk-wobble); }
+:is(.ui-btn, .ui-btn-primary, .ui-btn-secondary, .ui-per-apply, .ui-filter-pill):active { transform: translate(1px, 1px) !important; }
+
+/* tags: words circled on the page, not pills */
+:is(.ui-tag, .ui-tech-tag, .ui-postcode-tag) {
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-note);
+  background: transparent;
+  color: var(--sk-pencil);
+  border: 1px solid var(--sk-rule);
+  border-radius: var(--sk-wobble);
+  box-shadow: none;
+}
+
+/* ---------- cards and panels: sheets laid on the page ---------- */
+:is(.ui-feed-card, .ui-more-card, .ui-project-card, .ui-record-section, .ui-glass-panel) {
+  background: var(--sk-sheet);
+  border: 1.5px solid var(--sk-graphite);
+  border-radius: 2px;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transform: none;
+}
+:is(.ui-feed-card, .ui-more-card, .ui-project-card):hover { transform: rotate(-0.4deg) !important; box-shadow: none !important; background: var(--sk-sheet); }
+:is(.ui-feed-card, .ui-more-card, .ui-project-card)::before { display: none !important; }
+
+/* ---------- fields: drawn boxes to write in ---------- */
+main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea, select):not(.rl *),
+.ui-input {
+  background: var(--sk-sheet);
+  color: var(--sk-graphite);
+  border: 1.5px solid var(--sk-graphite);
+  border-radius: 10px 3px 9px 4px / 4px 9px 3px 10px;
+  box-shadow: none;
+  font-family: var(--sk-text);
+}
+main :is(input, textarea, select)::placeholder { color: var(--sk-lead); font-family: var(--sk-hand); font-variation-settings: var(--sk-hand-note); opacity: 1; }
+main :is(input, textarea, select):focus, .ui-input:focus { outline: 2px dashed var(--sk-graphite); outline-offset: 3px; box-shadow: none; border-color: var(--sk-graphite); }
+main :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--sk-graphite); }
+main [aria-invalid="true"] { border-style: dashed; border-width: 2px; }
+
+/* ---------- tables, rules, quotes ---------- */
+main table { border-collapse: collapse; }
+main :is(th, td) { border-color: var(--sk-rule); }
+main th { font-family: var(--sk-hand); font-variation-settings: var(--sk-hand-ui); font-weight: 520; color: var(--sk-graphite); }
+main hr { border: 0; height: 2px; background: var(--sk-underline) center / 100% 6px no-repeat; opacity: 0.7; }
+main blockquote { border-left: 0; padding-left: 1.4rem; position: relative; font-family: var(--sk-hand); font-variation-settings: var(--sk-hand-note); }
+main blockquote::before { content: "\201C"; position: absolute; left: 0; top: -0.2em; font-size: 2.2em; line-height: 1; color: var(--sk-lead); }
+
+/* ---------- icons: redrawn by hand ---------- */
+.ui-icon { filter: url(#sk-wobble); }
+.ui-icon .ic-f { fill: var(--sk-sheet); stroke: currentColor; }
+.ui-icon .ic-a { fill: var(--sk-hatch-fill, #BDBDBD); stroke: currentColor; }
+html[data-light="night"] .ui-icon .ic-a { fill: #555; }
+.ui-icon .ic-dot { fill: currentColor; }
+
+/* ---------- photographs: taped into the book, never redrawn ---------- */
+.sk-tape { position: relative; }
+.sk-tape::after {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 84px;
+  height: 22px;
+  translate: -50% 0;
+  rotate: -3deg;
+  background: var(--sk-tape);
+  -webkit-mask: linear-gradient(90deg, transparent 0 2px, #000 2px calc(100% - 3px), transparent calc(100% - 3px)), repeating-linear-gradient(0deg, #000 0 2px, rgba(0, 0, 0, 0.7) 2px 3px);
+  mask: linear-gradient(90deg, transparent 0 2px, #000 2px calc(100% - 3px), transparent calc(100% - 3px));
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ---------- the scene plates ---------- */
+.ui-scene { background: var(--sk-paper); }
+.ui-scene .scene-poster { filter: none; }
+
+/* ---------- footer ---------- */
+.ui-footer {
+  background: var(--sk-paper);
+  background-image: var(--sk-tooth);
+  color: var(--sk-pencil);
+  border-top: 0;
+  box-shadow: none;
+  position: relative;
+}
+.ui-footer::before {
+  content: "";
+  position: absolute;
+  left: clamp(12px, 3vw, 40px);
+  right: clamp(12px, 3vw, 40px);
+  top: 0;
+  height: 1.5px;
+  background: var(--sk-rule-dash);
+}
+.ui-footer-name { font-family: var(--sk-hand); font-variation-settings: "wght" 700, "INFM" 70; color: var(--sk-graphite); }
+.ui-footer-heading { font-family: var(--sk-hand); font-variation-settings: var(--sk-hand-note); color: var(--sk-lead); text-transform: none; letter-spacing: 0; }
+.ui-footer a { color: var(--sk-pencil); }
+.ui-footer a:hover { color: var(--sk-graphite); background: var(--sk-underline) left bottom / 100% 5px no-repeat; }
+.ui-footer-social-btn { background: transparent; border: 1px solid var(--sk-rule); border-radius: var(--sk-wobble); box-shadow: none; color: var(--sk-graphite); }
+.ui-footer-social-btn svg { filter: url(#sk-wobble); }
+
+/* ---------- reduced motion: everything finished ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .sk-js .sk-write > .sk-ink { clip-path: none; transition: none; }
+  .sk-splash { clip-path: none; transition: none; }
+  .sk-line path, .sk-loop path { stroke-dashoffset: 0 !important; transition: none; }
+  .sk-line .sk-hatch { clip-path: none; transition: none; }
+}
+
+@media print {
+  body { background: #fff; background-image: none; }
+  .ui-navbar-wrap::before, .sk-splash { display: none; }
+}
+
+/* the footer's redraw button: a word with a pencil underline */
+.ui-atelier-shuffle {
+  margin-left: 6px;
+  padding: 2px 4px;
+  font: inherit;
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-ui);
+  color: var(--sk-graphite);
+  min-height: 44px;
+  background: var(--sk-underline) left calc(100% - 8px) / 100% 5px no-repeat;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+.ui-atelier-shuffle:hover { background-color: var(--sk-smudge); }
+.ui-atelier-shuffle:focus-visible { outline-offset: 2px; }
+.ui-footer :is(.ui-footer-tag, .ui-footer-copy) { color: var(--sk-lead); }
+.ui-footer .ui-atelier-shuffle, .ui-footer .ui-atelier-plate { color: var(--sk-graphite); }
+.ui-footer .ui-footer-social-btn, .ui-footer .ui-footer-social-btn .ui-footer-social-label { color: var(--sk-pencil); background: transparent; }
+.ui-footer .ui-footer-social-btn:hover { color: var(--sk-graphite); }
+
+/* the phone menu's close button: a drawn box with a pencil cross */
+.ui-mobile-close {
+  background: transparent !important;
+  color: var(--sk-graphite) !important;
+  border-radius: 2px;
+  box-shadow: none !important;
+}
+.ui-mobile-close:hover { background: var(--sk-hatch) !important; }
+
+/* contact: the panels lost their padding to a borderless layout, but they are drawn boxes now */
+html[data-sheet="contact"] .ui-glass-panel,
+html[data-sheet="contact"] .ui-contact-aside > .ui-glass-panel { padding: clamp(18px, 3.5vw, 28px); border-top: 0; }
+
+/* a card that gets a drawn box needs paper inside it: some layers lay these out edge to edge */
+html.sk-js main :is(.ui-record-section, .ui-feed-card, .ui-project-card):not(.kn-card) {
+  padding: clamp(16px, 2.6vw, 28px) clamp(16px, 3vw, 32px);
+}
+
+/* Jello Shop keeps its own look: only the shared header, footer and paper change */
+html[data-sheet="jelloshop"] .sk-splash { display: none; }

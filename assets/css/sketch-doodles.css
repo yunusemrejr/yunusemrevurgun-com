@@ -1,0 +1,79 @@
+/* Pencil marginalia and technical plates. */
+.sk-panorama, .sk-divider, .sk-margin-doodle {
+  display: block;
+  color: var(--sk-graphite);
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.sk-panorama {
+  width: min(100%, 92rem);
+  height: auto;
+  margin: 0 auto 1.75rem;
+}
+.sk-divider {
+  width: min(15rem, 75%);
+  height: auto;
+  margin: 0 auto;
+  color: var(--sk-pencil);
+}
+.ui-sk-margin { position: relative; }
+.sk-margin-doodle {
+  display: none;
+  position: absolute;
+  height: auto;
+  color: var(--sk-pencil);
+}
+@media (min-width: 1200px) {
+  .sk-margin-doodle { display: block; }
+}
+
+
+/* Anatomy plates: the drawings are inlined by ui_anatomy_svg() and drawn in graphite; shade becomes hatching. */
+.fig-stage > .iso-svg {
+  display: block;
+  width: 100%;
+  max-width: 780px;
+  height: auto;
+  margin: 0 auto;
+  overflow: hidden;
+  --sk-fill: 0;
+  --fg: var(--sk-graphite);
+}
+.iso-svg pattern path { fill: none; stroke: var(--sk-graphite); stroke-width: .5px; }
+.iso-svg .iso-halo, .iso-svg .rk-glow { display: none; }
+.iso-svg .iso-fill, .iso-svg .tb-body { fill: var(--sk-sheet); fill-opacity: var(--sk-fill); stroke: none; }
+.iso-svg .iso-top { fill: var(--sk-sheet); fill-opacity: var(--sk-fill); stroke: none; }
+.iso-svg .iso-shade { stroke: none; fill-opacity: var(--sk-fill); }
+.iso-svg .iso-shade[data-shade="0"] { fill: url(#sk-hatch-0); }
+.iso-svg .iso-shade[data-shade="1"] { fill: url(#sk-hatch-1); }
+.iso-svg .iso-shade[data-shade="2"] { fill: url(#sk-hatch-2); }
+.iso-svg .iso-shade[data-shade="3"] { fill: none; }
+.iso-svg .iso-solid[data-lit] > .iso-top, .iso-svg .iso-solid[data-lit] > .iso-shade { fill: url(#sk-hatch-d); }
+.iso-svg .iso-line { fill: none; stroke: var(--sk-lead); stroke-width: .8px; stroke-linecap: round; stroke-linejoin: round; animation: none; }
+.iso-svg .iso-line[data-tone="hi"], .iso-svg .iso-line[data-tone="lit"],
+.iso-svg .iso-line[data-tone="red"], .iso-svg .iso-line[data-tone="green"], .iso-svg .iso-line[data-tone="blue"] { stroke: var(--sk-graphite); }
+.iso-svg .iso-line[data-tone="mid"] { stroke: var(--sk-pencil); }
+.iso-svg .iso-line[data-tone="faint"] { stroke: var(--sk-rule); }
+.iso-svg .iso-edge { stroke-width: 1px; }
+.iso-svg .iso-solid[data-lit] > .iso-edge { stroke-width: 1.4px; }
+.iso-svg .iso-wire-end { fill: var(--sk-sheet); stroke: var(--sk-graphite); stroke-width: .8px; }
+.iso-svg .iso-dot { fill: none; stroke: var(--sk-graphite); stroke-width: 1px; stroke-linecap: round; stroke-opacity: calc(var(--sk-fill) * .6); }
+.iso-svg .iso-dot[data-tone="hi"] { stroke-opacity: var(--sk-fill); }
+.iso-svg .tb-shade { fill: url(#sk-hatch-1); stroke: none; }
+.iso-svg .tb-shine { fill: none; stroke: none; }
+.iso-svg .tb-ring { stroke: var(--sk-lead); }
+.iso-svg .rk-led { stroke: var(--sk-graphite); stroke-width: .8px; animation: none; opacity: 1; }
+.iso-svg .rk-led--ok, .iso-svg .rk-led--err { fill: var(--sk-graphite); }
+.iso-svg .rk-led--dim { fill: var(--sk-sheet); }
+.iso-svg .rk-lcd { fill: var(--sk-graphite); }
+.iso-svg .rk-lcd-bar { stroke: var(--sk-sheet); }
+.iso-svg .rk-well { fill: url(#sk-hatch-1); }
+.iso-svg .rk-slot { fill: var(--sk-graphite); }
+.iso-svg .rk-lens--red > .iso-shade, .iso-svg .rk-lens--amber > .iso-shade, .iso-svg .rk-lens--green > .iso-shade { fill: url(#sk-hatch-d); }
+.iso-svg .iso-face-text { fill: var(--sk-pencil); font-family: var(--sk-text); }
+@media (max-width: 560px) {
+  .fig-stage > .iso-svg { width: 124%; max-width: none; margin-left: -12%; }
+}

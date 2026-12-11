@@ -376,6 +376,7 @@ $loginPosterTall = ui_scene_poster('lookout', $loginDaypart, 'tall');
     <meta name="csrf-token" content="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
 </head>
 <body class="admin-login-body admin-container">
+    <?php include dirname(__DIR__) . '/includes/sketch-defs.svg.php'; ?>
     <noscript>
         <div class="admin-login-noscript">
             <div>
@@ -411,7 +412,7 @@ $loginPosterTall = ui_scene_poster('lookout', $loginDaypart, 'tall');
         <?php endif; ?>
 
         <section class="admin-login-panel" aria-labelledby="admin-login-title">
-        <div class="admin-login-form-container">
+        <div class="admin-login-form-container admin-login-card">
             <h1 class="admin-login-title" id="admin-login-title">Sign in</h1>
 
             <?php if (!empty($error)): ?>
@@ -531,5 +532,6 @@ $loginPosterTall = ui_scene_poster('lookout', $loginDaypart, 'tall');
     }
     ?>
 
+    <script defer src="<?php echo FULL_BASE_PATH; ?>assets/js/sketch.js?v=<?php echo @filemtime(dirname(__DIR__, 2) . '/assets/js/sketch.js') ?: '1'; ?>"></script>
 </body>
 </html> 

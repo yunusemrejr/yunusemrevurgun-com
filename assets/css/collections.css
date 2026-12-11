@@ -4,7 +4,7 @@
 .ui-collection-search label { display:block; font-size:.8rem; font-weight:600; margin-bottom:.5rem; }
 .ui-collection-search input { width:100%; min-height:48px; padding:.75rem 1rem; border:2px solid var(--color-control-border); border-radius:var(--radius-lg); background:var(--color-field); color:var(--color-ink-body); font:inherit; }
 .ui-collection-status { font-size:.85rem; color:var(--color-ink-slate); margin:0 0 .8rem; }
-.ui-collection-index { background:var(--color-bg-card); border-radius:var(--radius-xl); box-shadow:var(--shadow-sm); margin:0 0 2rem; padding:.5rem 1.5rem; }
+.ui-collection-index { background:var(--color-bg-card); border-radius:var(--radius-xl); box-shadow: none; margin:0 0 2rem; padding:.5rem 1.5rem; }
 .ui-collection-index summary { min-height:44px; display:list-item; cursor:pointer; padding:.6rem 0; font-weight:600; }
 .ui-collection-index ol { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem 2rem; padding-left:1.5rem; margin:1rem 0; }
 .ui-collection-index a { padding:.4rem 0; display:inline-block; color:var(--color-ink-body); text-underline-offset:4px; }
@@ -32,7 +32,7 @@
 @media(prefers-reduced-motion:reduce){ .ui-collection * { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
 
 .ui-music-seek { width:100%; min-width:40px; min-height:44px; accent-color:var(--color-action); cursor:pointer; }
-.ui-collection .ui-music-player { position:sticky; bottom:1rem; z-index:5; background:var(--color-bg-card); border:0; border-radius:var(--radius-xl); box-shadow:var(--shadow-lg); }
+.ui-collection .ui-music-player { position:sticky; bottom:1rem; z-index:5; background:var(--color-bg-card); border:0; border-radius:var(--radius-xl); box-shadow: none; }
 .ui-collection .ui-music-track { transition:background-color .2s; }
 .ui-collection .ui-music-play-btn { min-width:44px; min-height:44px; }
 @media(max-width:480px) { .ui-collection .ui-music-player { bottom:0; } }

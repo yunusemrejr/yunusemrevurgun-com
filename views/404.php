@@ -45,6 +45,7 @@ ui_render_head('404 | Page Not Found', 'The page you requested was not found.', 
             </div>
             <?php ui_render_figure([
                 'file' => 'rack-missing.svg',
+                'draw' => 'time',
                 'width' => 640,
                 'height' => 310,
                 'alt' => 'Illustration of the same control rack with its CPU module lifted out of its slot, hovering above on dashed alignment lines with its lamps dark; the signal tower shows a red lamp.',

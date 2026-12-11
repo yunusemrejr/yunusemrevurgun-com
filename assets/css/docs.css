@@ -121,8 +121,10 @@
 }
 .dx-facts dt {
   font-size: var(--text-xs, 0.75rem);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-note);
   color: var(--color-text-tertiary);
 }
 .dx-facts dd {
@@ -180,8 +182,10 @@
 .dx-toc-title {
   margin: 0 0 var(--space-2);
   font-size: var(--text-xs, 0.75rem);
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-note);
   color: var(--color-text-secondary);
 }
 .dx-toc ol {
@@ -249,7 +253,7 @@
 .dx-body blockquote {
   margin: 0 0 var(--space-6);
   padding: 0 0 0 var(--space-4);
-  border-left: 2px solid var(--color-border);
+  border-left: 1px solid var(--sk-rule);
   color: var(--color-text-secondary);
 }
 

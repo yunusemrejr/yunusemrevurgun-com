@@ -158,7 +158,7 @@ include __DIR__ . '/includes/header.php';
 
 <div class="dash">
 
-    <section class="dash-block" aria-labelledby="dash-attention">
+    <section class="dash-block" data-sk="box" aria-labelledby="dash-attention">
         <div class="dash-head"><h2 class="dash-title" id="dash-attention">Needs attention</h2></div>
         <?php if ($attention): ?>
             <ul class="attn-list">
@@ -176,7 +176,7 @@ include __DIR__ . '/includes/header.php';
     </section>
 
     <div class="dash-split">
-        <section class="dash-block" aria-labelledby="dash-content">
+        <section class="dash-block" data-sk="box" aria-labelledby="dash-content">
             <div class="dash-head"><h2 class="dash-title" id="dash-content">Content</h2></div>
             <div class="count-groups">
                 <?php foreach ($countGroups as $groupLabel => $rows): ?>
@@ -197,7 +197,7 @@ include __DIR__ . '/includes/header.php';
             </div>
         </section>
 
-        <section class="dash-block" aria-labelledby="dash-recent">
+        <section class="dash-block" data-sk="box" aria-labelledby="dash-recent">
             <div class="dash-head"><h2 class="dash-title" id="dash-recent">Recent</h2></div>
             <?php if ($recent): ?>
                 <ul class="rec-list">
@@ -216,7 +216,7 @@ include __DIR__ . '/includes/header.php';
         </section>
     </div>
 
-    <section class="dash-block" aria-labelledby="dash-system">
+    <section class="dash-block" data-sk="box" aria-labelledby="dash-system">
         <div class="dash-head"><h2 class="dash-title" id="dash-system">System</h2></div>
         <ul class="sys-list">
             <?php foreach ($systemRows as $row): ?>

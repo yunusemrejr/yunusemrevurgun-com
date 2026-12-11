@@ -149,7 +149,7 @@
                 empty.style.gridColumn = '1/-1';
                 empty.style.textAlign = 'center';
                 empty.style.padding = '2rem';
-                empty.style.color = '#8fa6a6';
+                empty.style.color = 'var(--sk-lead)';
                 empty.textContent = 'No images for this location yet.';
                 grid.replaceChildren(empty);
             } else {
@@ -205,15 +205,23 @@
             bounds.push([loc.lat, loc.lng]);
 
             const marker = L.marker([loc.lat, loc.lng], {
+                title: loc.city + ', ' + loc.country,
                 icon: L.divIcon({
                     className: 'ui-map-dot',
-                    html: '<span class="ui-map-dot-core"></span>',
+                    html: '<span class="ui-map-dot-core" aria-hidden="true"></span>',
                     iconSize: [14, 14],
                     iconAnchor: [7, 7]
                 })
             }).addTo(leafletMap);
 
-            marker.bindPopup('<strong>' + loc.city + '</strong><br>' + loc.country);
+            const popup = document.createElement('div');
+            const city = document.createElement('strong');
+            city.textContent = loc.city;
+            popup.append(city, document.createElement('br'), String(loc.country));
+            marker.bindPopup(popup);
+            marker.on('popupopen popupclose', (event) => {
+                marker.getElement()?.classList.toggle('is-active', event.type === 'popupopen');
+            });
             marker.on('click', () => { openModal(loc); });
         });
 

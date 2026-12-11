@@ -14,6 +14,8 @@ if (basename($_SERVER['PHP_SELF']) === basename(__FILE__)) {
     <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha384-vtXRMe3mGCbOeY7l30aIg8H9p3GdeSe4IFlP6G8JMa7o7lXvnz3GFKzPxzJdPfGK" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
 
+    <script defer src="<?php echo FULL_BASE_PATH; ?>assets/js/sketch.js?v=<?php echo @filemtime(dirname(__DIR__, 3) . '/assets/js/sketch.js') ?: '1'; ?>"></script>
+
     <?php
     require_once __DIR__ . '/admin-scripts.php';
     outputAdminScripts();

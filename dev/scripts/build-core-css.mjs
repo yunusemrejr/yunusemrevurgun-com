@@ -25,7 +25,8 @@ const CORE_FILES = [
   'scenery.css',
   'atlas.css',
   'monograph.css',
-  'atelier-ornaments.css',
+  'sketch-doodles.css',
+  'sketch.css',
 ];
 
 const isIdentChar = (ch) => /[a-zA-Z0-9_%\-\)\]]/.test(ch);

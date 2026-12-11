@@ -8,36 +8,36 @@
   --adm-side-w: 232px;
   --adm-top-h: 56px;
   --adm-row-h: 44px;
-  --adm-r-control: 10px;
-  --adm-r-panel: 14px;
+  --adm-r-control: 3px;
+  --adm-r-panel: 2px;
   --adm-gap: 20px;
 
-  /* Sidebar: pine ground, stone ink, moss for the current page */
-  --adm-ground: var(--pine-900);
-  --adm-side-ink: var(--stone-50);
-  --adm-side-quiet: rgba(247, 248, 246, 0.68);
-  --adm-side-line: rgba(247, 248, 246, 0.14);
-  --adm-side-hover: rgba(247, 248, 246, 0.09);
-  --adm-side-active: var(--moss-500);
+  /* Sketchbook: paper and graphite only (dev/SKETCHBOOK.md). The one hue on a page is the splash, set by --pigment. */
+  --adm-ground: var(--sk-paper);
+  --adm-side-ink: var(--sk-graphite);
+  --adm-side-quiet: var(--sk-lead);
+  --adm-side-line: var(--sk-rule);
+  --adm-side-hover: var(--sk-smudge);
+  --adm-side-active: transparent;
 
-  /* Working field */
-  --adm-page: var(--color-bg-primary);
-  --adm-panel: var(--color-bg-card);
-  --adm-panel-quiet: var(--color-bg-elevated);
-  --adm-line: var(--color-border);
-  --adm-line-strong: color-mix(in srgb, var(--pine-800) 52%, transparent);
-  --adm-ink: var(--color-text-primary);
-  --adm-ink-2: var(--color-text-secondary);
-  --adm-ink-3: var(--color-text-tertiary);
-  --adm-action: var(--color-action);
-  --adm-action-hover: var(--color-action-hover);
-  --adm-on-action: var(--stone-50);
-  --adm-danger: var(--color-danger);
-  --adm-danger-soft: var(--color-danger-bg);
-  --adm-lit: var(--color-lit);
-  --adm-lit-soft: var(--color-lit-soft);
-  --adm-row-hover: var(--color-bg-subtle);
-  --adm-overlay-shadow: 0 18px 44px -16px rgba(16, 26, 19, 0.45);
+  --adm-page: var(--sk-paper);
+  --adm-panel: var(--sk-sheet);
+  --adm-panel-quiet: var(--sk-smudge);
+  --adm-line: var(--sk-rule);
+  --adm-line-strong: var(--sk-graphite);
+  --adm-ink: var(--sk-graphite);
+  --adm-ink-2: var(--sk-pencil);
+  --adm-ink-3: var(--sk-lead);
+  --adm-action: var(--sk-graphite);
+  --adm-action-hover: var(--sk-graphite);
+  --adm-on-action: var(--sk-paper);
+  --adm-danger: var(--sk-graphite);
+  --adm-danger-soft: var(--sk-smudge);
+  --adm-lit: var(--sk-graphite);
+  --adm-lit-soft: var(--sk-smudge);
+  --adm-row-hover: var(--sk-smudge);
+  --adm-overlay-shadow: none;
+  --adm-field-r: 10px 3px 9px 4px / 4px 9px 3px 10px;
 
   /* Motion: one set */
   --adm-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -72,13 +72,14 @@ body.admin-container :is(.admin-btn, .blog-admin-btn, .portfolio-admin-btn, .set
   gap: 8px;
   min-height: 40px;
   padding: 0 16px;
-  border: 1px solid var(--adm-line-strong);
-  border-radius: var(--adm-r-control);
+  border: 1.5px solid var(--adm-line-strong);
+  border-radius: var(--sk-wobble);
   background: transparent;
   color: var(--adm-ink);
-  font-family: var(--font-label);
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-ui);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 520;
   line-height: 1.2;
   text-decoration: none;
   white-space: nowrap;
@@ -86,7 +87,7 @@ body.admin-container :is(.admin-btn, .blog-admin-btn, .portfolio-admin-btn, .set
   transition: background-color var(--adm-t-state) ease, border-color var(--adm-t-state) ease, color var(--adm-t-state) ease;
 }
 body.admin-container :is(.admin-btn, .blog-admin-btn, .portfolio-admin-btn, .settings-btn):hover {
-  background: var(--adm-row-hover);
+  background: var(--sk-hatch), transparent;
   color: var(--adm-ink);
   text-decoration: none;
 }
@@ -96,20 +97,22 @@ body.admin-container :is(.admin-btn-primary, .blog-admin-btn-primary, .portfolio
   color: var(--adm-on-action);
 }
 body.admin-container :is(.admin-btn-primary, .blog-admin-btn-primary, .portfolio-admin-btn-primary):hover {
-  background: var(--adm-action-hover);
-  border-color: var(--adm-action-hover);
+  background: var(--adm-action);
+  border-color: var(--adm-action);
   color: var(--adm-on-action);
+  background-image: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--sk-paper) 38%, transparent) 0 1px, transparent 1px 5px);
 }
 body.admin-container :is(.admin-btn-danger, .blog-admin-btn-danger, .portfolio-admin-btn-danger) {
+  border-style: dashed;
+  border-width: 2px;
   border-color: var(--adm-danger);
   color: var(--adm-danger);
 }
 body.admin-container :is(.admin-btn-danger, .blog-admin-btn-danger, .portfolio-admin-btn-danger):hover {
-  background: var(--adm-danger-soft);
+  background: var(--sk-hatch), transparent;
   color: var(--adm-danger);
 }
-body.admin-container .admin-btn-warning { border-color: var(--color-warning); color: var(--color-warning); }
-body.admin-container .admin-btn-warning:hover { background: var(--color-warning-bg); color: var(--color-warning); }
+body.admin-container .admin-btn-warning { border-style: dashed; }
 body.admin-container :is(.admin-btn-sm, .blog-admin-btn-sm, .portfolio-admin-btn-sm) {
   min-height: var(--admin-compact-h);
   padding: 0 12px;
@@ -146,9 +149,10 @@ body.admin-container :is(.admin-form-label, .blog-admin-form-label, .portfolio-a
   display: block;
   margin: 0 0 6px;
   color: var(--adm-ink);
-  font-family: var(--font-body);
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-ui);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 520;
   text-transform: none;
   letter-spacing: 0;
 }
@@ -157,8 +161,8 @@ body.admin-container :is(.admin-form-control, .blog-admin-form-control, .portfol
   width: 100%;
   min-height: 44px;
   padding: 8px 12px;
-  border: 1px solid var(--adm-line-strong);
-  border-radius: var(--adm-r-control);
+  border: 1.5px solid var(--adm-line-strong);
+  border-radius: var(--adm-field-r);
   background: var(--adm-panel);
   color: var(--adm-ink);
   font-family: var(--font-body);
@@ -174,26 +178,28 @@ body.admin-container :is(textarea.admin-form-control, textarea.blog-admin-form-c
 }
 body.admin-container :is(.admin-form-control, .blog-admin-form-control, .portfolio-admin-form-control, .settings-textarea):focus {
   border-color: var(--adm-ink);
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 1px;
+  outline: 2px dashed var(--sk-graphite) !important;
+  outline-offset: 3px;
   box-shadow: none;
 }
 body.admin-container :is(.admin-form-control, .blog-admin-form-control, .portfolio-admin-form-control, .settings-textarea)::placeholder {
   color: var(--adm-ink-3);
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-note);
   opacity: 1;
 }
 body.admin-container :is(.admin-form-control, .blog-admin-form-control, .portfolio-admin-form-control):disabled {
   background: var(--adm-panel-quiet);
   color: var(--adm-ink-3);
 }
-body.admin-container .admin-form-control.is-invalid { border-color: var(--adm-danger); }
+body.admin-container .admin-form-control.is-invalid { border-style: dashed; border-width: 2px; }
 body.admin-container :is(.admin-form-text, .admin-form-help, .blog-admin-form-text, .portfolio-admin-form-text, .settings-help-text) {
   margin-top: 6px;
   color: var(--adm-ink-3);
   font-size: var(--text-xs);
   line-height: 1.5;
 }
-body.admin-container .field-error { margin-top: 6px; color: var(--adm-danger); font-size: var(--text-xs); font-weight: 600; }
+body.admin-container .field-error { margin-top: 6px; color: var(--adm-ink); font-family: var(--sk-hand); font-variation-settings: var(--sk-hand-note); font-size: var(--text-sm); }
 body.admin-container :is(.admin-form-required, .dl-required) { color: var(--adm-danger); }
 body.admin-container :is(.admin-form-check, .portfolio-admin-form-check) { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 body.admin-container :is(.admin-form-check-input, .portfolio-admin-form-check-input) { width: 18px; height: 18px; accent-color: var(--adm-action); }
@@ -204,7 +210,7 @@ body.admin-container .admin-form-actions {
   gap: 12px;
   margin-top: 24px;
   padding-top: 16px;
-  border-top: 1px solid var(--adm-line);
+  border-top: 1px dashed var(--adm-line);
 }
 body.admin-container :is(.blog-admin-form-container, .portfolio-admin-form-container, .settings-container) { max-width: 880px; }
 body.admin-container :is(.admin-form, .blog-admin-form, .portfolio-admin-form, .settings-form) { min-width: 0; }
@@ -212,7 +218,7 @@ body.admin-container :is(.admin-form, .blog-admin-form, .portfolio-admin-form, .
 /* ----- Panels ----- */
 body.admin-container :is(.admin-card, .admin-form-card, .settings-card, .admin-draft-notice) {
   background: var(--adm-panel);
-  border: 1px solid var(--adm-line);
+  border: 1.5px solid var(--adm-line-strong);
   border-radius: var(--adm-r-panel);
   box-shadow: none;
   margin-bottom: var(--adm-gap);
@@ -230,16 +236,17 @@ body.admin-container :is(.admin-card-header, .settings-card-header) {
 }
 body.admin-container :is(.admin-card-title, .admin-section-title, .settings-card-title) {
   margin: 0;
-  font-family: var(--font-label);
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-head);
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: 640;
   color: var(--adm-ink);
 }
 body.admin-container .admin-card-header-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
 body.admin-container .admin-card-body { padding: 20px; }
 body.admin-container :is(.admin-card-text, .admin-card-body p) { color: var(--adm-ink-2); }
 body.admin-container :is(.admin-form-card, .settings-card) { padding: 20px; }
-body.admin-container .admin-draft-notice { padding: 16px 20px; background: var(--adm-panel-quiet); }
+body.admin-container .admin-draft-notice { padding: 16px 20px; background: var(--adm-panel-quiet); border-style: dashed; }
 body.admin-container .admin-save-status { min-height: 1.5em; margin: 12px 0; color: var(--adm-ink-2); font-size: var(--text-xs); }
 
 /* ----- Tables ----- */
@@ -250,6 +257,7 @@ body.admin-container :is(.admin-list, .admin-table-scroll, .admin-table-containe
   background: var(--adm-panel);
   border: 1px solid var(--adm-line);
   border-radius: var(--adm-r-panel);
+  background-image: var(--sk-tooth);
 }
 body.admin-container .admin-list .admin-list { border: 0; }
 body.admin-container :is(.admin-table, .blog-admin-table, .portfolio-admin-table) {
@@ -262,12 +270,13 @@ body.admin-container :is(.admin-table, .blog-admin-table, .portfolio-admin-table
 body.admin-container :is(.admin-table, .blog-admin-table, .portfolio-admin-table) th {
   height: 40px;
   padding: 0 16px;
-  border-bottom: 1px solid var(--adm-line);
-  background: var(--adm-panel-quiet);
-  color: var(--adm-ink-2);
-  font-family: var(--font-label);
-  font-size: var(--text-xs);
-  font-weight: 600;
+  border-bottom: 1.5px solid var(--adm-line-strong);
+  background: transparent;
+  color: var(--adm-ink);
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-ui);
+  font-size: var(--text-sm);
+  font-weight: 520;
   letter-spacing: 0;
   text-align: left;
   text-transform: none;
@@ -294,21 +303,23 @@ body.admin-container :is(.admin-badge, .blog-admin-badge, .portfolio-admin-badge
   align-items: center;
   min-height: 24px;
   padding: 0 8px;
-  border: 1px solid var(--adm-line);
-  border-radius: 6px;
-  background: var(--adm-panel-quiet);
+  border: 1px solid var(--adm-ink-3);
+  border-radius: var(--sk-wobble);
+  background: transparent;
   color: var(--adm-ink-2);
-  font-family: var(--font-body);
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-note);
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: 420;
   letter-spacing: 0;
   text-transform: none;
   white-space: nowrap;
 }
-body.admin-container :is(.admin-badge-success, .blog-admin-badge-published) { background: var(--color-success-bg); border-color: var(--color-success-border); color: var(--color-success); }
-body.admin-container :is(.admin-badge-warning, .blog-admin-badge-draft, .portfolio-admin-badge-draft) { background: var(--color-warning-bg); border-color: var(--color-warning-border); color: var(--color-warning); }
-body.admin-container .admin-badge-danger { background: var(--color-danger-bg); border-color: var(--color-danger-border); color: var(--color-danger); }
-body.admin-container :is(.admin-badge-info, .portfolio-admin-badge-featured) { background: var(--color-info-bg); border-color: var(--color-info-border); color: var(--color-info); }
+/* States differ by line and fill, never by hue: published = solid ink, draft = dashed, danger = heavy dashed, info = faint. */
+body.admin-container :is(.admin-badge-success, .blog-admin-badge-published) { background: var(--sk-graphite); border-color: var(--sk-graphite); color: var(--sk-paper); }
+body.admin-container :is(.admin-badge-warning, .blog-admin-badge-draft, .portfolio-admin-badge-draft) { border-style: dashed; border-color: var(--sk-graphite); color: var(--sk-graphite); }
+body.admin-container .admin-badge-danger { border-style: dashed; border-width: 2px; border-color: var(--sk-graphite); color: var(--sk-graphite); background: var(--sk-hatch); }
+body.admin-container :is(.admin-badge-info, .portfolio-admin-badge-featured) { background: var(--sk-smudge); border-color: var(--sk-rule); color: var(--sk-pencil); }
 
 /* ----- Notices in a page ----- */
 body.admin-container :is(.admin-alert, .blog-admin-alert, .portfolio-admin-alert, .settings-alert) {
@@ -317,7 +328,8 @@ body.admin-container :is(.admin-alert, .blog-admin-alert, .portfolio-admin-alert
   gap: 10px;
   margin: 0 0 var(--adm-gap);
   padding: 12px 16px;
-  border: 1px solid var(--adm-line);
+  position: relative;
+  border: 1.5px solid var(--adm-line-strong);
   border-radius: var(--adm-r-control);
   background: var(--adm-panel);
   color: var(--adm-ink);
@@ -325,10 +337,9 @@ body.admin-container :is(.admin-alert, .blog-admin-alert, .portfolio-admin-alert
   line-height: 1.5;
 }
 body.admin-container :is(.admin-alert, .blog-admin-alert, .portfolio-admin-alert) > i { margin-top: 2px; flex-shrink: 0; }
-body.admin-container :is(.admin-alert-success, .blog-admin-alert-success, .portfolio-admin-alert-success, .settings-alert-success) { background: var(--color-success-bg); border-color: var(--color-success-border); }
-body.admin-container :is(.admin-alert-danger, .blog-admin-alert-danger, .portfolio-admin-alert-danger) { background: var(--color-danger-bg); border-color: var(--color-danger-border); }
-body.admin-container .admin-alert-warning { background: var(--color-warning-bg); border-color: var(--color-warning-border); }
-body.admin-container :is(.admin-alert-info, .portfolio-admin-alert-info) { background: var(--color-info-bg); border-color: var(--color-info-border); }
+body.admin-container :is(.admin-alert-danger, .blog-admin-alert-danger, .portfolio-admin-alert-danger) { border-style: dashed; border-width: 2.5px; background: var(--sk-sheet) var(--sk-hatch); }
+body.admin-container .admin-alert-warning { border-style: dashed; }
+body.admin-container :is(.admin-alert-info, .portfolio-admin-alert-info) { background: var(--sk-smudge); }
 body.admin-container .admin-alert a { color: inherit; font-weight: 600; text-decoration: underline; }
 
 /* ----- Empty, muted, tabs ----- */
@@ -342,22 +353,23 @@ body.admin-container :is(.admin-tabs, .admin-gallery-tabs) { gap: 4px; border-bo
 body.admin-container :is(.admin-tab, .admin-gallery-tab) {
   min-height: 44px;
   border-radius: var(--adm-r-control) var(--adm-r-control) 0 0;
-  font-family: var(--font-label);
-  font-weight: 600;
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-ui);
+  font-weight: 520;
   color: var(--adm-ink-2);
 }
-body.admin-container :is(.admin-tab.active, .admin-gallery-tab.is-active) { color: var(--adm-ink); background: var(--adm-panel); box-shadow: inset 0 -2px 0 var(--adm-action); }
+body.admin-container :is(.admin-tab.active, .admin-gallery-tab.is-active) { color: var(--adm-ink); background: var(--adm-panel); background-image: var(--sk-underline); background-repeat: no-repeat; background-position: left bottom 4px; background-size: 100% 5px; }
 
 /* ----- Settings switch, editors, previews ----- */
 body.admin-container .settings-switch-container { border: 1px solid var(--adm-line); border-radius: var(--adm-r-control); }
-body.admin-container .settings-switch-slider { border: 1px solid var(--adm-line-strong); border-radius: 12px; background: var(--adm-panel-quiet); }
+body.admin-container .settings-switch-slider { border: 1.5px solid var(--adm-line-strong); border-radius: 12px; background: var(--adm-panel); }
 body.admin-container .settings-switch-slider::before { bottom: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--adm-ink-2); }
 body.admin-container .settings-switch input:checked + .settings-switch-slider { background: var(--adm-action); border-color: var(--adm-action); }
 body.admin-container .settings-switch input:checked + .settings-switch-slider::before { background: var(--adm-on-action); transform: translateX(20px); }
 body.admin-container .settings-switch input:focus-visible + .settings-switch-slider { box-shadow: none; outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
 body.admin-container button.settings-btn { background: var(--adm-action); border-color: var(--adm-action); color: var(--adm-on-action); }
 body.admin-container button.settings-btn:hover { background: var(--adm-action-hover); border-color: var(--adm-action-hover); color: var(--adm-on-action); }
-body.admin-container .settings-switch-label-text { color: var(--adm-ink); font-family: var(--font-label); font-weight: 600; }
+body.admin-container .settings-switch-label-text { color: var(--adm-ink); font-family: var(--sk-hand); font-variation-settings: var(--sk-hand-ui); font-weight: 520; }
 body.admin-container .settings-switch-label-desc { color: var(--adm-ink-3); }
 body.admin-container :is(.blog-admin-editor-toolbar button, .updates-md-toolbar button, .rmrp-md-toolbar button) { min-width: 36px; min-height: 36px; border-radius: 8px; }
 body.admin-container :is(.blog-admin-image-preview, .portfolio-admin-image-preview, .portfolio-image-preview, .featured-image-preview) img { border-radius: var(--adm-r-control); }

@@ -17,13 +17,13 @@ focus ring, a hover.
 
 :root {
   --ink: var(--color-ink);
-  --ink-line: rgba(23, 32, 27, 0.88);
-  --ink-soft: rgba(23, 32, 27, 0.16);
-  --ink-mid: rgba(23, 32, 27, 0.3);
+  --ink-line: var(--sk-graphite);
+  --ink-soft: var(--sk-rule);
+  --ink-mid: var(--sk-rule);
   --paper: var(--color-bg-card);
-  --shade-band: 0 8px 24px rgba(17, 33, 25, 0.08), 0 1px 3px rgba(17, 33, 25, 0.05);
-  --shade-band-sm: 0 4px 12px rgba(17, 33, 25, 0.07);
-  --lift: 0 18px 34px -24px rgba(16, 26, 19, 0.55);
+  --shade-band: none;
+  --shade-band-sm: none;
+  --lift: none;
   --r-card: 18px;
   --r-key: 12px;
   --r-chip: 8px;
@@ -61,7 +61,9 @@ h2.ui-section-title,
 
 .ui-eyebrow {
   color: var(--color-accent-ink);
-  text-transform: uppercase;
+  text-transform: none;
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-note);
 }
 
 code, pre, kbd, samp {
@@ -69,15 +71,15 @@ code, pre, kbd, samp {
 }
 
 ::selection {
-  background: rgba(227, 162, 39, 0.38);
+  background: var(--sk-smudge);
   color: var(--ink);
 }
 
 /* ===== NAVBAR ========================================================================== */
 .ui-navbar-wrap {
   background: var(--color-bar);
-  -webkit-backdrop-filter: saturate(1.4) blur(12px);
-  backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   border-bottom: 1.5px solid var(--ink-soft);
   box-shadow: none;
 }
@@ -101,7 +103,7 @@ code, pre, kbd, samp {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  box-shadow: 0 0 0 1.5px var(--color-shade), var(--shade-band-sm);
+  box-shadow: none;
 }
 
 .ui-nav-link,
@@ -120,7 +122,7 @@ code, pre, kbd, samp {
 .ui-nav-link:hover,
 .ui-nav-link-more:hover {
   color: var(--ink);
-  background: rgba(23, 32, 27, 0.06);
+  background: var(--sk-smudge);
 }
 
 /* The current page: ink text over a birch rule, the one lit thing in the bar. */
@@ -140,8 +142,8 @@ code, pre, kbd, samp {
   bottom: 2px;
   height: 3px;
   border-radius: 2px;
-  background: var(--birch-500);
-  box-shadow: 0 0 0 1px rgba(23, 32, 27, 0.35);
+  background: var(--sk-graphite);
+  box-shadow: none;
 }
 
 /* ===== THE SCENE ======================================================================= */
@@ -149,12 +151,12 @@ code, pre, kbd, samp {
   position: relative;
   margin: 0;
   overflow: hidden;
-  background: #a9c3dc;
+  background: var(--sk-sheet);
   touch-action: pan-y;
 }
 
 .ui-scene[data-light="night"] {
-  background: #1b2340;
+  background: var(--sk-sheet);
 }
 
 .ui-scene picture,
@@ -191,7 +193,7 @@ code, pre, kbd, samp {
 .ui-scene-band {
   width: 100vw;
   margin-left: calc(50% - 50vw);
-  margin-top: calc(-1 * var(--space-12));
+  margin-top: 0;
   height: clamp(230px, 36vw, 470px);
   border-bottom: 1px solid var(--color-border-strong);
 }
@@ -205,7 +207,7 @@ code, pre, kbd, samp {
   background: var(--paper);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--r-card);
-  box-shadow: var(--shade-band), var(--lift);
+  box-shadow: none;
 }
 
 /* ===== PAGE HEAD ======================================================================= */
@@ -220,11 +222,12 @@ code, pre, kbd, samp {
   padding: 0;
   background: none;
   color: var(--color-accent-ink);
-  font-family: var(--font-label);
+  font-family: var(--sk-hand);
   font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
+  font-variation-settings: var(--sk-hand-note);
   box-shadow: none;
   border-radius: 0;
 }
@@ -269,14 +272,14 @@ code, pre, kbd, samp {
   letter-spacing: 0;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--r-key);
-  box-shadow: var(--shade-band);
+  box-shadow: none;
   transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease, color 140ms ease;
 }
 
 .ui-btn-primary,
 .ui-masthead-links a:first-child {
   background: var(--color-action);
-  color: #fbfcf9;
+  color: var(--sk-paper);
 }
 
 .ui-btn-secondary,
@@ -301,7 +304,7 @@ code, pre, kbd, samp {
   .ui-project-links .ui-case-link:hover,
   .ui-masthead-links a:hover {
     transform: translateY(-1px);
-    box-shadow: 0 6px 18px rgba(17, 33, 25, 0.12);
+    box-shadow: none;
   }
 
   .ui-btn-primary:hover,
@@ -321,7 +324,7 @@ code, pre, kbd, samp {
 .ui-btn-secondary:active,
 .ui-masthead-links a:active {
   transform: translateY(1px);
-  box-shadow: 0 2px 6px rgba(17, 33, 25, 0.1);
+  box-shadow: none;
 }
 
 /* Filter keys and page numbers: smaller keys; the selected one is latched down in pine. */
@@ -333,7 +336,7 @@ a.ui-page-link {
   color: var(--ink);
   border: 1.5px solid var(--color-line-ink);
   border-radius: 10px;
-  box-shadow: var(--shade-band-sm);
+  box-shadow: none;
 }
 
 .ui-filter-pill:hover,
@@ -346,9 +349,9 @@ a.ui-page-link:hover {
 a.ui-page-link.is-active,
 a.ui-page-link[aria-current="page"] {
   background: var(--color-pine);
-  color: #fbfcf9;
+  color: var(--sk-paper);
   transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--color-shade);
+  box-shadow: none;
 }
 
 /* ===== CARDS =========================================================================== */
@@ -359,7 +362,7 @@ a.ui-page-link[aria-current="page"] {
   background: var(--paper);
   border: 1.5px solid var(--ink-mid);
   border-radius: var(--r-card);
-  box-shadow: 0 2px 0 var(--ink-soft);
+  box-shadow: none;
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
@@ -367,7 +370,7 @@ a.ui-page-link[aria-current="page"] {
   .ui-project-card:hover,
   .ui-feed-card:hover {
     border-color: var(--color-line-ink);
-    box-shadow: var(--shade-band), var(--lift);
+    box-shadow: none;
     transform: translateY(-2px);
   }
 }
@@ -382,7 +385,7 @@ a.ui-page-link[aria-current="page"] {
   padding: 3px 9px;
   border: 1.5px solid var(--ink-mid);
   border-radius: var(--r-chip);
-  background: rgba(23, 32, 27, 0.035);
+  background: var(--sk-smudge);
   box-shadow: none;
 }
 
@@ -410,16 +413,17 @@ a.ui-page-link[aria-current="page"] {
   transform: rotate(-4deg);
 }
 
-/* The announcement strip: the word "New" in birch, not a badge. */
+/* Letter the announcement directly on its strip. */
 .ebook-notice-marker {
   background: none !important;
   box-shadow: none !important;
   padding: 0 !important;
-  color: var(--birch-400) !important;
-  font-family: var(--font-label);
+  color: var(--sk-paper) !important;
+  font-family: var(--sk-hand);
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
+  font-variation-settings: var(--sk-hand-note);
 }
 
 /* ===== JOURNAL INDEX ==================================================================== */
@@ -465,11 +469,12 @@ a.ui-page-link[aria-current="page"] {
 .ui-feed-list .ui-feed-meta {
   grid-area: meta;
   margin: 6px 0 0;
-  font-family: var(--font-label);
+  font-family: var(--sk-hand);
   font-size: 0.8rem;
   font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
+  font-variation-settings: var(--sk-hand-note);
   color: var(--color-accent-ink);
 }
 
@@ -487,7 +492,7 @@ a.ui-page-link[aria-current="page"] {
   }
 
   .ui-feed-list .ui-feed-card:hover .ui-feed-title {
-    text-decoration-color: var(--birch-500);
+    text-decoration-color: var(--sk-graphite);
   }
 }
 
@@ -506,12 +511,12 @@ a.ui-page-link[aria-current="page"] {
 
 /* Timelines (about): an ink spine with birch stops. */
 .ui-timeline-item {
-  border-left: 2px solid var(--ink-mid);
+  border: 1px solid var(--sk-rule);
 }
 
 .ui-timeline-item::before {
-  background: var(--birch-500);
-  box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--color-shade);
+  background: var(--sk-graphite);
+  box-shadow: none;
 }
 
 /* Phone menu button: a small key. */
@@ -519,7 +524,7 @@ a.ui-page-link[aria-current="page"] {
   background: var(--paper);
   border: 2px solid var(--color-line-ink);
   border-radius: 10px;
-  box-shadow: var(--shade-band-sm);
+  box-shadow: none;
 }
 
 .ui-mobile-toggle span {
@@ -536,7 +541,7 @@ a.ui-page-link[aria-current="page"] {
   background: var(--paper);
   border: 2px solid var(--ink-line);
   border-radius: var(--r-key);
-  box-shadow: inset 0 2px 0 rgba(23, 32, 27, 0.06);
+  box-shadow: none;
   color: var(--ink);
   font-size: max(16px, 1rem);
 }
@@ -548,7 +553,7 @@ a.ui-page-link[aria-current="page"] {
 .ui-form textarea:focus {
   border-color: var(--color-line-ink);
   outline: none;
-  box-shadow: 0 0 0 4px rgba(227, 162, 39, 0.5);
+  box-shadow: none;
 }
 
 /* ===== DIRECTORIES (home, /more, 404) =================================================== */
@@ -598,7 +603,7 @@ a.ui-page-link[aria-current="page"] {
   }
 
   .ui-more-card:hover .ui-more-title {
-    text-decoration-color: var(--birch-500);
+    text-decoration-color: var(--sk-graphite);
   }
 }
 
@@ -612,20 +617,10 @@ a.ui-page-link[aria-current="page"] {
 :focus-visible {
   outline: 2.5px solid var(--color-line-ink);
   outline-offset: 3px;
-  box-shadow: 0 0 0 6px rgba(227, 162, 39, 0.55);
+  box-shadow: none;
 }
 
 /* ===== FOOTER ========================================================================== */
-.ui-footer,
-.ui-landing-footer {
-  border-top: 2px solid var(--color-line-ink);
-}
-
-.ui-footer::before,
-.ui-landing-footer::before {
-  display: none;
-}
-
 .ui-footer-name {
   font-family: var(--font-display);
   font-weight: 750;
@@ -636,7 +631,7 @@ a.ui-page-link[aria-current="page"] {
   font-family: var(--font-label);
   font-weight: 700;
   letter-spacing: 0.12em;
-  color: var(--birch-400);
+  color: var(--sk-graphite);
 }
 
 /* ===== PHONES ========================================================================== */

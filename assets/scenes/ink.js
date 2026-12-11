@@ -400,11 +400,12 @@ function skyMesh(ctx, chunk) {
   const e = new THREE.Matrix4();
   ctx.skies.push({
     sync(cam) {
-      const t = Math.tan(cam.fov * Math.PI / 360);
+      const proj = cam.projectionMatrix.elements;
       e.copy(cam.matrixWorld);
-      U.uRight.value.setFromMatrixColumn(e, 0).multiplyScalar(t * cam.aspect);
-      U.uUp.value.setFromMatrixColumn(e, 1).multiplyScalar(t);
-      U.uFwd.value.setFromMatrixColumn(e, 2).multiplyScalar(-1);
+      U.uRight.value.setFromMatrixColumn(e, 0).multiplyScalar(1 / proj[0]);
+      U.uUp.value.setFromMatrixColumn(e, 1).multiplyScalar(1 / proj[5]);
+      U.uFwd.value.setFromMatrixColumn(e, 2).multiplyScalar(-1)
+        .addScaledVector(U.uRight.value, proj[8]).addScaledVector(U.uUp.value, proj[9]);
     }
   });
   return mesh;
@@ -491,26 +492,96 @@ function cloudMesh(cv, w, h, op = 1) {
 }
 
 /* ---------- the post pass: one render target, one shader ---------- */
+const PENCIL = /* glsl */`
+  uniform sampler2D tDiffuse;
+  uniform vec2 uPage;
+  uniform vec4 uSheet;
+  uniform float uSeed, uDraw, uNight;
+  varying vec2 vUv;
+  ${GLSL}
+
+  float luminance(vec2 uv) { return dot(texture2D(tDiffuse, uv).rgb, vec3(.2126, .7152, .0722)); }
+
+  float hatch(vec2 p, vec2 axis, float spacing, float salt) {
+    vec2 xy = vec2(dot(p, axis), dot(p, vec2(-axis.y, axis.x)));
+    float row = floor(xy.y / spacing + .5);
+    float offset = (h11(row + salt) - .5) * 1.25;
+    float bend = (vn(vec2(xy.x * .033 + salt, row)) - .5) * 1.7;
+    float pressure = vn(vec2(xy.x * .064 + salt + h11(row) * 6., row * 1.71));
+    float line = abs(xy.y - row * spacing + offset + bend);
+    float taper = smoothstep(.32, .77, pressure);
+    float width = mix(.38, .61, taper);
+    float aa = clamp(fwidth(xy.y) * .44, .30, .9);
+    return (1. - smoothstep(max(0., width - aa), width + aa, line)) * taper;
+  }
+
+  float reveal(float first, float last, float region) {
+    return smoothstep(first, last, uDraw) * smoothstep(0., .16, uDraw - mix(first, last - .16, region));
+  }
+
+  void main() {
+    vec2 p = vUv * uSheet.xy + uSheet.zw;
+    float tooth = h21(floor(p));
+    float paper = mix(242., 23., uNight) / 255. + (tooth - .5) * .012;
+    float pencil = mix(31., 236., uNight) / 255.;
+    if (uDraw <= 0.) { gl_FragColor = vec4(vec3(paper), 1.); return; }
+
+    vec2 bp = p * .35;
+    vec2 boil = (vec2(vn(bp + uSeed), vn(bp.yx - uSeed + 17.)) - .5) * 1.4;
+    vec2 uv = vUv + boil / uSheet.xy;
+    vec2 d = vec2(clamp(uPage.y / 900., .68, 1.45)) / uSheet.xy;
+    float a = luminance(uv + vec2(-d.x, d.y));
+    float b = luminance(uv + vec2(0., d.y));
+    float c = luminance(uv + d);
+    float l = luminance(uv - vec2(d.x, 0.));
+    float r = luminance(uv + vec2(d.x, 0.));
+    float e = luminance(uv - d);
+    float f = luminance(uv - vec2(0., d.y));
+    float g = luminance(uv + vec2(d.x, -d.y));
+    float L = luminance(uv);
+    vec2 sobel = vec2(c + 2. * r + g - a - 2. * l - e, a + 2. * b + c - e - 2. * f - g) * .25;
+    float edge = smoothstep(mix(.029, .020, uNight), mix(.28, .23, uNight), length(sobel));
+    float peak = max(L, max(b, max(l, max(r, f))));
+    edge *= mix(1., mix(.74, 1., smoothstep(.03, .24, peak)), uNight);
+    float grip = vn(p * .18 + 29.);
+    edge *= (.35 + .65 * smoothstep(.13, .82, grip)) * (.79 + .21 * tooth);
+
+    vec2 pageUv = p / uPage;
+    float roll = vn(pageUv * vec2(13., 8.) + 5.);
+    float n1 = clamp(.64 * pageUv.x + .36 * roll, 0., 1.);
+    edge *= smoothstep(.43 * n1, .43 * n1 + .02, uDraw);
+    float region = clamp(.52 * roll + .48 * (.76 * pageUv.x + .24 * (1. - pageUv.y)), 0., 1.);
+    float tone = mix(smoothstep(.36, .97, 1. - L), smoothstep(.12, .81, L), uNight);
+    float h1 = hatch(p, vec2(.7071, -.7071), 5.7, 3.) * smoothstep(.10, .68, tone) * reveal(.35, .70, region) * .81;
+    float h2 = hatch(p, vec2(.7071, .7071), 6.4, 17.) * smoothstep(.42, .88, tone) * reveal(.55, .88, region) * .70;
+    float late = reveal(.75, 1., region);
+    float h3 = hatch(p, vec2(.9659, -.2588), 6.9, 29.) * smoothstep(.69, 1., tone) * late * .61;
+    float smudge = tone * .15 * late * mix(.45, 1., vn(p * .052));
+    float deposit = 1. - (1. - edge) * (1. - h1) * (1. - h2) * (1. - h3) * (1. - smudge);
+    gl_FragColor = vec4(vec3(mix(paper, pencil, deposit)), 1.);
+  }`;
+
 class Pipeline {
-  constructor(renderer, { film, low, poster, grade, look }) {
-    this.r = renderer; this.inkK = grade.inkK ?? 1; this.wash = !!grade.wash; this.film = film; this.low = low; this.look = look; this.rt = null; this.sz = new THREE.Vector2();
+  constructor(renderer, { film, low, poster, grade, look, night }) {
+    this.r = renderer; this.inkK = grade.inkK ?? 1; this.film = film; this.low = low; this.look = look; this.rt = null; this.sz = new THREE.Vector2();
     this.scene = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
     const gr = grade;
     this.mat = new THREE.ShaderMaterial({
-      defines: { OCT: 3, ...(film ? { FILM: 1 } : {}), ...(low ? { LOW: 1 } : {}), ...(gr.wash ? { WASH: 1 } : {}) },
+      defines: { OCT: 3, ...(low ? { LOW: 1 } : {}) },
       uniforms: {
-        tDiffuse: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uTime: look.uTime,
+        tDiffuse: { value: null }, uPage: { value: new THREE.Vector2() }, uSheet: { value: new THREE.Vector4() }, uRes: { value: new THREE.Vector2(1, 1) }, uTime: look.uTime,
+        uSeed: look.uSeed, uDraw: { value: 0.62 }, uNight: { value: night ? 1 : 0 },
         uGrain: { value: gr.grain * (poster ? 0.2 : 1) }, uHalo: { value: gr.halo ?? 0 }, uVig: { value: gr.vig }, uSat: { value: gr.sat ?? 1 },
         uCA: { value: gr.ca ?? 0.002 }, uLift: { value: v3(gr.lift ?? 0) }, uHi: { value: v3(gr.hi ?? 0xffffff) },
-        uHaloCol: { value: v3(gr.haloCol ?? 0xff6a4a) }, uCross: { value: gr.cross ?? 0 }, uWash: { value: gr.wash ?? 0 }, uPaper: { value: v3(gr.paper ?? 0xf2ead6) }
+        uHaloCol: { value: v3(gr.haloCol ?? 0xff6a4a) }, uCross: { value: gr.cross ?? 0 }
       },
       depthTest: false, depthWrite: false,
       vertexShader: 'varying vec2 vUv; void main(){ vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }',
-      fragmentShader: /* glsl */`
-        uniform sampler2D tDiffuse; uniform vec2 uRes; uniform float uTime, uGrain, uHalo, uVig, uSat, uCA, uCross, uWash;
-        uniform vec3 uLift, uHi, uHaloCol, uPaper; varying vec2 vUv;
+      fragmentShader: !film ? PENCIL : /* glsl */`
+        uniform sampler2D tDiffuse; uniform vec2 uRes; uniform float uTime, uGrain, uHalo, uVig, uSat, uCA, uCross;
+        uniform vec3 uLift, uHi, uHaloCol; varying vec2 vUv;
         ${GLSL}
         void main(){
           vec2 uv = vUv, cen = uv - .5, pp = uv * uRes;
@@ -520,7 +591,6 @@ class Pipeline {
             vec2 ca = cen * uCA;
             vec3 c = vec3(texture2D(tDiffuse, uv + ca).r, texture2D(tDiffuse, uv).g, texture2D(tDiffuse, uv - ca).b);
           #endif
-          #ifdef FILM
             #ifndef LOW
               float edge = smoothstep(.1, .4, dot(cen, cen) * 1.6);
               c = mix(c, textureLod(tDiffuse, uv, 1.3 + edge * .9).rgb, .3 + edge * .45);
@@ -545,40 +615,6 @@ class Pipeline {
             vec2 vc = cen * vec2(1., .85);
             c *= 1. - uVig * dot(vc, vc) * 2.2;
             c += step(.9996, h21(floor(pp * .5) + fr)) * .12;
-          #else
-            float L = dot(c, vec3(.299, .587, .114));
-            #ifdef WASH
-              float ink = 1. - smoothstep(.1, .3, L);
-              vec2 wn = (vec2(vn(pp * .011), vn(pp * .011 + 9.)) - .5) * 16. + vec2(6., -5.);
-              #ifdef LOW
-                vec3 ws = texture2D(tDiffuse, uv + wn / uRes).rgb;
-              #else
-                vec3 ws = textureLod(tDiffuse, uv + wn / uRes, 2.4).rgb;
-              #endif
-              float bl = smoothstep(.3, .7, vn(pp * .006 + 3.));
-              vec3 fc = mix(c, ws, uWash * (.5 + .4 * bl));
-              c = mix(fc, c, ink);
-              L = dot(c, vec3(.299, .587, .114));
-            #endif
-            float fib = vn(vec2(pp.x * .7, pp.y * .06)), tooth = vn(pp * .6), blot = vn(uv * vec2(6., 4.) + 3.);
-            float pk = (tooth - .5) * uGrain + (fib - .5) * uGrain * .6 + (blot - .5) * uGrain * 1.1;
-            c = mix(c, uPaper * (1. + pk), .1 * smoothstep(.35, .95, L));
-            c *= 1. + pk * .9;
-            #ifndef LOW
-              float dry = step(.88, vn(pp * .3 + 7.)) * step(L, .14);
-              c = mix(c, texture2D(tDiffuse, uv + vec2(2.2, 1.2) / uRes).rgb, dry * .75);
-            #endif
-            float r2 = dot(cen, cen);
-            c = mix(c, c * uPaper * .93, smoothstep(.16, .5, r2) * uVig);
-            #ifdef WASH
-              float dm = min(uRes.x, uRes.y) * .03;
-              float dpx = min(min(pp.x, uRes.x - pp.x), min(pp.y, uRes.y - pp.y));
-              float eg = dm + (vn(pp * .05) - .5) * dm * .8 + (vn(pp * .26) - .5) * dm * .35;
-              float sh = smoothstep(eg - 1.5, eg + 1.5, dpx);
-              c = mix(c, uPaper, (1. - smoothstep(0., dm * .5, dpx - eg)) * sh * .45);
-              c = mix(uPaper * vec3(.46, .44, .4), c, sh);
-            #endif
-          #endif
           gl_FragColor = vec4(clamp(c, 0., 1.), 1.);
         }`
     });
@@ -589,7 +625,7 @@ class Pipeline {
     const w = Math.max(2, Math.floor(this.sz.x)), h = Math.max(2, Math.floor(this.sz.y));
     if (this.rt && this.rt.width === w && this.rt.height === h) return;
     if (this.rt) this.rt.dispose();
-    const mips = (this.film || this.wash) && !this.low;
+    const mips = this.film && !this.low;
     this.rt = new THREE.WebGLRenderTarget(w, h, {
       samples: this.low ? 0 : 4, depthBuffer: true, stencilBuffer: false, generateMipmaps: mips,
       minFilter: mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, magFilter: THREE.LinearFilter, type: THREE.UnsignedByteType
@@ -597,11 +633,19 @@ class Pipeline {
     this.mat.uniforms.tDiffuse.value = this.rt.texture;
     this.mat.uniforms.uRes.value.set(w, h);
   }
-  render(scene, camera) {
+  render(scene, camera, sheet) {
     this.sync();
+    const U = this.mat.uniforms;
+    if (sheet) {
+      U.uPage.value.set(sheet.width, sheet.height);
+      U.uSheet.value.set(sheet.w, sheet.h, sheet.x, sheet.height - sheet.y - sheet.h);
+    } else {
+      U.uPage.value.copy(U.uRes.value);
+      U.uSheet.value.set(this.rt.width, this.rt.height, 0, 0);
+    }
     const L = this.look, h = this.rt.height;
-    L.uPx.value = 2 * Math.tan(camera.fov * Math.PI / 360) / h;
-    L.uInkPx.value = Math.min(4.6, Math.max(2.0, 3.4 * h / 900)) * this.inkK;
+    L.uPx.value = 2 / (camera.projectionMatrix.elements[5] * h);
+    L.uInkPx.value = Math.min(4.6, Math.max(2.0, 3.4 * U.uPage.value.y / 900)) * this.inkK * h / U.uSheet.value.y;
     const r = this.r;
     r.setRenderTarget(this.rt); r.clear(); r.render(scene, camera);
     r.setRenderTarget(null); r.render(this.scene, this.cam);
@@ -1805,12 +1849,19 @@ export function build(name, variant, quality, renderer, { poster = false } = {})
   const look = makeLook(film, low, P);
   const ctx = { P, low, look, variant: v, film, skies: [] };
   const w = F.make(ctx);
-  const pipe = new Pipeline(renderer, { film, low, poster, grade: F.grade(P), look });
+  const pipe = new Pipeline(renderer, { film, low, poster, grade: F.grade(P), look, night: v === 'night' });
   let t = 0;
   return {
     scene: w.scene, camera: w.camera, clear: F.clear(P), variant: v, resize: w.resize, get pivot() { return w.pivot; },
     update(dt) { t += dt; look.uTime.value = t; look.uSeed.value = Math.floor(t * 4) * 13.37; w.update(dt, t); },
-    render() { ctx.skies.forEach((s) => s.sync(w.camera)); pipe.render(w.scene, w.camera); },
+    setDraw(value) {
+      if (!Number.isFinite(value)) return false;
+      const u = pipe.mat.uniforms.uDraw, next = Math.max(0, Math.min(1, value));
+      if (next === u.value) return false;
+      u.value = next;
+      return true;
+    },
+    render(sheet) { ctx.skies.forEach((s) => s.sync(w.camera)); pipe.render(w.scene, w.camera, sheet); },
     dispose() { pipe.dispose(); if (w.dispose) w.dispose(); }
   };
 }

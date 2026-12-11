@@ -47,7 +47,7 @@ const C = {
   pumpRed: 0xd8222a, pumpWhite: 0xeceae3, rubber: 0x181a1e, steel: 0x8e959d, dark: 0x2a2d33,
   machine: 0x2a181b, wood: 0x6b5644, plate: 0x6d747d
 };
-const FONT = '"Bricolage Grotesque", "Liberation Sans", "Helvetica Neue", Arial, sans-serif';
+const FONT = '"Shantell Sans", "Liberation Sans", "Helvetica Neue", Arial, sans-serif';
 
 /* the fog-and-snow noise used by the sky, the veils and the flakes */
 const NOISE = /* glsl */`

@@ -18,6 +18,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as k from "./kit/iso-kit.mjs";
 import { SITE_TOKENS } from "./site-theme.mjs";
+import { slim } from "./slim.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MISSING = process.argv.includes("--missing");
@@ -380,7 +381,7 @@ const body_ = [bench(), rail(), ...ordered(), wires(), tower()];
 const label = MISSING
   ? "The same control rack with its CPU module lifted out of the slot: a ghost outline marks the empty rail, the module hovers above on two dashed alignment lines with its lamps dark, and the signal tower shows a red lamp."
   : "A DIN-rail control rack on a bench plate: a power supply, a CPU with a blinking RUN lamp, two digital I/O cards, an analogue card, a network card and a row of spare terminal blocks, wired together with jumpers and one network cable, beside a signal tower whose green lamp is lit.";
-const svg = k.figureSvg({ width: WIDTH, height: HEIGHT, label, body: body_, standalone: "light" }).replace("</style>", `${SITE_TOKENS}</style>`);
+const svg = slim(k.figureSvg({ width: WIDTH, height: HEIGHT, label, body: body_, standalone: "light" }).replace("</style>", `${SITE_TOKENS}</style>`));
 
 mkdirSync(OUT, { recursive: true });
 const file = MISSING ? "rack-missing.svg" : "rack.svg";

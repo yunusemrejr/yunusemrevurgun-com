@@ -15,7 +15,7 @@
         <div class="panes">
             <section class="board-pane" aria-label="Chess board">
                 <div class="board-shell" id="board-shell">
-                    <div class="board" id="board" role="grid" aria-label="Chess board"></div>
+                    <div class="board" id="board" data-sk="box" role="grid" aria-label="Chess board"></div>
                 </div>
                 <div class="board-meta">
                     <span class="chip" id="side-chip">you play <b id="side-name">milk jelly</b></span>
@@ -25,7 +25,7 @@
             </section>
 
             <section class="panel" aria-label="Controls and diagnostics">
-                <div class="status-card">
+                <div class="status-card" data-sk="box">
                     <p class="status" id="status-text">loading the jelly brain…</p>
                     <div class="controls">
                         <button type="button" class="jbtn" id="new-game">new game</button>
@@ -99,14 +99,14 @@
         </div>
     </div>
 
-    <dialog class="jelly-dialog" id="promotion-dialog">
+    <dialog class="jelly-dialog" data-sk="none" id="promotion-dialog">
         <form method="dialog">
             <h2>pick a flavour</h2>
             <div class="promo-picks" id="promo-picks"></div>
         </form>
     </dialog>
 
-    <dialog class="jelly-dialog" id="result-dialog">
+    <dialog class="jelly-dialog" data-sk="none" id="result-dialog">
         <form method="dialog">
             <h2 id="result-title">game over</h2>
             <p id="result-text"></p>

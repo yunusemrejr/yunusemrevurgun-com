@@ -25,22 +25,17 @@
 /* A sheet behind = a field-coloured box inset by the rim width over an ink box at the same offset. */
 .papers-sheet[data-stack="1"] {
   margin: 0 var(--step) var(--step) 0;
-  box-shadow: var(--step) var(--step) 0 -1.5px var(--color-field), var(--step) var(--step) 0 0 var(--color-line-ink);
+  box-shadow: none;
 }
 .papers-sheet[data-stack="2"] {
   margin: 0 calc(var(--step) * 2) calc(var(--step) * 2) 0;
-  box-shadow:
-    var(--step) var(--step) 0 -1.5px var(--color-field), var(--step) var(--step) 0 0 var(--color-line-ink),
-    calc(var(--step) * 2) calc(var(--step) * 2) 0 -1.5px var(--color-field), calc(var(--step) * 2) calc(var(--step) * 2) 0 0 var(--color-line-ink);
+  box-shadow: none;
 }
 .papers-sheet[data-stack="3"] {
   margin: 0 calc(var(--step) * 3) calc(var(--step) * 3) 0;
-  box-shadow:
-    var(--step) var(--step) 0 -1.5px var(--color-field), var(--step) var(--step) 0 0 var(--color-line-ink),
-    calc(var(--step) * 2) calc(var(--step) * 2) 0 -1.5px var(--color-field), calc(var(--step) * 2) calc(var(--step) * 2) 0 0 var(--color-line-ink),
-    calc(var(--step) * 3) calc(var(--step) * 3) 0 -1.5px var(--color-field), calc(var(--step) * 3) calc(var(--step) * 3) 0 0 var(--color-line-ink);
+  box-shadow: none;
 }
-html[data-light="night"] .papers-sheet img { filter: brightness(0.9); }
+html[data-light="night"] .papers-sheet img { filter: none; }
 
 /* ---- Index: ruled rows ---------------------------------------------------------------- */
 .papers-toc { border-top: 2px solid var(--color-line-ink); }

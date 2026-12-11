@@ -5,8 +5,7 @@
  * Nothing here is stored: a topic is classified from the text itself, and the
  * cover art is drawn deterministically from a seed (entry id or title), so a
  * new entry gets a unique, on-brand illustration the moment it is published.
- * Colours come from CSS custom properties (.vis--<motif> in knowledge.css /
- * rmrp.css) so the art follows the Field palette.
+ * Strokes, tone and paper come from visuals.css, in graphite.
  */
 
 if (!function_exists('vis_topics')) {
@@ -235,7 +234,8 @@ if (!function_exists('vis_cover')) {
         }
 
         return '<svg class="vis vis--' . htmlspecialchars($motif) . ($class !== '' ? ' ' . htmlspecialchars($class) : '')
-            . '" viewBox="0 0 ' . $W . ' ' . $H . '" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">'
+            . '" viewBox="0 0 ' . $W . ' ' . $H . '" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" data-sk-draw>'
+            . '<defs><pattern id="vis-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="v-pat"/></pattern></defs>'
             . '<rect width="' . $W . '" height="' . $H . '" class="v-bg"/>' . $g . '</svg>';
     }
 }

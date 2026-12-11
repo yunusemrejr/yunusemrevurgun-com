@@ -14,8 +14,8 @@ $light = is_string($choice) && in_array($choice, ['dawn', 'day', 'night'], true)
   <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
   <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
-  <link rel="preload" href="/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/commissioner-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/shantell-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin>
   <?php if (is_file(__DIR__ . '/assets/css/core.bundle.min.css')): ?>
   <link rel="stylesheet" href="/assets/css/core.bundle.min.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/core.bundle.min.css') ?>">
   <?php else: ?>
@@ -24,12 +24,14 @@ $light = is_string($choice) && in_array($choice, ['dawn', 'day', 'night'], true)
   <?php endif; ?>
 </head>
 <body class="ui-static-error">
+<?php include __DIR__ . '/views/includes/sketch-defs.svg.php'; ?>
   <main>
-    <img src="/assets/images/brand/logo-mark.svg" width="72" height="72" alt="">
+    <img src="/assets/images/brand/logo-mark.svg" width="72" height="72" alt="" class="ui-static-mark">
     <p class="code">403</p>
     <h1>Access denied</h1>
     <p>You do not have permission to open this page.</p>
     <a href="/">Back to the homepage</a>
   </main>
+  <script defer src="/assets/js/sketch.js?v=<?= (int) @filemtime(__DIR__ . '/assets/js/sketch.js') ?>"></script>
 </body>
 </html>

@@ -129,6 +129,7 @@ $adminHeading = htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8');
     </script>
 </head>
 <body class="admin-container">
+<?php include __DIR__ . '/../../includes/sketch-defs.svg.php'; ?>
     <a class="admin-skip-link" href="#main-content">Skip to content</a>
 
     <aside class="admin-side" id="adminSide" aria-label="Admin">

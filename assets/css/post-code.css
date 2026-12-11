@@ -26,11 +26,11 @@
   color: var(--color-ink-slate);
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: 0;
   transition: all var(--transition-fast);
-  font-family: var(--font-display);
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
+  font-family: var(--sk-hand);
+
+
 }
 
 .ui-postcode-tag:hover {
@@ -45,7 +45,7 @@
   padding: var(--space-5);
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   overflow-x: auto;
 }
 

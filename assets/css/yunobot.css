@@ -22,11 +22,11 @@
 @keyframes yunobot-slideInMessage {
  from {
   opacity: 0;
-  transform: translateY(8px);
+
  }
  to {
   opacity: 1;
-  transform: translateY(0);
+
  }
 }
 
@@ -34,11 +34,11 @@
  0%,
  80%,
  100% {
-  transform: translateY(0);
+
   opacity: 0.4;
  }
  40% {
-  transform: translateY(-4px);
+
   opacity: 1;
  }
 }
@@ -55,7 +55,7 @@
 }
 .ui-yunobot-messages::-webkit-scrollbar-thumb {
  background: var(--color-border-strong);
- border-radius: var(--radius-sm);
+ border-radius: 0;
 }
 .ui-yunobot-messages::-webkit-scrollbar-thumb:hover {
  background: var(--color-ink-slate);
@@ -75,7 +75,7 @@
 .ui-yunobot-chat {
  background: var(--color-surface);
  border: 1px solid var(--yuno-border);
- border-radius: var(--radius-sm);
+ border-radius: 0;
  padding: var(--space-5);
  display: flex;
  flex-direction: column;
@@ -98,7 +98,7 @@
  margin-bottom: var(--space-3);
  background: var(--color-surface-alt);
  border: 1px solid var(--color-border);
- border-radius: var(--radius-sm);
+ border-radius: 0;
  flex-shrink: 0;
  min-width: 0;
 }
@@ -106,7 +106,7 @@
 .chat-status-dot {
  width: 6px;
  height: 6px;
- border-radius: var(--radius-sm);
+ border-radius: 0;
  flex-shrink: 0;
  background: var(--color-text-disabled);
  transition: background-color var(--transition-fast);
@@ -123,11 +123,11 @@
 }
 
 .chat-status-text {
- font-family: var(--font-body);
+ font-family: var(--sk-text);
  font-size: var(--text-xs);
  color: var(--color-ink-slate);
- text-transform: uppercase;
- letter-spacing: 0.05em;
+
+
  white-space: nowrap;
  overflow: hidden;
  text-overflow: ellipsis;
@@ -151,7 +151,7 @@
  margin-bottom: var(--space-4);
  display: flex;
  gap: var(--space-3);
- animation: yunobot-slideInMessage var(--transition-base) ease-out;
+
 }
 
 .chat-message.user-message {
@@ -165,12 +165,12 @@
 .message-avatar {
  width: 28px;
  height: 28px;
- border-radius: var(--radius-sm);
+ border-radius: 0;
  display: flex;
  align-items: center;
  justify-content: center;
  flex-shrink: 0;
- font-family: var(--font-body);
+ font-family: var(--sk-text);
  font-size: 0.75rem;
  font-weight: 500;
  background: var(--color-surface-alt);
@@ -197,10 +197,10 @@
 /* Message content */
 .message-content {
  padding: var(--space-3) var(--space-4);
- border-radius: var(--radius-sm);
+ border-radius: 0;
  font-size: var(--text-sm);
  line-height: 1.65;
- font-family: var(--font-body);
+ font-family: var(--sk-text);
  word-wrap: break-word;
  overflow-wrap: break-word;
  min-width: 0;
@@ -235,7 +235,7 @@
  font-size: var(--text-xs);
  background: var(--color-surface-alt);
  border: 1px solid var(--color-border);
- border-radius: var(--radius-sm);
+ border-radius: 0;
  padding: 0.1rem 0.35rem;
  color: var(--color-ink-body);
 }
@@ -243,7 +243,7 @@
 .message-content pre {
  background: var(--color-surface-alt);
  border: 1px solid var(--color-border);
- border-radius: var(--radius-sm);
+ border-radius: 0;
  padding: var(--space-3) var(--space-4);
  margin: var(--space-2) 0;
  overflow-x: auto;
@@ -286,7 +286,7 @@
  gap: var(--space-2);
  font-size: var(--text-xs);
  color: var(--color-ink-slate);
- font-family: var(--font-body);
+ font-family: var(--sk-text);
  padding: 0 var(--space-1);
 }
 
@@ -301,7 +301,7 @@
  background: transparent;
  color: var(--color-ink-slate);
  cursor: pointer;
- border-radius: var(--radius-sm);
+ border-radius: 0;
  transition: color var(--transition-fast);
  padding: 0;
 }
@@ -310,7 +310,7 @@
  color: var(--color-ink-body);
 }
 .message-copy-btn:active {
- transform: scale(0.9);
+
 }
 .message-copy-btn.copied {
  color: var(--status-ready);
@@ -331,10 +331,10 @@
  gap: var(--space-1);
  max-width: 100%;
  font-size: var(--text-xs);
- font-family: var(--font-body);
+ font-family: var(--sk-text);
  color: var(--color-accent-secondary);
  background: var(--color-surface-alt);
- border-radius: var(--radius-sm);
+ border-radius: 0;
  padding: var(--space-1) var(--space-2);
  text-decoration: none;
  white-space: nowrap;
@@ -361,14 +361,14 @@
  padding: var(--space-3) var(--space-4);
  background: var(--color-bg-card);
  border: 1px solid var(--color-border);
- border-radius: var(--radius-sm);
+ border-radius: 0;
 }
 
 .typing-dot {
  width: 5px;
  height: 5px;
  background: var(--color-ink-slate);
- border-radius: var(--radius-sm);
+ border-radius: 0;
  opacity: 0.65;
 }
 
@@ -388,7 +388,7 @@
  padding: var(--space-3) var(--space-4);
  background: var(--color-surface-alt);
  border: 1px solid var(--color-border);
- border-radius: var(--radius-sm);
+ border-radius: 0;
  flex-shrink: 0;
 }
 
@@ -397,11 +397,11 @@
 }
 
 .example-questions-label {
- font-family: var(--font-body);
+ font-family: var(--sk-text);
  font-size: var(--text-xs);
  color: var(--color-ink-slate);
- text-transform: uppercase;
- letter-spacing: 0.08em;
+
+
  margin-bottom: var(--space-2);
  font-weight: 400;
 }
@@ -418,14 +418,14 @@
  padding: var(--space-1) var(--space-3);
  background: var(--color-surface);
  border: 1px solid var(--color-border);
- border-radius: var(--radius-sm);
- font-family: var(--font-body);
+ border-radius: 0;
+ font-family: var(--sk-text);
  font-size: var(--text-xs);
  color: var(--color-ink-body);
  cursor: pointer;
  transition: all var(--transition-fast);
  min-height: 32px;
- letter-spacing: 0.03em;
+
 }
 
 .example-question-chip:hover {
@@ -453,14 +453,14 @@
  padding: var(--space-1) var(--space-3);
  background: var(--color-surface);
  border: 1px solid var(--color-border);
- border-radius: var(--radius-sm);
- font-family: var(--font-body);
+ border-radius: 0;
+ font-family: var(--sk-text);
  font-size: var(--text-xs);
  color: var(--color-ink-body);
  cursor: pointer;
  transition: all var(--transition-fast);
- text-transform: uppercase;
- letter-spacing: 0.5px;
+
+
  white-space: nowrap;
  min-height: 32px;
 }
@@ -472,7 +472,7 @@
 }
 
 .chat-action-btn:active {
- transform: scale(0.98);
+
 }
 .chat-action-btn svg {
  width: 12px;
@@ -506,9 +506,9 @@
  padding: var(--space-3) var(--space-4);
  background: var(--color-bg-card);
  border: 1px solid var(--color-border);
- border-radius: var(--radius-sm);
+ border-radius: 0;
  color: var(--color-ink-body);
- font-family: var(--font-body);
+ font-family: var(--sk-text);
  font-size: var(--text-sm);
  transition: border-color var(--transition-fast);
  line-height: 1.5;
@@ -530,7 +530,7 @@
 }
 
 .chat-input-hint {
- font-family: var(--font-body);
+ font-family: var(--sk-text);
  font-size: 0.8125rem;
  color: var(--color-text-secondary);
  margin-top: var(--space-1);
@@ -542,7 +542,7 @@
  height: 44px;
  background: var(--color-accent-secondary);
  border: 1px solid var(--color-accent-secondary);
- border-radius: var(--radius-sm);
+ border-radius: 0;
  color: var(--color-bg-primary);
  cursor: pointer;
  display: flex;
@@ -561,7 +561,7 @@
 }
 
 .chat-send-button:active {
- transform: scale(0.97);
+
 }
 
 .chat-send-button:disabled {
@@ -665,7 +665,7 @@
 @media (prefers-reduced-motion: reduce) {
  .chat-message,
  .typing-dot {
-  animation: none;
+
  }
 }
 
@@ -709,14 +709,14 @@
 .ui-yunobot-chat {
  background: var(--color-bg-card);
  border: 0;
- border-radius: var(--radius-2xl);
- box-shadow: var(--shadow-lg);
+ border-radius: 0;
+
 }
 
 .chat-status-bar {
  background: var(--color-fog-soft);
  border: 0;
- border-radius: 4px;
+ border-radius: 0;
  padding: var(--space-2) var(--space-4);
 }
 
@@ -730,7 +730,7 @@
  height: 26px;
  margin: -3px 0;
  border-radius: 0;
- background: url("../images/brand/logo-mark.svg") center / contain no-repeat;
+ background: var(--sk-smudge);
  transform-origin: 50% 92%;
 }
 
@@ -741,36 +741,36 @@
 }
 
 .chat-status-text {
- font-family: var(--font-display);
+ font-family: var(--sk-hand);
  font-size: var(--text-sm);
  font-weight: 500;
  color: var(--color-ink);
- text-transform: none;
- letter-spacing: 0;
+
+
 }
 
 .message-avatar {
  width: 36px;
  height: 36px;
- border-radius: 4px;
+ border-radius: 0;
  border: 0;
  background: var(--color-fog-soft);
  color: var(--color-ink);
- font-family: var(--font-display);
+ font-family: var(--sk-hand);
  font-weight: 600;
 }
 
 /* The bot answers as the logo mark; the letters stay in the DOM for
    assistive tech but are visually replaced. */
 .bot-message .message-avatar {
- background: var(--color-fog) url("../images/brand/logo-mark.svg") center / 100% no-repeat;
+ background: var(--sk-smudge);
  font-size: 0;
  color: transparent;
  overflow: hidden;
 }
 
 .message-content {
- border-radius: var(--radius-xl);
+ border-radius: 0;
 }
 
 .user-message .message-content {
@@ -788,19 +788,19 @@
  background: var(--color-bg-elevated);
  border: 0;
  border-bottom-left-radius: 6px;
- box-shadow: var(--shadow-sm);
+
 }
 
 .message-content code {
  background: var(--color-fog-soft);
  color: var(--color-ink);
- border-radius: 6px;
+ border-radius: 0;
 }
 
 .message-content pre {
  background: var(--pine-800);
  color: var(--color-stone-text);
- border-radius: var(--radius-md);
+ border-radius: 0;
 }
 
 .message-content a {
@@ -810,7 +810,7 @@
 .source-chip {
  background: var(--color-fog-soft);
  border: 0;
- border-radius: 4px;
+ border-radius: 0;
  color: var(--color-ink);
 }
 
@@ -822,15 +822,15 @@
 .example-questions {
  background: var(--color-bg-elevated);
  border: 0;
- border-radius: var(--radius-lg);
+ border-radius: 0;
 }
 
 .example-questions-label {
- font-family: var(--font-display);
+ font-family: var(--sk-hand);
  font-weight: 600;
  font-size: var(--text-sm);
- text-transform: none;
- letter-spacing: 0.02em;
+
+
  color: var(--color-text-secondary);
 }
 
@@ -838,14 +838,14 @@
 .chat-action-btn {
  background: var(--color-bg-card);
  border: 2px solid var(--color-line-ink);
- border-radius: 4px;
+ border-radius: 0;
  color: var(--color-ink);
- font-family: var(--font-display);
+ font-family: var(--sk-hand);
  font-weight: 500;
  font-size: var(--text-sm);
- text-transform: none;
- letter-spacing: 0;
- transition: transform 300ms var(--ease-settle), background-color var(--transition-fast);
+
+
+
 }
 
 .example-question-chip:hover,
@@ -853,28 +853,28 @@
  background: var(--color-fog-soft);
  border-color: var(--color-line-ink);
  color: var(--color-ink);
- transform: scale(1.04, 0.97);
+
 }
 
 .example-question-chip:active,
 .chat-action-btn:active {
- transform: scale(0.95, 1.05);
+
 }
 
 .chat-input-container {
- border-top: 2px dotted var(--color-border-strong);
+ border-top: 1px dashed var(--color-border-strong);
 }
 
 .chat-input {
  background: var(--color-field);
  border: 2px solid var(--color-control-border);
- border-radius: var(--radius-lg);
+ border-radius: 0;
 }
 
 .chat-input:focus {
  outline: 0;
  border-color: var(--color-line-ink);
- box-shadow: 0 0 0 4px rgba(227, 162, 39, 0.55);
+
 }
 
 .chat-send-button {
@@ -882,26 +882,26 @@
  height: 46px;
  background: var(--color-action);
  border: 2px solid var(--color-action);
- border-radius: 4px;
- color: #fff;
- box-shadow: inset 0 1px 0 rgba(var(--rim), 0.25), 0 4px 12px rgba(17, 33, 25, 0.12);
- transition: transform 320ms var(--ease-settle), background-color var(--transition-fast);
+ border-radius: 0;
+ color: var(--sk-sheet);
+
+
 }
 
 .chat-send-button:hover {
  background: var(--color-action-hover);
  border-color: var(--color-action-hover);
- transform: scale(1.08, 0.94);
+
 }
 
 .chat-send-button:active {
- transform: scale(0.92, 1.08);
+
 }
 
 .chat-send-button:disabled {
  background: var(--color-fog-soft);
  border-color: var(--color-fog-soft);
- box-shadow: none;
+
  color: var(--color-text-tertiary);
 }
 
@@ -911,7 +911,7 @@
 }
 
 .ui-yunobot-guide details {
- border-top: 2px dotted var(--color-border-strong);
+ border-top: 1px dashed var(--color-border-strong);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -924,8 +924,8 @@
 }
 
 .ui-yunobot-page .ui-main { max-width: var(--content-max-width); }
-.ui-yunobot-page .ui-section-title { max-width: 20ch; font-family: var(--font-display); font-size: clamp(2.5rem, 1.5rem + 4vw, 5.5rem); line-height: 1; }
-.ui-yunobot-chat { border: 1px solid var(--color-line-ink); box-shadow: none; }
+.ui-yunobot-page .ui-section-title { max-width: 20ch; font-family: var(--sk-hand); font-size: clamp(2.5rem, 1.5rem + 4vw, 5.5rem); line-height: 1; }
+.ui-yunobot-chat { border: 1px solid var(--color-line-ink); }
 .ui-yunobot-page .dx-hub-section { max-width: none; padding: clamp(28px, 4vw, 52px) 0; margin: 0; border-top: 1px solid var(--color-border-strong); }
 .ui-yunobot-page .dx-hub-section > p { max-width: 68ch; }
 @media (min-width: 1000px) {
@@ -935,3 +935,17 @@
  .ui-yunobot-page .dx-hub-section > :not(h2) { grid-column: 2; }
  .ui-yunobot-page .dx-faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-8); }
 }
+
+/* Correspondence on a ruled sheet, with graphite initials. */
+.ui-yunobot-chat, .bot-message .message-content { background: var(--sk-sheet); }
+.chat-message .message-content { border: 1px solid var(--sk-rule); }
+.user-message .message-content { background: var(--sk-paper); color: var(--sk-graphite); border-color: var(--sk-pencil); }
+.user-message .message-content a { color: var(--sk-graphite); }
+.message-avatar, .bot-message .message-avatar { background: var(--sk-hatch); color: var(--sk-graphite); border: 1px solid var(--sk-pencil); font-family: var(--sk-hand); font-size: .8rem; }
+.chat-status-dot, .chat-status-dot.loading, .chat-status-dot.ready, .chat-status-dot.error { width: 9px; height: 9px; transform: none; border: 1px solid var(--sk-pencil); border-radius: 50%; background: none; }
+.chat-status-dot.ready { background: var(--sk-pencil); }
+.chat-status-dot.error { border-style: dashed; filter: none; }
+.chat-send-button { background: var(--sk-sheet); color: var(--sk-graphite); border: 1px solid var(--sk-pencil); }
+.chat-send-button:hover:not(:disabled), .example-question-chip:hover { background: var(--sk-hatch), var(--sk-sheet); }
+.chat-input:focus-visible { outline: 2px dashed var(--sk-graphite); outline-offset: 3px; }
+.chat-input-wrapper.sk-on .chat-input { border-color: transparent; }

@@ -19,11 +19,11 @@ names); motion is transform/opacity only and stops under prefers-reduced-motion.
 */
 
 :root {
-  --key-chamfer: var(--pine-500);
-  --key-dish: rgba(28, 43, 32, 0.13);
-  --key-face: linear-gradient(180deg, var(--key-top) 0%, var(--key-foot) 100%);
-  --key-face-hover: linear-gradient(180deg, var(--key-top-hover) 0%, var(--key-foot-hover) 100%);
-  --action-skirt: color-mix(in srgb, var(--moss-700) 64%, var(--color-shade));
+  --key-chamfer: var(--sk-graphite);
+  --key-dish: var(--sk-smudge);
+  --key-face: var(--sk-sheet);
+  --key-face-hover: var(--sk-sheet);
+  --action-skirt: color-mix(in srgb, var(--sk-graphite) 64%, var(--color-shade));
   --label: 600 0.72rem/1.2 var(--font-label);
 }
 
@@ -34,64 +34,37 @@ names); motion is transform/opacity only and stops under prefers-reduced-motion.
 .ui-masthead-links a:not(:first-child),
 .ui-docs-page .ui-btn-secondary {
   background: var(--key-face);
-  box-shadow:
-    inset 0 0 0 2.5px rgba(var(--rim), 0.72),
-    inset 0 0 0 3.5px var(--key-dish),
-    inset 0 -1px 0 rgba(28, 43, 32, 0.07),
-    0 1.5px 0 var(--key-chamfer),
-    0 4px 12px rgba(17, 33, 25, 0.08),
-    0 11px 16px -9px rgba(16, 26, 19, 0.55);
+  box-shadow: none;
 }
 
 .ui-btn-secondary:hover,
 .ui-masthead-links a:not(:first-child):hover {
   background: var(--key-face-hover);
-  box-shadow:
-    inset 0 0 0 2.5px rgba(var(--rim), 0.8),
-    inset 0 0 0 3.5px rgba(28, 43, 32, 0.16),
-    inset 0 -1px 0 rgba(28, 43, 32, 0.07),
-    0 1.5px 0 var(--key-chamfer),
-    0 4px 12px rgba(17, 33, 25, 0.08),
-    0 8px 12px -8px rgba(16, 26, 19, 0.5);
+  box-shadow: none;
 }
 
 .ui-btn-secondary:active,
 .ui-masthead-links a:not(:first-child):active {
-  box-shadow:
-    inset 0 0 0 2.5px rgba(var(--rim), 0.5),
-    inset 0 0 0 3.5px rgba(28, 43, 32, 0.16),
-    inset 0 2px 3px rgba(28, 43, 32, 0.16),
-    0 0 0 var(--color-shade),
-    0 2px 4px -2px rgba(16, 26, 19, 0.4);
+  box-shadow: none;
 }
 
 /* The action key: a moss face lit along its top edge, an engraved dish, and a deep pine skirt. */
 .ui-btn-primary,
 .ui-masthead-links a:first-child {
-  background: linear-gradient(180deg, var(--moss-500) 0%, var(--color-action) 55%, var(--moss-700) 100%);
-  border-color: var(--moss-700);
-  box-shadow:
-    inset 0 1.5px 0 rgba(var(--rim), 0.22),
-    inset 0 0 0 2.5px rgba(var(--rim), 0.06),
-    inset 0 -1px 0 rgba(12, 22, 15, 0.25),
-    0 1.5px 0 var(--moss-700),
-    0 4px 12px rgba(17, 33, 25, 0.08),
-    0 12px 18px -9px rgba(40, 64, 43, 0.6);
+  background: var(--sk-sheet);
+  border-color: var(--sk-graphite);
+  box-shadow: none;
 }
 
 .ui-btn-primary:hover,
 .ui-masthead-links a:first-child:hover {
-  background: linear-gradient(180deg, var(--moss-600) 0%, var(--moss-700) 100%);
+  background: var(--sk-sheet);
   border-color: var(--color-line-ink);
 }
 
 .ui-btn-primary:active,
 .ui-masthead-links a:first-child:active {
-  box-shadow:
-    inset 0 2px 4px rgba(12, 22, 15, 0.35),
-    inset 0 0 0 2.5px rgba(var(--rim), 0.07),
-    0 0 0 var(--action-skirt),
-    0 3px 6px -3px rgba(40, 64, 43, 0.5);
+  box-shadow: none;
 }
 
 .ui-btn-primary:active,
@@ -125,11 +98,8 @@ names); motion is transform/opacity only and stops under prefers-reduced-motion.
 .ui-filter-pill,
 a.ui-page-link {
   background: var(--key-face);
-  border: 1.5px solid rgba(28, 43, 32, 0.3);
-  box-shadow:
-    inset 0 1.5px 0 rgb(var(--rim)),
-    0 2px 0 rgba(28, 43, 32, 0.3),
-    0 7px 10px -8px rgba(16, 26, 19, 0.5);
+  border: 1.5px solid var(--sk-rule);
+  box-shadow: none;
   transition:
     background-color var(--transition-fast),
     border-color var(--transition-fast),
@@ -142,27 +112,21 @@ a.ui-page-link {
 a.ui-page-link:hover {
   background: var(--key-face-hover);
   border-color: var(--color-line-ink);
-  box-shadow:
-    inset 0 1.5px 0 rgb(var(--rim)),
-    0 2px 0 var(--color-shade),
-    0 7px 10px -8px rgba(16, 26, 19, 0.5);
+  box-shadow: none;
   transform: translateY(-1px);
 }
 
 .ui-filter-pill.is-active,
 .ui-page-link.is-active {
   color: var(--color-text-inverse);
-  background: linear-gradient(180deg, var(--pine-800) 0%, var(--pine-600) 100%);
+  background: var(--sk-graphite);
   border-color: var(--color-line-ink);
-  box-shadow:
-    inset 0 2px 3px rgba(8, 14, 10, 0.45),
-    inset 0 -1px 0 rgba(var(--rim), 0.12),
-    0 0 0 transparent;
+  box-shadow: none;
   transform: translateY(2px);
 }
 
 .ui-page-link.is-disabled {
-  border: 1.5px dashed rgba(28, 43, 32, 0.22);
+  border: 1.5px dashed var(--sk-rule);
 }
 
 /* ===== FIELDS ========================================================================= */
@@ -175,28 +139,22 @@ select.ui-input {
   border: 1.5px solid var(--color-control-border);
   border-radius: 12px;
   background: var(--color-field);
-  box-shadow:
-    inset 0 2px 0 rgba(28, 43, 32, 0.06),
-    0 1px 0 rgba(var(--rim), 0.9);
+  box-shadow: none;
 }
 
 .ui-input:hover {
-  border-color: var(--pine-600);
+  border-color: var(--sk-graphite);
 }
 
 .ui-input:focus {
   border-color: var(--color-line-ink);
-  box-shadow:
-    inset 0 2px 0 rgba(28, 43, 32, 0.06),
-    0 0 0 4px rgba(227, 162, 39, 0.5);
+  box-shadow: none;
 }
 
 .ui-input.is-invalid,
 .ui-input.ui-input-error {
   border-color: var(--color-danger);
-  box-shadow:
-    inset 0 2px 0 rgba(40, 64, 43, 0.06),
-    0 0 0 3px var(--color-danger-bg);
+  box-shadow: none;
 }
 
 .ui-field-label {
@@ -217,8 +175,9 @@ select.ui-input {
 .ui-author-kicker,
 .ebook-aside-spec dt {
   font: var(--label);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
+  font-variation-settings: var(--sk-hand-note);
 }
 
 /* ===== PORTFOLIO: one row per project ================================================= */
@@ -232,10 +191,8 @@ select.ui-input {
   position: relative;
   padding: 8px;
   border-radius: 16px;
-  background: var(--fog-50);
-  box-shadow:
-    inset 0 0 0 1px var(--rule),
-    inset 0 1.5px 0 rgb(var(--rim));
+  background: var(--sk-sheet);
+  box-shadow: none;
 }
 
 .ui-project-shot .ui-media {
@@ -248,17 +205,12 @@ select.ui-input {
   border: 0;
   border-radius: 10px;
   background: var(--color-field);
-  box-shadow:
-    0 0 0 1px rgba(28, 43, 32, 0.14),
-    0 6px 14px -10px rgba(16, 26, 19, 0.6);
+  box-shadow: none;
 }
 
 /* An image far from 4:3 is shown whole on a light table (a faint 12px grid) instead of cut. */
 .ui-project-shot.is-fit {
-  background:
-    linear-gradient(rgba(28, 43, 32, 0.06) 1px, transparent 1px) 0 0 / 12px 12px,
-    linear-gradient(90deg, rgba(28, 43, 32, 0.06) 1px, transparent 1px) 0 0 / 12px 12px,
-    var(--fog-50);
+  background: var(--sk-hatch), var(--sk-sheet);
 }
 
 .ui-project-shot.is-fit .ui-media {
@@ -284,7 +236,7 @@ select.ui-input {
 .ui-project-meta > span + span::before {
   content: "/";
   margin: 0 0.7em;
-  color: rgba(28, 43, 32, 0.35);
+  color: var(--sk-lead);
 }
 
 /* "Featured" is a real flag on the row, so it gets the moss the site keeps for state, with a birch marker. */
@@ -326,13 +278,13 @@ select.ui-input {
   align-items: center;
   gap: 7px;
   padding: 4px 10px 4px 8px;
-  border: 1px solid rgba(28, 43, 32, 0.24);
+  border: 1px solid var(--sk-rule);
   border-radius: 6px;
   background: var(--color-field);
   color: var(--ink);
   font: 600 0.75rem/1.3 var(--font-label);
   letter-spacing: 0.02em;
-  box-shadow: 0 1px 0 rgba(28, 43, 32, 0.12);
+  box-shadow: none;
 }
 
 .ui-tech-tag::before {
@@ -341,8 +293,8 @@ select.ui-input {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--fog-100);
-  box-shadow: inset 0 0 0 1.2px rgba(28, 43, 32, 0.45);
+  background: var(--sk-sheet);
+  box-shadow: none;
 }
 
 .ui-project-links {
@@ -361,12 +313,7 @@ select.ui-input {
   font-weight: 600;
   text-decoration: none;
   background: var(--key-face);
-  box-shadow:
-    inset 0 0 0 2.5px rgba(var(--rim), 0.72),
-    inset 0 0 0 3.5px var(--key-dish),
-    0 1.5px 0 var(--key-chamfer),
-    0 4px 12px rgba(17, 33, 25, 0.08),
-    0 9px 12px -8px rgba(16, 26, 19, 0.5);
+  box-shadow: none;
   transition: transform 220ms var(--press), box-shadow 160ms ease, background-color 160ms ease;
 }
 
@@ -375,17 +322,12 @@ select.ui-input {
   background: var(--key-face-hover);
   text-decoration: none;
   transform: translateY(1px);
-  box-shadow:
-    inset 0 0 0 2.5px rgba(var(--rim), 0.8),
-    inset 0 0 0 3.5px rgba(28, 43, 32, 0.16),
-    0 1.5px 0 var(--key-chamfer),
-    0 2px 0 var(--color-shade),
-    0 7px 10px -8px rgba(16, 26, 19, 0.5);
+  box-shadow: none;
 }
 
 .ui-project-links .ui-case-link:active {
   transform: translateY(3px);
-  box-shadow: inset 0 2px 3px rgba(28, 43, 32, 0.16), 0 0 0 var(--color-shade);
+  box-shadow: none;
 }
 
 @media (max-width: 700px) {
@@ -409,10 +351,10 @@ select.ui-input {
 
 .ui-album-count {
   padding: 4px 8px;
-  border: 1px solid rgba(28, 43, 32, 0.24);
+  border: 1px solid var(--sk-rule);
   border-radius: 6px;
   color: var(--color-text-secondary);
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--sk-smudge);
 }
 
 .ui-album-description {
@@ -464,7 +406,7 @@ select.ui-input {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
-  text-decoration-color: rgba(28, 43, 32, 0.3);
+  text-decoration-color: var(--sk-rule);
   transition: text-decoration-color 160ms ease, color 160ms ease;
 }
 
@@ -510,12 +452,7 @@ select.ui-input {
   line-height: 1;
   text-decoration: none;
   cursor: pointer;
-  box-shadow:
-    inset 0 0 0 2.5px rgba(var(--rim), 0.72),
-    inset 0 0 0 3.5px var(--key-dish),
-    0 1.5px 0 var(--key-chamfer),
-    0 4px 12px rgba(17, 33, 25, 0.08),
-    0 9px 12px -8px rgba(16, 26, 19, 0.5);
+  box-shadow: none;
   transition: transform 220ms var(--press), box-shadow 160ms ease, background-color 160ms ease;
 }
 
@@ -523,21 +460,16 @@ select.ui-input {
   color: var(--ink);
   background: var(--key-face-hover);
   transform: translateY(1px);
-  box-shadow:
-    inset 0 0 0 2.5px rgba(var(--rim), 0.8),
-    inset 0 0 0 3.5px rgba(28, 43, 32, 0.16),
-    0 1.5px 0 var(--key-chamfer),
-    0 2px 0 var(--color-shade),
-    0 7px 10px -8px rgba(16, 26, 19, 0.5);
+  box-shadow: none;
 }
 
 .ui-share-key:active {
   transform: translateY(3px);
-  box-shadow: inset 0 2px 3px rgba(28, 43, 32, 0.18), 0 0 0 var(--color-shade);
+  box-shadow: none;
 }
 
 .ui-share-key.is-done {
-  background: linear-gradient(180deg, #ffffff 0%, var(--color-success-bg) 100%);
+  background: var(--sk-smudge);
 }
 
 .ui-share-icon {
@@ -557,7 +489,7 @@ select.ui-input {
   border: 0;
   border-radius: var(--radius-xl);
   background: var(--color-bg-card);
-  box-shadow: var(--shadow-md);
+  box-shadow: none;
 }
 
 /* The cover leans like the photographs on the home page and straightens when the card is hovered. */
@@ -567,10 +499,7 @@ select.ui-input {
   border-radius: 4px 8px 8px 4px;
   transform: rotate(-2.5deg);
   transform-origin: 50% 100%;
-  box-shadow:
-    inset 0 0 0 1px rgba(28, 43, 32, 0.12),
-    0 2px 0 rgba(28, 43, 32, 0.1),
-    0 16px 22px -12px rgba(16, 26, 19, 0.55);
+  box-shadow: none;
   transition: transform 420ms var(--ease-settle);
 }
 
@@ -630,7 +559,7 @@ select.ui-input {
   display: grid;
   gap: 3px;
   padding: 0 18px;
-  border-left: 1px dashed rgba(28, 43, 32, 0.28);
+  border-left: 1px dashed var(--sk-rule);
 }
 
 .ebook-aside-spec > div:first-child {
@@ -675,11 +604,11 @@ select.ui-input {
   padding: 18px 18px 18px 24px;
   border-radius: var(--radius-lg);
   background: var(--color-bg-card);
-  box-shadow: var(--shadow-sm), 0 0 0 1px rgba(28, 43, 32, 0.05);
+  box-shadow: none;
 }
 
 .ui-reading-list--cards a:hover {
-  box-shadow: var(--shadow-md), 0 0 0 1px rgba(28, 43, 32, 0.08);
+  box-shadow: none;
 }
 
 /* A small round key at the end of each row; the arrow slides when the row is hovered. */
@@ -689,11 +618,7 @@ select.ui-input {
   height: 36px;
   border-radius: 50%;
   background: var(--key-face);
-  box-shadow:
-    inset 0 0 0 1.5px var(--color-shade),
-    inset 0 0 0 3.5px rgba(var(--rim), 0.7),
-    inset 0 0 0 4.5px var(--key-dish),
-    0 2px 0 var(--color-shade);
+  box-shadow: none;
 }
 
 .ui-reading-list--cards a::before {
@@ -792,7 +717,7 @@ select.ui-input {
   padding: var(--space-8);
   border-radius: var(--radius-xl);
   background: var(--color-bg-card);
-  box-shadow: var(--shadow-md);
+  box-shadow: none;
 }
 
 .ui-author-kicker {
@@ -829,8 +754,7 @@ select.ui-input {
 }
 
 /* ===== AVATAR BEZEL =================================================================== */
-/* The portrait sits in a dial bezel: a stone ring with a long tick every 45 degrees and a short one
-   every 15, a pine rim, and a birch index. Hovering turns the inner scale. */
+/* Graphite dial ticks frame the portrait without altering the image. */
 .ui-avatar-bezel {
   --bz: 60px;
   position: relative;
@@ -840,15 +764,9 @@ select.ui-input {
   height: var(--bz);
   padding: calc(var(--bz) * 0.12);
   border-radius: 50%;
-  /* major ticks every 45 degrees on the outer 10%, the stone face covering their inner ends */
-  background:
-    radial-gradient(closest-side, var(--stone-50) calc(100% - var(--bz) * 0.1), transparent calc(100% - var(--bz) * 0.1 + 0.5px)),
-    repeating-conic-gradient(from -1deg, var(--ink) 0 2deg, transparent 2deg 45deg),
-    radial-gradient(circle at 34% 26%, #ffffff 0%, var(--stone-100) 72%);
-  box-shadow:
-    0 0 0 1.5px var(--color-shade),
-    0 4px 12px rgba(17, 33, 25, 0.08),
-    0 12px 18px -10px rgba(16, 26, 19, 0.55);
+  background: radial-gradient(closest-side, var(--sk-sheet) calc(100% - var(--bz) * 0.1), transparent calc(100% - var(--bz) * 0.1 + 0.5px)),
+    repeating-conic-gradient(from -1deg, var(--sk-graphite) 0 2deg, transparent 2deg 45deg) var(--sk-sheet);
+  box-shadow: none;
 }
 
 .ui-avatar-bezel::before {
@@ -856,9 +774,9 @@ select.ui-input {
   position: absolute;
   inset: 2px;
   border-radius: 50%;
-  background: repeating-conic-gradient(from -0.6deg, rgba(28, 43, 32, 0.6) 0 1.2deg, transparent 1.2deg 15deg);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--bz) * 0.075), #000 calc(100% - var(--bz) * 0.075 + 0.5px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - var(--bz) * 0.075), #000 calc(100% - var(--bz) * 0.075 + 0.5px));
+  background: repeating-conic-gradient(from -0.6deg, var(--sk-smudge) 0 1.2deg, transparent 1.2deg 15deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--bz) * 0.075), currentColor calc(100% - var(--bz) * 0.075 + 0.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--bz) * 0.075), currentColor calc(100% - var(--bz) * 0.075 + 0.5px));
   transition: transform 900ms var(--ease-settle);
   pointer-events: none;
 }
@@ -872,9 +790,9 @@ select.ui-input {
   height: 0;
   margin-left: -5px;
   border: 5px solid transparent;
-  border-top: 8px solid var(--birch-500);
+  border-top: 8px solid var(--sk-graphite);
   border-bottom: 0;
-  filter: drop-shadow(0 1px 0 rgba(16, 26, 19, 0.35));
+  filter: none;
   pointer-events: none;
 }
 
@@ -889,9 +807,7 @@ select.ui-input {
   object-fit: cover;
   border-radius: 50%;
   background: var(--color-fog-soft);
-  box-shadow:
-    0 0 0 1.5px var(--color-shade),
-    0 0 0 3px rgba(var(--rim), 0.85);
+  box-shadow: none;
 }
 
 .ui-avatar-bezel--lg {
@@ -930,7 +846,7 @@ select.ui-input {
 .ui-updates-grid .ui-update-avatar {
   border-radius: 50%;
   border: 3px solid var(--color-bg-card);
-  box-shadow: 0 0 0 1.5px var(--color-shade), 0 4px 8px -4px rgba(16, 26, 19, 0.45);
+  box-shadow: none;
 }
 
 /* ===== CONTACT ======================================================================== */
@@ -946,9 +862,9 @@ select.ui-input {
 .ui-captcha-section {
   margin: 0;
   padding: var(--space-4) var(--space-5) var(--space-5);
-  border: 1px dashed rgba(28, 43, 32, 0.3);
+  border: 1px dashed var(--sk-rule);
   border-radius: var(--radius-lg);
-  background: var(--fog-50);
+  background: var(--sk-sheet);
   min-width: 0;
 }
 
@@ -971,18 +887,15 @@ select.ui-input {
   min-height: 44px;
   padding: 0 18px;
   border-radius: 10px;
-  background: linear-gradient(180deg, var(--pine-800) 0%, var(--pine-700) 100%);
-  color: #eef0ec;
+  background: var(--sk-graphite);
+  color: var(--sk-paper);
   font-family: var(--font-label);
   font-size: 1.05rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   word-spacing: -0.2em;
   white-space: nowrap;
-  box-shadow:
-    inset 0 2px 4px rgba(8, 14, 10, 0.5),
-    inset 0 0 0 1px rgba(var(--rim), 0.08),
-    0 1px 0 rgba(var(--rim), 0.9);
+  box-shadow: none;
 }
 
 .ui-captcha-refresh {
@@ -991,11 +904,7 @@ select.ui-input {
   border-radius: 12px;
   color: var(--ink);
   background: var(--key-face);
-  box-shadow:
-    inset 0 0 0 2.5px rgba(var(--rim), 0.72),
-    inset 0 0 0 3.5px var(--key-dish),
-    0 1.5px 0 var(--key-chamfer),
-    0 4px 12px rgba(17, 33, 25, 0.08);
+  box-shadow: none;
   transition: transform 220ms var(--press), box-shadow 160ms ease, background-color 160ms ease;
 }
 
@@ -1014,7 +923,7 @@ select.ui-input {
 
 .ui-captcha-refresh:active {
   transform: translateY(3px);
-  box-shadow: inset 0 2px 3px rgba(28, 43, 32, 0.18), 0 0 0 var(--color-shade);
+  box-shadow: none;
 }
 
 .ui-captcha-answer {
@@ -1056,7 +965,7 @@ select.ui-input {
   border-radius: var(--radius-md);
   background: var(--color-info-bg);
   color: var(--color-text-primary);
-  box-shadow: inset 4px 0 0 var(--color-info);
+  box-shadow: none;
 }
 
 .ui-notice p {
@@ -1067,14 +976,14 @@ select.ui-input {
 .ui-contact-grid .alert-success {
   border-color: var(--color-success-border);
   background: var(--color-success-bg);
-  box-shadow: inset 4px 0 0 var(--color-success);
+  box-shadow: none;
 }
 
 .ui-notice.is-error,
 .ui-contact-grid .alert-danger {
   border-color: var(--color-danger-border);
   background: var(--color-danger-bg);
-  box-shadow: inset 4px 0 0 var(--color-danger);
+  box-shadow: none;
 }
 
 .ui-contact-aside .ui-card-list li strong {

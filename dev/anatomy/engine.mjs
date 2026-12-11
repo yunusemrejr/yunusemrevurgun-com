@@ -25,6 +25,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as k from "./kit/iso-kit.mjs";
 import { SITE_TOKENS } from "./site-theme.mjs";
+import { slim } from "./slim.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, "..", "..", "assets", "anatomy");
@@ -351,7 +352,7 @@ items.push(brackets(), rack(), beam(), endPlate(X1), reader(VARIABLE_X, VARIABLE
 
 const label =
   "The Analytical Engine as a bench model: a card reader with a chain of punched Jacquard cards, a Store of eight columns of decimal digit wheels, a Mill of three columns of larger wheels, and a toothed rack along the front that carries numbers between the columns, with  at the right. The wheels are set to the starting values of Ada Lovelace's Note G, and the card being read is lit.";
-const svg = k.figureSvg({ width: WIDTH, height: HEIGHT, label, body: items, standalone: "light" }).replace("</style>", `${SITE_TOKENS}</style>`);
+const svg = slim(k.figureSvg({ width: WIDTH, height: HEIGHT, label, body: items, standalone: "light" }).replace("</style>", `${SITE_TOKENS}</style>`));
 
 mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, "engine.svg"), svg + "\n");

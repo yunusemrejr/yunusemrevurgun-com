@@ -488,6 +488,7 @@
         // Content
         var content = document.createElement("div");
         content.className = "message-content";
+        content.setAttribute("data-sk", type === "user" ? "box" : "hatch");
 
         if (type === "bot") {
             if (source && source.url) {

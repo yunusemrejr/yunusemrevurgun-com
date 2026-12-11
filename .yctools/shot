@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// yc: screenshot local pages in headless Chrome. Args: <outdir> <width>[xheight] <path|url>[=name] ... [--full] [--motion] [--cookie name=value] [--base http://127.0.0.1:8817]
+// yc: screenshot local pages in headless Chrome. Args: <outdir> <width>[xheight] <path|url>[=name] ... [--full] [--motion] [--cookie name=value] [--quiet-promo] [--base http://127.0.0.1:8817]
 // Writes <outdir>/<name>-<width>.png (name defaults to the path with slashes as dashes). Prints one line per shot, the
 // console errors and failed requests of each page, and exits 1 when a page fails to load.
 const puppeteer = (() => {
@@ -47,6 +47,16 @@ const viewport = { width, height: height || (width < 600 ? 780 : 900), deviceSca
       if (cookie) {
         const [cName, ...rest] = cookie.split('=');
         await page.setCookie({ name: cName, value: rest.join('='), url: base });
+      }
+      if (flag('quiet-promo')) {
+        // mark the release pop-up and strip as already seen, so page shots are not covered by them
+        await page.evaluateOnNewDocument(() => {
+          const now = String(Date.now());
+          const seen = () => document.querySelectorAll('[data-rl-dialog],[data-rl-strip]').forEach((n) => {
+            localStorage.setItem('rl:' + n.dataset.key + (n.hasAttribute('data-rl-strip') ? ':strip' : ':popup'), now);
+          });
+          document.addEventListener('readystatechange', seen);
+        });
       }
       const problems = [];
       page.on('console', (m) => { if (m.type() === 'error') problems.push('console: ' + m.text().slice(0, 200)); });

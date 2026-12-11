@@ -159,7 +159,7 @@ include __DIR__ . '/../includes/header.php';
                         <button type="button" data-md="italic" title="Italic" aria-label="Italic"><i class="bi bi-type-italic" aria-hidden="true"></i></button>
                         <button type="button" data-md="link" title="Insert link" aria-label="Insert link"><i class="bi bi-link-45deg" aria-hidden="true"></i></button>
                         <span class="updates-md-sep" aria-hidden="true"></span>
-                        <button type="button" data-md="heading" title="Heading" aria-label="Heading"><i class="bi bi-heading" aria-hidden="true"></i></button>
+                        <button type="button" data-md="heading" title="Heading" aria-label="Heading"><i class="bi bi-type-h2" aria-hidden="true"></i></button>
                         <button type="button" data-md="bullet" title="Bullet list" aria-label="Bullet list"><i class="bi bi-list-ul" aria-hidden="true"></i></button>
                         <button type="button" data-md="quote" title="Quote" aria-label="Quote"><i class="bi bi-quote" aria-hidden="true"></i></button>
                         <span class="updates-md-sep" aria-hidden="true"></span>

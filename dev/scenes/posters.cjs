@@ -140,8 +140,8 @@ function buildJobs(all) {
 
 function qualities() {
   const list = [];
-  for (let q = START_QUALITY; q >= 44; q -= 6) list.push(q);
-  if (list[list.length - 1] !== 40) list.push(40);
+  for (let q = START_QUALITY; q > 1; q -= 6) list.push(q);
+  list.push(1);
   return list;
 }
 
@@ -158,7 +158,7 @@ async function render(page, base, job) {
       await page.setViewport({ width, height, deviceScaleFactor: 1 });
       await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
       const url = base + '/dev/scenes/preview.html?scene=' + encodeURIComponent(family)
-        + '&variant=' + encodeURIComponent(variant) + '&w=' + width + '&h=' + height + '&poster=1';
+        + '&variant=' + encodeURIComponent(variant) + '&w=' + width + '&h=' + height + '&poster=1&draw=0.62';
       await page.goto(url, { waitUntil: 'load', timeout: 30000 });
       await page.waitForFunction(() => window.__scenePoster && window.__scenePoster.ready === true, { timeout: 30000, polling: 100 });
 
@@ -172,17 +172,17 @@ async function render(page, base, job) {
       for (const q of qualities()) {
         buf = await page.screenshot({ type: 'webp', quality: q, clip: { x: 0, y: 0, width, height }, captureBeyondViewport: false });
         used = q;
-        if (buf.length <= MAX_KB * 1024) break;
+        if (buf.length < MAX_KB * 1000) break;
       }
 
       const file = path.join(OUT, family + '-' + variant + '-' + tag + '.webp');
       fs.writeFileSync(file, buf);
-      const size = (buf.length / 1024).toFixed(1);
+      const size = (buf.length / 1000).toFixed(1);
       const stats = status.stats || {};
       console.log(path.relative(ROOT, file) + '  ' + size + ' KB  q' + used
         + '  ' + family + '/' + variant + ' ' + width + 'x' + height
         + (stats.median ? '  median ' + stats.median.toFixed(1) + ' ms' : ''));
-      if (buf.length > MAX_KB * 1024) {
+      if (buf.length >= MAX_KB * 1000) {
         console.error('  over budget: ' + size + ' KB > ' + MAX_KB + ' KB at q' + used);
         process.exitCode = 1;
       }
@@ -223,6 +223,9 @@ async function render(page, base, job) {
       return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
     });
     console.log('webgl renderer: ' + renderer);
+    if (/no webgl|swiftshader|llvmpipe|software/i.test(renderer)) {
+      throw new Error('GPU WebGL unavailable: ' + renderer);
+    }
     const all = await discover(probe, base);
     await probe.close();
 

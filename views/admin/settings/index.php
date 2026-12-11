@@ -42,7 +42,7 @@ adminRenderFlash();
 <?php endif; ?>
 
         <div class="settings-container">
-            <div class="settings-card">
+            <div class="settings-card" data-sk="box">
                 <div class="settings-card-header">
                     <h2 class="settings-card-title">Site access</h2>
                 </div>

@@ -1,31 +1,21 @@
 /* ==========================================================================
-   Generated cover art (views/includes/visuals.php). Each motif picks four
-   Field-palette tokens: --vb background, --vf soft foreground, --vh highlight,
-   --vl line. The drawing itself is decorative and lives in aria-hidden SVG.
+   Generated cover plates (views/includes/visuals.php), drawn in graphite.
+   Outline in --sk-graphite, tone from the hatch pattern, paper behind.
+   The drawing is decorative and lives in aria-hidden SVG; data-sk-draw lets
+   the sketchbook script draw it stroke by stroke.
    ========================================================================== */
-.vis { display: block; width: 100%; height: 100%; }
-.vis .v-bg { fill: var(--vb); }
-.vis .v-fg { fill: var(--vf); }
-.vis .v-hi { fill: var(--vh); }
-.vis .v-line { stroke: var(--vl); stroke-width: 2; stroke-linecap: round; }
-.vis .v-line.thick { stroke-width: 5; }
-.vis .v-hi-line { stroke: var(--vh); stroke-width: 2; stroke-linecap: round; }
-.vis .v-hi-line.thick { stroke-width: 5; }
-.vis .v-code { fill: var(--vf); font: 600 15px/1 ui-monospace, "SFMono-Regular", Menlo, monospace; letter-spacing: 3px; }
-.vis .v-big { fill: var(--vf); opacity: 0.22; font: 700 150px/1 var(--font-display); }
-.vis .v-band0 { fill: var(--vf); opacity: 0.55; }
-.vis .v-band1 { fill: var(--vl); opacity: 0.45; }
-.vis .v-band2 { fill: var(--vh); opacity: 0.55; }
-
-.vis--space    { --vb: #1c2b20; --vf: #cddcea; --vh: #a9c3dc; --vl: #a9c3dc; }
-.vis--security { --vb: #355238; --vf: #f7f8f6; --vh: #1c2b20; --vl: #f7f8f6; }
-.vis--ai       { --vb: #a9c3dc; --vf: #f7f8f6; --vh: #1c2b20; --vl: #1c2b20; }
-.vis--hardware { --vb: #dfe3dd; --vf: #1c2b20; --vh: #355238; --vl: #1c2b20; }
-.vis--earth    { --vb: #cddcea; --vf: #dfe3dd; --vh: #355238; --vl: #1c2b20; }
-.vis--software { --vb: #f7f8f6; --vf: #cddcea; --vh: #355238; --vl: #1c2b20; }
-.vis--physics  { --vb: #cddcea; --vf: #1c2b20; --vh: #355238; --vl: #34493a; }
-.vis--life     { --vb: #dfe3dd; --vf: #1c2b20; --vh: #355238; --vl: #1c2b20; }
-.vis--math     { --vb: #1c2b20; --vf: #f7f8f6; --vh: #eeb53a; --vl: #cddcea; }
-.vis--notes    { --vb: #a9c3dc; --vf: #f7f8f6; --vh: #355238; --vl: #1c2b20; }
-.vis--software .v-fg { fill: #a9c3dc; }
-.vis--software .v-code { fill: #1c2b20; }
+.vis { display: block; width: 100%; height: 100%; --vb: var(--sk-sheet); }
+.vis .v-bg { fill: var(--sk-sheet); }
+.vis .v-fg { fill: var(--sk-sheet); stroke: var(--sk-pencil); stroke-width: 1.4; }
+.vis .v-hi { fill: url(#vis-hatch); stroke: var(--sk-graphite); stroke-width: 2; stroke-linejoin: round; }
+.vis .v-line { stroke: var(--sk-graphite); stroke-width: 1.6; stroke-linecap: round; }
+.vis .v-line.thick { stroke-width: 3.5; }
+.vis .v-hi-line { stroke: var(--sk-pencil); stroke-width: 1.8; stroke-linecap: round; }
+.vis .v-hi-line.thick { stroke-width: 3.5; }
+.vis .v-code { fill: var(--sk-pencil); font: 500 15px/1 var(--sk-text); letter-spacing: 3px; }
+.vis .v-big { fill: var(--sk-pencil); opacity: 0.35; font: 700 150px/1 var(--sk-hand); }
+.vis .v-band0 { fill: var(--sk-sheet); stroke: var(--sk-pencil); stroke-width: 1.4; opacity: 1; }
+.vis .v-band1 { fill: url(#vis-hatch); stroke: var(--sk-graphite); stroke-width: 1.4; opacity: 1; }
+.vis .v-band2 { fill: var(--sk-smudge); stroke: var(--sk-pencil); stroke-width: 1.4; opacity: 1; }
+.vis .v-pat { stroke: var(--sk-graphite); stroke-width: 1; opacity: 0.5; }
+.vis--software .v-fg { fill: var(--sk-smudge); }

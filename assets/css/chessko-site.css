@@ -68,7 +68,7 @@
 }
 .ck-stage .ck {
   min-height: 0;
-  border-radius: 28px;
+  border-radius: 0;
   background-attachment: scroll;
   overflow: hidden;
 }
@@ -216,8 +216,8 @@ html[data-sheet="chessko"] .ck-article .ck-title {
 .ck-toc-title {
   margin: 0 0 var(--space-2);
   font-size: var(--text-xs, 0.75rem);
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-ui);
   color: var(--color-text-secondary);
 }
 .ck-toc ol {
@@ -299,59 +299,9 @@ html[data-sheet="chessko"] .ck-article .ck-title {
 
 @media (max-width: 640px) {
   .ck-stage .ck {
-    border-radius: 18px;
+    border-radius: 0;
   }
   .ck-body table {
     font-size: 0.875rem;
   }
-}
-
-
-/* ---- brand palette for the game island (overrides the generated file's
-   variables; higher specificity, so load order does not matter) ---- */
-.ck-stage .ck {
-  --tray: #e8edef;
-  --tray-deep: #cddcea;
-  --surface: #f7f8f6;
-  --surface-2: #f2f6f7;
-  --rim: #b7cde0;
-  --ink: #142019;
-  --ink-soft: #34493a;
-  --ink-faint: #4d6450;
-  --lime: #a9c3dc;
-  --lime-deep: #3c5067;
-  --lime-pale: #dde6ee;
-  --straw: #7fa07f;
-  --straw-deep: #4a6f4e;
-  --straw-pale: #e6efe4;
-  --currant: #1c2b20;
-  --milk: #f7f8f6;
-  border: 1px solid var(--color-line-ink);
-  border-radius: var(--radius-2xl);
-  box-shadow: none;
-}
-
-/* Tile depth tones and piece gradients. The generated game file hard-codes
-   these (tile --deep/--lit; SVG gradient stops built in pieces.js); CSS beats
-   presentation attributes, so they are re-pointed here to the brand:
-   fog and needle-green tiles, stone ("milk") and pine pieces. */
-.ck-stage .ck .sq {
-  --deep: #3c5067;
-  --lit: #eef3f6;
-}
-.ck-stage .ck .sq.dark {
-  --deep: #4a6f4e;
-  --lit: #c9dcc5;
-}
-#ckCurrant stop:nth-child(1) { stop-color: #7f9fc2; }
-#ckCurrant stop:nth-child(2) { stop-color: #3a5040; }
-#ckCurrant stop:nth-child(3) { stop-color: #1c2b20; }
-#ckCurrant stop:nth-child(4) { stop-color: #142019; }
-#ckMilk stop:nth-child(2) { stop-color: #f7f8f6; }
-#ckMilk stop:nth-child(3) { stop-color: #e6eae4; }
-#ckMilk stop:nth-child(4) { stop-color: #cbd2c9; }
-#ckShade stop:nth-child(3) { stop-color: #b5c4bb; }
-.ck-stage .ck .scoop[data-level="6"] .blob,
-.ck-stage .ck .scoop[data-level="7"] .blob {
-  background: radial-gradient(circle at 34% 30%, #fff 0%, #7f9fc2 40%, var(--currant) 100%);
 }

@@ -1,103 +1,23 @@
-@font-face {
-  font-family: 'Fraunces';
-  src: url('../fonts/fraunces-latin.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Fraunces';
-  src: url('../fonts/fraunces-latin-ext.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Fraunces';
-  src: url('../fonts/fraunces-italic-latin.woff2') format('woff2');
-  font-style: italic;
-  font-weight: 400 600;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Fraunces';
-  src: url('../fonts/fraunces-italic-latin-ext.woff2') format('woff2');
-  font-style: italic;
-  font-weight: 400 600;
-  font-display: swap;
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Commissioner';
-  src: url('../fonts/commissioner-latin.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Commissioner';
-  src: url('../fonts/commissioner-latin-ext.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+A720-A7FF;
-}
+/* ===== SKETCHBOOK: the design tokens (dev/SKETCHBOOK.md) =====
+   Paper and graphite. White pages by day and dawn, black pages with white pencil at night.
+   Every interface colour is a neutral grey; the one hue on a page is --pigment, used only by the watercolour splash. */
 
-/* Self-hosted type for the whole site (both OFL, latin subset).
-   Barlow Semi Condensed: a grotesk from the lineage of road and trail
-   signage (DIN, the California highway alphabet), the lettering of a
-   forestry plate or a survey marker. Headings, the wordmark, buttons.
-   Atkinson Hyperlegible Next: designed for legibility (distinct letterforms),
-   used for every line of body copy, in the admin as well as the public site.
-   The unicode-range keeps other scripts on system fonts. */
-/* Bricolage Grotesque (OFL, variable: weight 200-800, width 75-100, optical size 12-96):
-   headings, the wordmark, labels and keys. Its pinched joins and ink-trap corners sit with the
-   outlined, cel-shaded scenes at the top of the pages without making the journal look quaint.
-   Two subsets: latin, and latin-ext for Turkish (ğ ş ı İ). */
+/* Shantell Sans: the hand lettering (OFL, see fonts/LICENSE-Shantell-Sans-OFL.txt). Bounce axis pinned at 0; wght and INFM kept. */
 @font-face {
-  font-family: 'Bricolage Grotesque';
-  src: url('../fonts/bricolage-latin.woff2') format('woff2');
-  font-weight: 200 800;
-  font-stretch: 75% 100%;
+  font-family: 'Shantell Sans';
+  src: url('../fonts/shantell-latin.woff2') format('woff2');
+  font-weight: 300 800;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Bricolage Grotesque';
-  src: url('../fonts/bricolage-latin-ext.woff2') format('woff2');
-  font-weight: 200 800;
-  font-stretch: 75% 100%;
+  font-family: 'Shantell Sans';
+  src: url('../fonts/shantell-latin-ext.woff2') format('woff2');
+  font-weight: 300 800;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Barlow Semi Condensed';
-  src: url('../fonts/barlow-semicondensed-600-latin.woff2') format('woff2');
-  font-weight: 500 600;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Barlow Semi Condensed';
-  src: url('../fonts/barlow-semicondensed-700-latin.woff2') format('woff2');
-  font-weight: 700 900;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
   font-family: 'Atkinson Hyperlegible Next';
@@ -120,412 +40,241 @@
     U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* ===== CSS VARIABLES — YEV DESIGN SYSTEM v7.0 · "FIELD" ===== */
-/* Single source of truth for all design tokens. */
-/* The palette is sampled from two of the owner's own photographs: a portrait
-   in front of a pine stand with one birch gone gold in October, and a hillside
-   lost in morning fog above a stone-walled lawn.
-     fog    #a9c3dc  the fog field; header sheets, quiet fills
-     pine   #1f2f23  the pine stand in shadow; every neutral leans this way
-     moss   #355238  the needles in light; the one action colour
-     birch  #e3a227  the birch in October; the "lit" part, used sparingly
-     stone  #f7f8f6  the wall caps and the overcast sky; card surfaces
-   Page and surfaces are overcast-sky greys with a cool fog bias, never cream.
-   Birch is a highlight (an icon stroke, the lit part of a figure, a marker),
-   never a text colour on light ground and never a background wash. */
-
 :root {
-  /* ----- Raw scales (reference only; components use the semantic tokens) ----- */
-  --fog-50: #f2f6f9;
-  --fog-100: #e4ecf2;
-  --fog-200: #cddcea;
-  --fog-300: #a9c3dc;
-  --fog-500: #7f9fc2;
-  --fog-600: #5b7a9c;
-  --fog-700: #3c5067;
-  --pine-500: #4d6450;
-  --pine-600: #34493a;
-  --pine-700: #263a2b;
-  --pine-800: #1c2b20;
-  --pine-900: #142019;
-  --stone-50: #f7f8f6;
-  --stone-100: #eef0ec;
-  --stone-200: #dfe3dd;
-  --moss-400: #4f7553;
-  --moss-500: #3d6142;
-  --moss-600: #355238;
-  --moss-700: #28402b;
-  --birch-300: #f3cf6e;
-  --birch-400: #eeb53a;
-  --birch-500: #e3a227;
-  --birch-600: #c3830f;
-  --birch-700: #8f5d06;
-  --grass-500: #7c764e;
-  --bark-700: #4a3b2a;
+  /* ---- paper and graphite ---- */
+  --sk-paper: #F2F2F2;
+  --sk-sheet: #FAFAFA;
+  --sk-graphite: #1F1F1F;
+  --sk-pencil: #4A4A4A;
+  --sk-lead: #666666;
+  --sk-rule: rgba(31, 31, 31, 0.18);
+  --sk-faint: rgba(31, 31, 31, 0.1);
+  --sk-smudge: rgba(31, 31, 31, 0.06);
+  --sk-tape: rgba(120, 120, 120, 0.22);
+  --sk-hatch: repeating-linear-gradient(-45deg, var(--sk-rule) 0 1px, transparent 1px 5px);
+  --pigment: #E0442E;
+  --pigment-blend: multiply;
 
-  /* Public layout and accessible ink. */
-  --color-ink-body: #112119;
-  --color-ink-slate: #31463A;
-  --color-ink-slate-hover: #112119;
-  --color-focus-ring: #112119;
+  /* ---- type ---- */
+  --sk-hand: 'Shantell Sans', 'Atkinson Hyperlegible Next', 'Segoe Print', sans-serif;
+  --sk-text: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif;
+  --font-display: var(--sk-hand);
+  --font-heading: var(--sk-hand);
+  --font-label: var(--sk-hand);
+  --font-body: var(--sk-text);
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --sk-hand-head: "wght" 640, "INFM" 60;
+  --sk-hand-ui: "wght" 520, "INFM" 30;
+  --sk-hand-note: "wght" 420, "INFM" 100;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2rem;
+  --text-4xl: 2.75rem;
   --text-5xl: 3.5rem;
   --text-6xl: 4.5rem;
-  --space-32: 8rem;
-  --z-elevated: 10;
-  --z-navbar: 100;
-  --z-overlay: 1040;
-
-  /* ===== RESPONSIVE BREAKPOINTS ===== */
-  --breakpoint-xs: 0;
-  --breakpoint-sm: 576px;
-  --breakpoint-md: 768px;
-  --breakpoint-lg: 992px;
-  --breakpoint-xl: 1200px;
-  --breakpoint-xxl: 1400px;
-  --breakpoint-xxxl: 1800px;
-
-  /* ===== SPACING SYSTEM (4px base grid) ===== */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-10: 40px;
-  --space-12: 48px;
-  --space-16: 64px;
-  --space-20: 80px;
-  --space-24: 96px;
-
-  /* ===== COLOR — OVERCAST PAGE, STONE SURFACES, PINE INK ===== */
-  --color-bg-primary: #F1F3EE;
-  --color-bg-elevated: #FCFDFB;
-  --color-bg-card: #FCFDFB;
-  --color-bg-dark: #112119;
-  --color-bg-subtle: #E8ECE6;
-  --color-bg-hover: rgba(28, 43, 32, 0.09);
-  --color-bg-overlay: rgba(16, 26, 19, 0.62);
-
-  /* Text — pine hierarchy (on the page colour: 15.0:1 / 8.6:1 / 5.6:1). */
-  --color-text-primary: #112119;
-  --color-text-secondary: #31463A;
-  --color-text-tertiary: #51665A;
-  --color-text-inverse: #f7f8f6;
-  --color-text-disabled: #7f8d81;
-
-  /* Action — moss green. --color-accent is the text-safe link/active colour
-     (7.9:1 on the page); --color-action is the fill behind light labels
-     (8.4:1 with the stone label colour). */
-  --color-accent: #1E543A;
-  --color-accent-hover: #143B28;
-  --color-action: #1E543A;
-  --color-action-hover: #143B28;
-  --color-action-ink: #FCFDFB;
-  --color-fog: #63829E;
-  --color-fog-soft: #DCE6EE;
-  /* fog as text on a dark ground: stays light in every light */
-  --color-fog-text: var(--color-fog);
-  --color-fog-soft-text: var(--color-fog-soft);
-  --color-stone-text: var(--color-stone);
-  --color-pine: #1c2b20;
-  --color-stone: #dfe3dd;
-  /* Birch: the lit part. Decorative strokes and markers only; --color-lit-text
-     is the darkened birch for the rare label that must read as birch (5.2:1). */
-  --color-lit: #E09E26;
-  --color-lit-soft: rgba(227, 162, 39, 0.18);
-  --color-lit-text: #8A5804;
-  --color-accent-secondary: #51665A;
-  --color-accent-subtle: rgba(53, 82, 56, 0.1);
-
-  /* Grid / Lines */
-  --color-grid: rgba(28, 43, 32, 0.06);
-
-  /* Borders */
-  --color-border: rgba(17, 33, 25, 0.16);
-  --color-border-strong: rgba(17, 33, 25, 0.36);
-  --color-border-focus: #112119;
-
-  /* Surfaces (translucent white lifts a panel off the fog without a hue shift) */
-  --color-surface: rgba(255, 255, 255, 0.62);
-  --color-surface-hover: rgba(255, 255, 255, 0.92);
-  --color-surface-alt: rgba(255, 255, 255, 0.36);
-
-  /* Semantic (text-safe on the page and on stone) */
-  --color-success: #2b6a3c;
-  --color-success-bg: rgba(43, 106, 60, 0.12);
-  --color-success-border: rgba(43, 106, 60, 0.34);
-  --color-warning: #8f5d06;
-  --color-warning-bg: rgba(227, 162, 39, 0.2);
-  --color-warning-border: rgba(143, 93, 6, 0.34);
-  --color-danger: #a3352a;
-  --color-danger-bg: rgba(163, 53, 42, 0.1);
-  --color-danger-border: rgba(163, 53, 42, 0.34);
-  --color-info: #3c5067;
-  --color-info-bg: rgba(91, 122, 156, 0.14);
-  --color-info-border: rgba(60, 80, 103, 0.34);
-
-  /* ===== TYPOGRAPHY ===== */
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-body: 'Commissioner', 'Atkinson Hyperlegible Next', sans-serif;
-  --font-heading: var(--font-display);
-  /* Labels (dates, counts, part tags, eyebrows): the display face, small, semibold, tracked. */
-  --font-label: 'Commissioner', sans-serif;
-  /* Real code only. */
-  --font-mono:
-    ui-monospace, SFMono-Regular, "SF Mono", "Roboto Mono", Menlo, Monaco,
-    "Courier New", monospace;
-
-  /* Disciplined type scale: page title → section → subsection → body →
-     metadata/captions → navigation. */
-  --text-xs: 0.8125rem; /* 13px — captions, metadata */
-  --text-sm: 0.9375rem; /* 15px — secondary body, navigation */
-  --text-base: 1.0625rem; /* 17px — body */
-  --text-md: 1.0625rem; /* 17px — body alias */
-  --text-lg: 1.1875rem; /* 19px */
-  --text-xl: 1.375rem; /* 22px */
-  --text-2xl: 1.625rem; /* 26px */
-  --text-3xl: 2rem; /* 32px */
-  --text-4xl: 2.5rem; /* 40px */
-
-  --text-leading-tight: 1.15;
+  --text-display: clamp(2.6rem, 6vw, 4.6rem);
+  --text-leading-tight: 1.12;
   --text-leading-normal: 1.5;
   --text-leading-relaxed: 1.7;
-
   --text-tracking-tight: -0.01em;
   --text-tracking-normal: 0;
-  --text-tracking-wide: 0.04em;
-  --text-tracking-widest: 0.08em;
-
+  --text-tracking-wide: 0.02em;
+  --text-tracking-widest: 0.04em;
   --font-light: 300;
   --font-normal: 400;
   --font-medium: 500;
   --font-semibold: 600;
   --font-bold: 700;
 
-  /* ===== BORDER RADIUS — cut stone and milled plate: small, firm corners ===== */
-  --radius-none: 0px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
-  --radius-2xl: 18px;
-  --radius-full: 9999px;
-
-  /* ===== SHADOWS — overcast light: soft, short, pine-tinted. No coloured glows. ===== */
-  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 1px 2px rgba(20, 32, 25, 0.14);
-  --shadow-md: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 1px 0 rgba(20, 32, 25, 0.06), 0 8px 18px -10px rgba(20, 32, 25, 0.32);
-  --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 2px 0 rgba(20, 32, 25, 0.05), 0 16px 30px -14px rgba(20, 32, 25, 0.4);
-  --shadow-xl: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 26px 56px -20px rgba(16, 26, 19, 0.5);
-  --shadow-focus: 0 0 0 3px rgba(227, 162, 39, 0.65);
-
-  /* ===== TRANSITIONS ===== */
+  /* ---- motion: one pace for every stroke ---- */
+  --sk-draw: 900ms;
+  --sk-write: 700ms;
+  --sk-ease: cubic-bezier(0.3, 0.1, 0.2, 1);
   --transition-fast: 120ms ease;
   --transition-base: 200ms ease;
   --transition-slow: 300ms ease;
   --transition-slower: 400ms ease;
-  /* Settle: a firm ease with the smallest overshoot, like a branch coming to
-     rest. Press and hover on buttons, tags and cards; only when motion is allowed. */
-  --ease-settle: cubic-bezier(0.25, 1.2, 0.5, 1);
+  --ease-settle: var(--sk-ease);
+  --dur-state: 160ms;
+  --ease-field: ease;
 
-  /* ===== Z-INDEX SCALE ===== */
-  --z-base: 0;
-  --z-dropdown: 100;
-  --z-sticky: 200;
-  --z-fixed: 300;
-  --z-modal-backdrop: 400;
-  --z-modal: 500;
-  --z-popover: 600;
-  --z-tooltip: 700;
-  --z-toast: 800;
-
-  /* ===== LAYOUT ===== */
+  /* ---- space, layers, measures (unchanged scale) ---- */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px;
+  --space-8: 32px; --space-10: 40px; --space-12: 48px; --space-16: 64px; --space-20: 80px; --space-24: 96px; --space-32: 8rem;
+  --z-base: 0; --z-elevated: 10; --z-dropdown: 100; --z-navbar: 100; --z-sticky: 200; --z-fixed: 300;
+  --z-modal-backdrop: 400; --z-modal: 500; --z-popover: 600; --z-tooltip: 700; --z-toast: 800; --z-overlay: 1040;
+  --breakpoint-xs: 0; --breakpoint-sm: 576px; --breakpoint-md: 768px; --breakpoint-lg: 992px;
+  --breakpoint-xl: 1200px; --breakpoint-xxl: 1400px; --breakpoint-xxxl: 1800px;
   --content-max-width: 1240px;
   --content-narrow: 720px;
-  /* Long-form measure: prose never runs wider than this. */
   --measure-prose: 68ch;
   --measure-lede: 58ch;
-  --navbar-height: 72px;
+  --navbar-height: 76px;
   --admin-max-width: 1400px;
   --admin-topbar-height: 60px;
   --admin-sidebar-width: 260px;
   --admin-content-padding: 1.5rem;
 
-  /* ===== ADMIN COMPATIBILITY ALIASES ===== */
+  /* ---- corners: paper has none; drawn outlines carry the wobble ---- */
+  --radius-none: 0px; --radius-sm: 2px; --radius-md: 3px; --radius-lg: 4px; --radius-xl: 6px; --radius-2xl: 8px; --radius-full: 9999px;
+  --sk-wobble: 255px 12px 225px 10px / 10px 225px 12px 255px;
+
+  /* ---- legacy role tokens, all mapped onto paper and graphite ---- */
+  --color-bg-primary: var(--sk-paper);
+  --color-bg-elevated: var(--sk-sheet);
+  --color-bg-card: var(--sk-sheet);
+  --color-bg-dark: var(--sk-graphite);
+  --color-bg-subtle: #E8E8E8;
+  --color-bg-hover: var(--sk-smudge);
+  --color-bg-overlay: rgba(20, 20, 20, 0.55);
   --color-bg: var(--color-bg-primary);
+  --color-text-primary: var(--sk-graphite);
+  --color-text-secondary: var(--sk-pencil);
+  --color-text-tertiary: var(--sk-lead);
+  --color-text-inverse: var(--sk-sheet);
+  --color-text-disabled: #8C8C8C;
+  --color-ink-body: var(--sk-graphite);
+  --color-ink-slate: var(--sk-pencil);
+  --color-ink-slate-hover: var(--sk-graphite);
+  --color-ink: var(--sk-graphite);
+  --color-line-ink: var(--sk-graphite);
+  --color-shade: #CFCFCF;
+  --color-field: var(--sk-sheet);
+  --color-bar: rgba(242, 242, 242, 0.94);
+  --color-key-hover: var(--sk-smudge);
+  --color-accent: var(--sk-graphite);
+  --color-accent-hover: #000000;
+  --color-accent-ink: var(--sk-graphite);
+  --color-accent-ink-hover: #000000;
+  --color-accent-secondary: var(--sk-pencil);
+  --color-accent-subtle: var(--sk-smudge);
+  --color-action: var(--sk-graphite);
+  --color-action-hover: #000000;
+  --color-action-ink: var(--sk-sheet);
   --color-brand: var(--color-accent);
   --color-brand-hover: var(--color-accent-hover);
   --color-brand-subtle: var(--color-accent-subtle);
   --color-brand-border: var(--color-border-focus);
+  --color-fog: #7A7A7A;
+  --color-fog-soft: #E4E4E4;
+  --color-fog-text: var(--sk-lead);
+  --color-fog-soft-text: #E4E4E4;
+  --color-pine: var(--sk-graphite);
+  --color-stone: #E0E0E0;
+  --color-stone-text: #E0E0E0;
+  --color-lit: #5A5A5A;
+  --color-lit-soft: var(--sk-smudge);
+  --color-lit-text: var(--sk-pencil);
+  --color-grid: var(--sk-faint);
+  --color-border: var(--sk-rule);
+  --color-border-strong: rgba(31, 31, 31, 0.5);
+  --color-border-focus: var(--sk-graphite);
   --color-border-default: var(--color-border);
-
-  /* ===== BRAND KIT SPECIFICS ===== */
-  --brand-portrait-border: 4px solid var(--color-bg-card);
-  --brand-portrait-radius: var(--radius-xl);
-  --brand-portrait-shadow: var(--shadow-lg);
+  --color-focus-ring: var(--sk-graphite);
+  --color-surface: rgba(250, 250, 250, 0.7);
+  --color-surface-hover: var(--sk-sheet);
+  --color-surface-alt: rgba(250, 250, 250, 0.4);
+  --color-success: var(--sk-graphite);
+  --color-success-bg: var(--sk-smudge);
+  --color-success-border: var(--color-border-strong);
+  --color-warning: var(--sk-graphite);
+  --color-warning-bg: var(--sk-smudge);
+  --color-warning-border: var(--color-border-strong);
+  --color-danger: var(--sk-graphite);
+  --color-danger-bg: var(--sk-smudge);
+  --color-danger-border: var(--sk-graphite);
+  --color-info: var(--sk-pencil);
+  --color-info-bg: var(--sk-smudge);
+  --color-info-border: var(--color-border-strong);
+  --rim: 255, 255, 255;
+  --icon-fill: transparent;
+  --key-top: var(--sk-sheet);
+  --key-foot: var(--sk-sheet);
+  --key-top-hover: var(--sk-sheet);
+  --key-foot-hover: var(--sk-sheet);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  --shadow-focus: 0 0 0 2px var(--sk-paper), 0 0 0 4px var(--sk-graphite);
+  --brand-portrait-border: 0;
+  --brand-portrait-radius: 0;
+  --brand-portrait-shadow: none;
   --brand-monogram-color: var(--color-text-primary);
   --brand-monogram-shadow: none;
-  --brand-monogram-tracking: -4px;
+  --brand-monogram-tracking: -2px;
   --brand-grid-size: 40px;
   --brand-grid-color: var(--color-grid);
   --brand-bg-charcoal: var(--color-bg-primary);
-
-  /* Framed figures: a stone mat and a soft drop, like a print pinned to a field board. */
-  --figure-border: 6px solid var(--color-bg-card);
+  --figure-border: 0;
 }
 
-/* ===== ADMIN PANEL — SAME SYSTEM, DENSER =====
-   The admin shell and login page consume the same token names as the public
-   site, so they inherit the palette from :root above. Only the sidebar is a
-   pine surface (see admin-space.css); the working area is the same light
-   field as the public pages. Same type as the public site. */
-body.admin-container,
-body.admin-login-body {
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-body: 'Commissioner', 'Atkinson Hyperlegible Next', sans-serif;
-  --font-heading: var(--font-display);
-}
+/* Dawn is drawn on the same white pages as day. */
 
-/* ===== THE LIGHT OF THE HOUR =====
-   <html data-light="dawn|day|night"> follows the clock in Istanbul (or the visitor's own choice, see ui_light()).
-   Day is the palette above. Night and dawn are sampled from the scene posters of the same hour: the night sky of
-   the lookout (#1d263c to #2a355b), moonlit fog (#8f9abe), and the lamp in the window for everything lit.
-   Role tokens that only exist so the lights can part ways:
-     --color-ink            text and icons drawn in ink (was --color-pine as a text colour)
-     --color-line-ink       the ink outline of keys, cards and plates
-     --color-shade          the hard shade under raised things
-     --color-accent-ink     the accent as text or a line; --color-accent stays the accent as a fill */
-:root {
-  --color-ink: #112119;
-  --color-line-ink: #112119;
-  --color-shade: #17201b;
-  --color-field: #fff;
-  --color-bar: rgba(252, 253, 251, 0.92);
-  --color-key-hover: #fff6dc;
-  --rim: 255, 255, 255;
-  --icon-fill: var(--color-fog-soft);
-  --key-top: #fcfdfb;
-  --key-foot: #eef0ec;
-  --key-top-hover: #ffffff;
-  --key-foot-hover: #e4ecf2;
-  --color-accent-ink: #1E543A;
-  --color-accent-ink-hover: #143B28;
-  color-scheme: light;
-}
-
-html[data-light="dawn"] {
-  --color-bg-primary: #F6EFE7;
-  --color-bg-elevated: #FFFBF6;
-  --color-bg-card: #FFFBF6;
-  --color-bg-dark: #1E1B24;
-  --color-bg-subtle: #EFE5D9;
-  --color-bg-hover: #E9DCCF;
-  --color-text-primary: #1E1B24;
-  --color-text-secondary: #473F4E;
-  --color-text-tertiary: #6A5E70;
-  --color-ink-body: #1E1B24;
-  --color-ink-slate: #473F4E;
-  --color-ink-slate-hover: #1E1B24;
-  --color-ink: #1E1B24;
-  --color-line-ink: #1E1B24;
-  --color-shade: #1E1B24;
-  --color-field: #FFFBF6;
-  --color-bar: rgba(255, 251, 246, 0.92);
-  --color-accent: #275445;
-  --color-accent-hover: #193A2F;
-  --color-action: #275445;
-  --color-action-hover: #193A2F;
-  --color-action-ink: #FFFBF6;
-  --color-accent-ink: #275445;
-  --color-accent-ink-hover: #193A2F;
-  --color-accent-secondary: #6A5E70;
-  --color-lit: #D67B20;
-  --color-lit-text: #8F4B08;
-  --color-lit-soft: rgba(214, 123, 32, 0.18);
-  --color-fog: #9E7F78;
-  --color-fog-soft: #EDE0D6;
-  --color-border: rgba(30, 27, 36, 0.16);
-  --color-border-strong: rgba(30, 27, 36, 0.36);
-  --color-border-focus: #1E1B24;
-  --color-focus-ring: #1E1B24;
-  --icon-fill: var(--color-fog-soft);
-  --key-top: #FFFBF6;
-  --key-foot: #EFE5D9;
-  --key-top-hover: #FFFFFF;
-  --key-foot-hover: #EDE0D6;
-  --rim: 255, 251, 246;
-}
-
+/* ===== NIGHT: the black pages, white pencil ===== */
 html[data-light="night"] {
   color-scheme: dark;
-  --color-bg-primary: #0E1523;
-  --color-bg-elevated: #151F32;
-  --color-bg-card: #151F32;
-  --color-bg-dark: #0c1122;
-  --color-bg-subtle: #1B273D;
-  --color-bg-hover: rgba(160, 172, 210, 0.14);
-  --color-bg-overlay: rgba(5, 8, 18, 0.74);
-  --color-text-primary: #ECE9E1;
-  --color-text-secondary: #B5C0D0;
-  --color-text-tertiary: #8A99B0;
-  --color-text-disabled: #6f7a99;
-  --color-ink-body: #ECE9E1;
-  --color-ink-slate: #B5C0D0;
-  --color-ink-slate-hover: #ECE9E1;
-  --color-ink: #ECE9E1;
-  --color-line-ink: #ECE9E1;
-  --color-shade: #080b17;
-  --color-field: #0E1523;
-  --color-bar: rgba(14, 21, 35, 0.90);
-  --color-key-hover: #34406a;
-  --rim: 30, 38, 67;
-  --icon-fill: #2b3558;
-  --key-top: #283157;
-  --key-foot: #1e2643;
-  --key-top-hover: #34406a;
-  --key-foot-hover: #283157;
-  --color-pine: #34406a;
-  --color-stone: #2b3558;
-  --color-fog: #7FA1C3;
-  --color-fog-soft: #2b3558;
-  --color-fog-text: #7FA1C3;
-  --color-fog-soft-text: #c5cfee;
-  --color-stone-text: #d3d9ee;
-  --color-accent: #4E9D73;
-  --color-accent-hover: #64B489;
-  --color-action: #4E9D73;
-  --color-action-hover: #64B489;
-  --color-action-ink: #0A1410;
-  --color-accent-ink: #4E9D73;
-  --color-accent-ink-hover: #64B489;
-  --color-accent-secondary: #8A99B0;
-  --color-accent-subtle: rgba(240, 200, 105, 0.12);
-  --color-lit: #EBB244;
-  --color-lit-soft: rgba(240, 200, 105, 0.16);
-  --color-lit-text: #F1C15E;
-  --color-grid: rgba(160, 172, 210, 0.07);
-  --color-border: rgba(236, 233, 225, 0.16);
-  --color-border-strong: rgba(236, 233, 225, 0.34);
-  --color-border-focus: #f0c869;
-  --color-focus-ring: #f0c869;
-  --color-surface: rgba(160, 172, 210, 0.08);
-  --color-surface-hover: rgba(160, 172, 210, 0.16);
-  --color-surface-alt: rgba(160, 172, 210, 0.05);
-  --color-success: #8fd3a0;
-  --color-success-bg: rgba(143, 211, 160, 0.12);
-  --color-success-border: rgba(143, 211, 160, 0.36);
-  --color-warning: #f0c869;
-  --color-warning-bg: rgba(240, 200, 105, 0.14);
-  --color-warning-border: rgba(240, 200, 105, 0.36);
-  --color-danger: #f0998c;
-  --color-danger-bg: rgba(240, 153, 140, 0.12);
-  --color-danger-border: rgba(240, 153, 140, 0.4);
-  --color-info: #a9c3dc;
-  --color-info-bg: rgba(169, 195, 220, 0.12);
-  --color-info-border: rgba(169, 195, 220, 0.36);
-  --shadow-sm: 0 1px 0 rgba(200, 210, 240, 0.06) inset, 0 1px 2px rgba(4, 6, 14, 0.5);
-  --shadow-md: 0 1px 0 rgba(200, 210, 240, 0.07) inset, 0 8px 18px -10px rgba(4, 6, 14, 0.7);
-  --shadow-lg: 0 1px 0 rgba(200, 210, 240, 0.07) inset, 0 16px 30px -14px rgba(4, 6, 14, 0.8);
-  --shadow-xl: 0 1px 0 rgba(200, 210, 240, 0.07) inset, 0 26px 56px -20px rgba(4, 6, 14, 0.9);
-  --shadow-focus: 0 0 0 3px rgba(240, 200, 105, 0.6);
+  --sk-paper: #171717;
+  --sk-sheet: #1F1F1F;
+  --sk-graphite: #ECECEC;
+  --sk-pencil: #BDBDBD;
+  --sk-lead: #9A9A9A;
+  --sk-rule: rgba(236, 236, 236, 0.2);
+  --sk-faint: rgba(236, 236, 236, 0.1);
+  --sk-smudge: rgba(236, 236, 236, 0.07);
+  --sk-tape: rgba(200, 200, 200, 0.16);
+  --pigment-blend: normal;
+  --color-bg-subtle: #262626;
+  --color-bg-overlay: rgba(0, 0, 0, 0.7);
+  --color-text-disabled: #777777;
+  --color-shade: #3A3A3A;
+  --color-bar: rgba(23, 23, 23, 0.94);
+  --color-accent-hover: #FFFFFF;
+  --color-accent-ink-hover: #FFFFFF;
+  --color-action-hover: #FFFFFF;
+  --color-fog: #8A8A8A;
+  --color-fog-soft: #2E2E2E;
+  --color-fog-soft-text: #2E2E2E;
+  --color-stone: #2A2A2A;
+  --color-stone-text: #2A2A2A;
+  --color-lit: #BDBDBD;
+  --color-border-strong: rgba(236, 236, 236, 0.5);
+  --color-surface: rgba(31, 31, 31, 0.7);
+  --color-surface-alt: rgba(31, 31, 31, 0.4);
+  --rim: 40, 40, 40;
 }
+
+/* ===== ONE PIGMENT PER PAGE =====
+   The paintbox: each page (html[data-sheet], the first path segment) gets one pan. Only .sk-splash uses it. */
+html[data-sheet="home"]          { --pigment: #E0442E; } /* vermilion */
+html[data-sheet="about"]         { --pigment: #2C49C4; } /* ultramarine */
+html[data-sheet="portfolio"]     { --pigment: #F2B400; } /* cadmium yellow */
+html[data-sheet="contact"]       { --pigment: #4B8A2C; } /* sap green */
+html[data-sheet="travel"]        { --pigment: #1F8BD0; } /* cerulean */
+html[data-sheet="gallery"]       { --pigment: #B0307E; } /* quinacridone magenta */
+html[data-sheet="music"]         { --pigment: #C21F45; } /* alizarin */
+html[data-sheet="videos"]        { --pigment: #EE7A14; } /* cadmium orange */
+html[data-sheet="blog"]          { --pigment: #13999A; } /* cobalt teal */
+html[data-sheet="updates"]       { --pigment: #F2B400; }
+html[data-sheet="rmrp"]          { --pigment: #7A3FB0; } /* cobalt violet */
+html[data-sheet="papers"]        { --pigment: #2C49C4; }
+html[data-sheet="science-corner"]{ --pigment: #0F8A6C; } /* viridian */
+html[data-sheet="post-code"]     { --pigment: #EE7A14; }
+html[data-sheet="chessko"]       { --pigment: #C21F45; }
+html[data-sheet="yunobot"]       { --pigment: #1F8BD0; }
+html[data-sheet="gemmaclaim"]    { --pigment: #4B8A2C; }
+html[data-sheet="downloads"]     { --pigment: #13999A; }
+html[data-sheet="docs"]          { --pigment: #13999A; }
+html[data-sheet="slop"]          { --pigment: #B0307E; }
+html[data-sheet="comedy"]        { --pigment: #F2B400; }
+html[data-sheet="more"]          { --pigment: #7A3FB0; }
+html[data-sheet="search"]        { --pigment: #1F8BD0; }
+html[data-sheet="sitemap"]       { --pigment: #4B8A2C; }
+html[data-sheet="privacy"], html[data-sheet="terms"], html[data-sheet="cookies"] { --pigment: #2C49C4; }
+html[data-sheet="error"]         { --pigment: #E0442E; }
