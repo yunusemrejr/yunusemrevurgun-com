@@ -58,6 +58,7 @@ $specs = [
     ['Inference', 'AVX2/FMA/F16C Q4_0/Q8_0 <code>.yvr</code> engine'],
     ['Model', '<code>YAVER-Looped-3B-Q4-DynamicML-DynamicLoRA-ContinuousContext</code> (1.74 GiB <code>.yvr</code>, 343 tensors, built on <code>SmolLM3-3B</code> with 6-layer Looped Core)'],
     ['Training (Colab T4)', 'Looped Core val NLL 2.2444 → 2.1942 (−0.0502); 4 rank-16 <code>.ylora</code> adapters (47.7 MiB each); Router 100% / LoopController 100% / Telemetry MSE 0.00013'],
+    ['Ryzen 5 7530U', '18.69 tok/s prefill · 2.63 tok/s decode (T=1); 14.03 tok/s prefill · 1.80 tok/s decode (T=2 looped); 2.16–2.25 GiB peak RSS (F16 KV ring)'],
     ['Adaptation', '4 parallel rank-16 <code>.ylora</code> adapters, 3 built-in neural engines, 6 parallel C++ DynamicML plugins'],
     ['Memory', 'Continuous single-entity Jarvis SQLite/FTS5/vector memory + 7 living Markdown docs'],
     ['Tools & guards', '19 tools, Bubblewrap sandbox, DeleteShield never-delete guard, explicit permission diffs'],
