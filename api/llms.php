@@ -70,6 +70,10 @@ echo $link('Chessko', "{$base}/chessko", 'Play Chessko, a free browser chess gam
 echo $link('Jello Shop', "{$base}/jelloshop", 'A calm browser game: walk Jell-omo, a 3D jelly in a baseball cap, around a hand-drawn coffee shop, collect beans and pet a cat run by a tiny neural network.');
 echo "\n";
 
+echo "## Local AI agents & models\n\n";
+echo $link('YAVER', "{$base}/yaver", 'Yunus’s Agent for Verification, Execution and Research — a 1.5 MB offline-first pure C++20 terminal assistant running a looped 3B model with continuous Jarvis memory, DeleteShield and robotic English TTS.');
+echo "\n";
+
 echo "## Project documentation\n\n";
 echo "Factual write-ups taken from each project's README, source code or a dated measurement. Each hub page is the program itself; the pages below explain how it works.\n\n";
 $docRegistry = require $projectRoot . '/views/docs/pages.php';
@@ -83,9 +87,10 @@ foreach ($chesskoArticles as $slug => $article) {
 echo "\n";
 
 echo "## Open-source downloads\n\n";
-echo $link('Downloads index', "{$base}/downloads", 'Eight free, open-source Linux projects by Yunus Emre Vurgun: two games, an artificial-life rat, two coding agents, a local AI agent, a finance assistant and a disk cleaner.');
+echo $link('Downloads index', "{$base}/downloads", 'Nine free, open-source Linux projects by Yunus Emre Vurgun: two games, an artificial-life rat, two coding agents, two local AI agents, a finance assistant and a disk cleaner.');
 foreach ((require $projectRoot . '/includes/downloads_catalog.php') as $item) {
-    echo $link((string)$item['title'], "{$base}/downloads/" . $item['slug'], (string)$item['description']);
+    $itemUrl = $base . '/' . ltrim((string)($item['url'] ?? ('downloads/' . $item['slug'])), '/');
+    echo $link((string)$item['title'], $itemUrl, (string)$item['description']);
 }
 echo "\n";
 

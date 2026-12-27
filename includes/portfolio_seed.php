@@ -97,4 +97,15 @@ return [
         'completion_date' => '2026-11-03',
         'featured' => 0,
     ],
+    'yaver-20261227' => [
+        'title' => 'YAVER',
+        'description' => 'Yunus’s Agent for Verification, Execution and Research — a 1.5 MB offline-first pure C++20 terminal assistant running a looped 3B model (YAVER-Looped-3B-Q4-DynamicML-DynamicLoRA-ContinuousContext) on AVX2/FMA/F16C, with 4 parallel rank-16 .ylora adapters, 6 C++ DynamicML plugins, continuous Jarvis SQLite/FTS5/vector memory, 19 tools, Bubblewrap sandbox, DeleteShield never-delete guard and streaming robotic English TTS.',
+        'image_source' => 'assets/images/downloads/yaver.webp',
+        'project_url' => 'https://yunusemrevurgun.com/yaver',
+        'github_url' => 'https://github.com/yunusemrejr/yaver',
+        'technologies' => 'C++20, AVX2/FMA/F16C, SQLite FTS5, Bubblewrap, Klatt DSP',
+        'category' => 'AI/ML',
+        'completion_date' => '2026-12-27',
+        'featured' => 1,
+    ],
 ];

@@ -269,6 +269,7 @@ html[data-sheet="post-code"]     { --pigment: #EE7A14; }
 html[data-sheet="chessko"]       { --pigment: #C21F45; }
 html[data-sheet="yunobot"]       { --pigment: #1F8BD0; }
 html[data-sheet="gemmaclaim"]    { --pigment: #4B8A2C; }
+html[data-sheet="yaver"]         { --pigment: #B0307E; } /* quinacridone magenta */
 html[data-sheet="downloads"]     { --pigment: #13999A; }
 html[data-sheet="docs"]          { --pigment: #13999A; }
 html[data-sheet="slop"]          { --pigment: #B0307E; }

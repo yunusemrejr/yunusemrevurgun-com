@@ -1,0 +1,394 @@
+/* YAVER showcase sheet: Sketchbook tokens only (dev/SKETCHBOOK.md).
+   No raw colors, no decorative gradients, no filters on mascot or screenshot artwork. */
+
+.yv {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  color: var(--sk-graphite);
+  overflow-x: clip;
+}
+
+.yv *,
+.yv *::before,
+.yv *::after {
+  box-sizing: border-box;
+}
+
+.yv-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  margin-bottom: 1.5rem;
+  background: var(--sk-sheet);
+  color: var(--sk-graphite);
+  border: 1px solid var(--sk-pencil);
+  border-radius: 2px;
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-ui);
+  font-size: 0.9375rem;
+  font-weight: 520;
+  text-decoration: none;
+}
+
+.yv-back:hover {
+  background: var(--sk-hatch), var(--sk-sheet);
+  color: var(--sk-graphite);
+}
+
+/* ---------- hero ---------- */
+.yv-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid var(--sk-rule);
+}
+
+.yv-intro {
+  min-width: 0;
+}
+
+.yv-title {
+  margin: 0 0 0.75rem;
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-head);
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  font-weight: 640;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--sk-graphite);
+}
+
+.yv-lead {
+  margin: 0 0 1.5rem;
+  max-width: 52ch;
+  font-family: var(--sk-text);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--sk-pencil);
+}
+
+.yv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+}
+
+.yv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.6rem 1.1rem;
+  background: var(--sk-sheet);
+  color: var(--sk-graphite);
+  border: 1.5px solid var(--sk-graphite);
+  border-radius: 2px;
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-ui);
+  font-size: 0.9375rem;
+  font-weight: 520;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.yv-btn:hover {
+  background: var(--sk-hatch), var(--sk-sheet);
+  color: var(--sk-graphite);
+}
+
+.yv-btn-primary {
+  background: var(--sk-graphite);
+  color: var(--sk-paper);
+}
+
+.yv-btn-primary:hover {
+  background: var(--sk-pencil);
+  border-color: var(--sk-pencil);
+  color: var(--sk-paper);
+}
+
+.yv-btn:focus-visible,
+.yv-back:focus-visible {
+  outline: 2px dashed var(--sk-graphite);
+  outline-offset: 3px;
+}
+
+.yv-quickstart {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  background: var(--sk-sheet);
+  border: 1.5px solid var(--sk-graphite);
+  border-radius: 2px;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.yv-quickstart code {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.65;
+  color: var(--sk-graphite);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- mascot + real TUI screenshot ---------- */
+.yv-media {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+  min-width: 0;
+}
+
+.yv-mascot-frame {
+  position: relative;
+  margin: 0;
+  padding: 0.75rem;
+  background: var(--sk-sheet);
+  border: 1px solid var(--sk-rule);
+  border-radius: 2px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.yv-mascot {
+  display: block;
+  width: 112px;
+  height: 112px;
+  max-width: 100%;
+}
+
+.yv-mascot-frame figcaption,
+.yv-shot-frame figcaption {
+  margin-top: 0.6rem;
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-note);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--sk-lead);
+}
+
+.yv-shot-frame {
+  position: relative;
+  margin: 0;
+  padding: 0.75rem;
+  background: var(--sk-sheet);
+  border: 1px solid var(--sk-rule);
+  border-radius: 2px;
+  min-width: 0;
+}
+
+.yv-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- sections ---------- */
+.yv-section {
+  padding: clamp(2rem, 4vw, 3.25rem) 0;
+  border-bottom: 1px solid var(--sk-rule);
+  min-width: 0;
+}
+
+.yv-section:last-of-type {
+  border-bottom: 0;
+}
+
+.yv-h2 {
+  margin: 0 0 1.25rem;
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-head);
+  font-size: clamp(1.5rem, 2.8vw, 2rem);
+  font-weight: 640;
+  line-height: 1.15;
+  color: var(--sk-graphite);
+}
+
+.yv-ledger {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 1px solid var(--sk-rule);
+}
+
+.yv-ledger-row {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr);
+  gap: 0.85rem;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid var(--sk-rule);
+  min-width: 0;
+}
+
+.yv-ledger-num {
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-note);
+  font-size: 0.95rem;
+  color: var(--sk-lead);
+  padding-top: 0.1rem;
+}
+
+.yv-ledger-body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.yv-ledger-title {
+  margin: 0 0 0.35rem;
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-head);
+  font-size: 1.125rem;
+  font-weight: 620;
+  line-height: 1.25;
+  color: var(--sk-graphite);
+}
+
+.yv-ledger-text {
+  margin: 0;
+  font-family: var(--sk-text);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--sk-pencil);
+}
+
+@media (min-width: 780px) {
+  .yv-ledger {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
+}
+
+.yv-card-label {
+  margin: 0 0 0.4rem;
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-ui);
+  font-size: 0.9375rem;
+  font-weight: 520;
+  color: var(--sk-pencil);
+}
+
+.yv-card-title {
+  margin: 0 0 0.5rem;
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-head);
+  font-size: 1.25rem;
+  font-weight: 640;
+  line-height: 1.2;
+  color: var(--sk-graphite);
+}
+
+.yv-card-text {
+  margin: 0;
+  font-family: var(--sk-text);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--sk-pencil);
+}
+
+.yv-card-text code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  color: var(--sk-graphite);
+}
+
+/* ---------- specs ledger ---------- */
+.yv-facts {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.yv-facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem 1.5rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--sk-rule);
+  min-width: 0;
+}
+
+.yv-facts > div:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.yv-facts dt {
+  font-family: var(--sk-hand);
+  font-variation-settings: var(--sk-hand-ui);
+  font-size: 0.9375rem;
+  font-weight: 520;
+  color: var(--sk-graphite);
+}
+
+.yv-facts dd {
+  margin: 0;
+  font-family: var(--sk-text);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--sk-pencil);
+  overflow-wrap: anywhere;
+}
+
+.yv-facts dd code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  color: var(--sk-graphite);
+}
+
+.yv-facts dd a {
+  color: var(--sk-graphite);
+}
+
+/* ---------- responsive ---------- */
+@media (min-width: 600px) {
+  .yv-media {
+    grid-template-columns: 140px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .yv-mascot-frame {
+    width: 100%;
+    text-align: center;
+  }
+
+  .yv-mascot {
+    margin: 0 auto;
+  }
+
+  .yv-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .yv-facts > div {
+    grid-template-columns: 11rem minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 980px) {
+  .yv-hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .yv-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .yv-section-split {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: 0 clamp(2rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+}

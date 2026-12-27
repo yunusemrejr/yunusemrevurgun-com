@@ -21,7 +21,7 @@ if (!function_exists('ui_release_promos')) {
     {
         return http_response_code() < 400
             && !preg_match('~^admin(?:/|$)~i', $path)
-            && !in_array(strtolower($path), ['yunobot', 'gemmaclaim', 'chessko', 'jelloshop'], true)
+            && !in_array(strtolower($path), ['yunobot', 'gemmaclaim', 'yaver', 'chessko', 'jelloshop'], true)
             && rl_active();
     }
 }
@@ -251,6 +251,9 @@ if (!function_exists('ui_render_head')) {
     <?php if (isset($extraMeta['gemmaclaim']) && $extraMeta['gemmaclaim']): ?>
     <link rel="stylesheet" href="<?= FULL_BASE_PATH ?>assets/css/gemmaclaim.css?v=<?= filemtime(__DIR__ . '/../../assets/css/gemmaclaim.css') ?>">
     <?php endif; ?>
+    <?php if (isset($extraMeta['yaver']) && $extraMeta['yaver']): ?>
+    <link rel="stylesheet" href="<?= FULL_BASE_PATH ?>assets/css/yaver.css?v=<?= filemtime(__DIR__ . '/../../assets/css/yaver.css') ?>">
+    <?php endif; ?>
     <?php if (isset($extraMeta['chessko']) && $extraMeta['chessko']): ?>
     <link rel="stylesheet" href="<?= FULL_BASE_PATH ?>assets/css/chessko-site.css?v=<?= filemtime(__DIR__ . '/../../assets/css/chessko-site.css') ?>">
     <?php endif; ?>
@@ -277,7 +280,7 @@ if (!function_exists('ui_render_head')) {
     <?php endif; ?>
     <?php foreach ($extraMeta as $key => $value):
         if (!is_int($key) && !is_string($key)) continue;
-        if (is_string($key) && in_array($key, ['yunobot', 'gemmaclaim', 'chessko', 'jelloshop', 'music', 'downloads', 'docs', 'hero', 'og_image', 'og_image_alt', 'og_type', 'robots', 'canonical', 'lcp_image', 'date_modified'], true)) continue;
+        if (is_string($key) && in_array($key, ['yunobot', 'gemmaclaim', 'yaver', 'chessko', 'jelloshop', 'music', 'downloads', 'docs', 'hero', 'og_image', 'og_image_alt', 'og_type', 'robots', 'canonical', 'lcp_image', 'date_modified'], true)) continue;
         if (!empty($value) && is_string($value)) {
             // Defaults above already own these tags; page-specific article data remains.
             if (preg_match('/<meta (?:name|property)="(?:author|description|keywords|og:(?:type|url|title|description|image)|twitter:(?:card|url|title|description|image))"/', $value)) continue;
@@ -411,7 +414,7 @@ if (!function_exists('ui_render_navbar')) {
         if ($requestPath === '') {
             $requestPath = 'home';
         }
-        $morePaths = ['yunobot', 'gemmaclaim', 'chessko', 'jelloshop', 'post-code', 'science-corner', 'music', 'comedy', 'videos', 'downloads', 'rmrp', 'papers'];
+        $morePaths = ['yunobot', 'gemmaclaim', 'yaver', 'chessko', 'jelloshop', 'post-code', 'science-corner', 'music', 'comedy', 'videos', 'downloads', 'rmrp', 'papers'];
         $firstSegment = strtok($requestPath, '/');
         $moreActive = $requestPath === 'more' || in_array($firstSegment, $morePaths, true);
         $pathHitsSection = false;

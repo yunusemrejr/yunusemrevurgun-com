@@ -182,7 +182,7 @@ class Sitemap {
         ]);
         $latest[''] = $homeStamps ? date('c', max($homeStamps)) : null;
 
-        $staticPages = ['', 'about', 'portfolio', 'blog', 'gallery', 'travel', 'updates', 'rmrp', 'contact', 'music', 'videos', 'downloads', 'slop', 'papers', 'yunobot', 'gemmaclaim', 'chessko', 'chessko/how-it-works', 'chessko/search-and-evaluation', 'chessko/machine-learning', 'chessko/stockfish-webassembly', 'chessko/difficulty-levels', 'jelloshop', 'post-code', 'science-corner', 'comedy', 'more', 'sitemap', 'privacy', 'terms', 'cookies'];
+        $staticPages = ['', 'about', 'portfolio', 'blog', 'gallery', 'travel', 'updates', 'rmrp', 'contact', 'music', 'videos', 'downloads', 'slop', 'papers', 'yunobot', 'gemmaclaim', 'yaver', 'chessko', 'chessko/how-it-works', 'chessko/search-and-evaluation', 'chessko/machine-learning', 'chessko/stockfish-webassembly', 'chessko/difficulty-levels', 'jelloshop', 'post-code', 'science-corner', 'comedy', 'more', 'sitemap', 'privacy', 'terms', 'cookies'];
         foreach ($staticPages as $page) {
             $modified = $latest[$page] ?? $this->staticPageModified($page);
             $entry = ['path' => $page, 'lastmod' => $modified, 'group' => 'pages'] + $blank;
@@ -384,6 +384,10 @@ class Sitemap {
             ],
             'about' => [$img('assets/images/yunus-emre-vurgun-portrait.jpg', 'Portrait of Yunus Emre Vurgun')],
             'chessko' => [$img('assets/images/og-chessko.png', 'Chessko: browser chess against Stockfish')],
+            'yaver' => [
+                $img('assets/images/yaver.svg', 'YAVER mascot: one-eyed neon green alien with pink spiky hair and orange eye'),
+                $img('assets/images/downloads/yaver.webp', 'YAVER TrueColor C++20 terminal assistant UI'),
+            ],
             default => [],
         };
     }

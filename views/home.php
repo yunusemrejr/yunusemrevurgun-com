@@ -222,6 +222,11 @@ ui_render_head(
     <section class="ui-section">
         <h2 class="ui-brief-title">Projects you can run</h2>
         <div class="ui-more-grid sk-contents">
+            <a class="ui-more-card" data-sk="none" href="<?= FULL_BASE_PATH ?>yaver">
+                <span class="ui-more-icon" aria-hidden="true"><img src="<?= FULL_BASE_PATH ?>assets/images/yaver.svg?v=<?= @filemtime(dirname(__DIR__) . '/assets/images/yaver.svg') ?: 1 ?>" width="44" height="44" alt="" decoding="async" loading="lazy"></span>
+                <h3 class="ui-more-title">YAVER</h3>
+                <p class="ui-more-desc">A 1.5 MB offline-first pure C++20 terminal AI agent running a looped 3B model, continuous Jarvis memory, DeleteShield and robotic English TTS.</p>
+            </a>
             <a class="ui-more-card" data-sk="none" href="<?= FULL_BASE_PATH ?>chessko">
                 <span class="ui-more-icon" aria-hidden="true"><?= ui_icon('pawn') ?></span>
                 <h3 class="ui-more-title">Chessko</h3>
@@ -240,7 +245,7 @@ ui_render_head(
             <a class="ui-more-card" data-sk="none" href="<?= FULL_BASE_PATH ?>downloads">
                 <span class="ui-more-icon" aria-hidden="true"><?= ui_icon('download') ?></span>
                 <h3 class="ui-more-title">Open-source downloads</h3>
-                <p class="ui-more-desc">Eight Linux games, tools and coding agents, each with its requirements, how to run it and a GitHub link.</p>
+                <p class="ui-more-desc">Nine Linux games, tools and coding agents, each with its requirements, how to run it and a GitHub link.</p>
             </a>
         </div>
     </section>

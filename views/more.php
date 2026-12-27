@@ -5,6 +5,12 @@ require_once __DIR__ . '/includes/ui.php';
 
 $morePages = [
     [
+        'title' => 'YAVER',
+        'href' => FULL_BASE_PATH . 'yaver',
+        'description' => 'Offline-first pure C++20 local AI agent running a looped 3B model with continuous memory, DeleteShield and robotic English TTS.',
+        'img' => 'assets/images/yaver.svg',
+    ],
+    [
         'title' => 'YunoBot',
         'href' => FULL_BASE_PATH . 'yunobot',
         'description' => 'Ask about my work or find a passage in the journal, with links to the source.',
@@ -114,7 +120,7 @@ ui_render_head(
             <div class="ui-more-grid">
                 <?php foreach ($morePages as $page): ?>
                     <a class="ui-more-card" href="<?= htmlspecialchars($page['href']) ?>"<?= !empty($page['external']) ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
-                        <span class="ui-more-icon" aria-hidden="true"><?= ui_icon($page['icon']) ?></span>
+                        <span class="ui-more-icon" aria-hidden="true"><?php if (!empty($page['img'])): ?><img src="<?= FULL_BASE_PATH . htmlspecialchars($page['img']) ?>?v=<?= @filemtime(dirname(__DIR__) . '/' . $page['img']) ?: 1 ?>" width="44" height="44" alt="" decoding="async" loading="lazy"><?php else: ?><?= ui_icon($page['icon']) ?><?php endif; ?></span>
                         <h2 class="ui-more-title"><?= htmlspecialchars($page['title']) ?></h2>
                         <p class="ui-more-desc"><?= htmlspecialchars($page['description']) ?></p>
                     </a>

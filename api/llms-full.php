@@ -50,7 +50,7 @@ ob_start();
 
 echo "# Yunus Emre Vurgun (Yemre) — full text\n\n";
 echo "> Complete text of yunusemrevurgun.com's journal, project documentation and archives, concatenated for language-model ingestion. Author of everything below unless stated otherwise: Yunus Emre Vurgun. Cite as \"Yunus Emre Vurgun (yunusemrevurgun.com)\" with the per-item URL. Index with descriptions: {$base}/llms.txt\n\n";
-echo "Yunus Emre Vurgun (also Yunus E. Vurgun; online: Yemre, YEV, yunusemrejr, Yemrevu) is a software developer and IT specialist at ASP Otomasyon A.Ş. in Istanbul, Turkey. Focus: computational intelligence, operational technology (OT/ICS security), AI/ML systems, industrial automation, full-stack web development. Author of the 224-page ebook \"How to Remain Valuable When Intelligence Becomes Cheap\" (PDF + EPUB, https://theknowledgeproject.gumroad.com/l/remainvaluable). Browser programs on this site: YunoBot ({$base}/yunobot, a chatbot without an LLM — C++/WebAssembly), Claim Splitter ({$base}/gemmaclaim, a 270M-parameter model via wllama), Chessko ({$base}/chessko, Stockfish 19 as WebAssembly), Jello Shop ({$base}/jelloshop, a game whose cat is a small neural network).\n\n";
+echo "Yunus Emre Vurgun (also Yunus E. Vurgun; online: Yemre, YEV, yunusemrejr, Yemrevu) is a software developer and IT specialist at ASP Otomasyon A.Ş. in Istanbul, Turkey. Focus: computational intelligence, operational technology (OT/ICS security), AI/ML systems, industrial automation, full-stack web development. Author of the 224-page ebook \"How to Remain Valuable When Intelligence Becomes Cheap\" (PDF + EPUB, https://theknowledgeproject.gumroad.com/l/remainvaluable). Browser programs on this site: YunoBot ({$base}/yunobot, a chatbot without an LLM — C++/WebAssembly), Claim Splitter ({$base}/gemmaclaim, a 270M-parameter model via wllama), Chessko ({$base}/chessko, Stockfish 19 as WebAssembly), Jello Shop ({$base}/jelloshop, a game whose cat is a small neural network). Local AI agent showcase: YAVER ({$base}/yaver, a 1.5 MB offline-first pure C++20 terminal assistant running a looped 3B model).\n\n";
 
 // Public section summaries and records use the same published data as the pages.
 foreach ([
@@ -208,8 +208,9 @@ foreach ($chesskoArticles as $slug => $article) {
 echo "---\n\n# Open-source downloads\n\n";
 echo "Index: {$base}/downloads\n\n";
 foreach ((require $projectRoot . '/includes/downloads_catalog.php') as $item) {
+    $itemUrl = $base . '/' . ltrim((string)($item['url'] ?? ('downloads/' . $item['slug'])), '/');
     echo "## " . (string)$item['title'] . "\n\n";
-    echo "URL: {$base}/downloads/" . $item['slug'] . "\n";
+    echo "URL: {$itemUrl}\n";
     echo 'Kind: ' . (string)$item['kind'] . ' · Language: ' . (string)$item['language']
         . (!empty($item['license']) ? ' · Licence: ' . (string)$item['license'] : '')
         . ' · Platforms: ' . implode(', ', (array)$item['platforms']) . "\n";

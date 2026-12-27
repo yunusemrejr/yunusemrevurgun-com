@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="YAVER mascot — one-eyed neon green alien with punk pink spiky hair and glowing orange eye">
+  <defs>
+    <linearGradient id="bgPlate" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#11161D"/>
+      <stop offset="100%" stop-color="#1C2430"/>
+    </linearGradient>
+    <linearGradient id="bodyGreen" x1="0.2" y1="0.1" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#7CFF4F"/>
+      <stop offset="48%" stop-color="#39FF14"/>
+      <stop offset="100%" stop-color="#16B800"/>
+    </linearGradient>
+    <linearGradient id="punkPink" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#FF78C9"/>
+      <stop offset="50%" stop-color="#FF2A9D"/>
+      <stop offset="100%" stop-color="#C4006E"/>
+    </linearGradient>
+    <radialGradient id="orangeIris" cx="46%" cy="44%" r="54%">
+      <stop offset="0%" stop-color="#FFD166"/>
+      <stop offset="42%" stop-color="#FF7A00"/>
+      <stop offset="85%" stop-color="#E04E00"/>
+      <stop offset="100%" stop-color="#8A2800"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Rounded dark terminal badge frame -->
+  <rect x="10" y="10" width="236" height="236" rx="52" fill="url(#bgPlate)" stroke="#39FF14" stroke-width="5"/>
+  <!-- Subtle CRT scanlines inside badge -->
+  <g opacity="0.10" stroke="#39FF14" stroke-width="1.5">
+    <line x1="28" y1="54" x2="228" y2="54"/>
+    <line x1="28" y1="90" x2="228" y2="90"/>
+    <line x1="28" y1="126" x2="228" y2="126"/>
+    <line x1="28" y1="162" x2="228" y2="162"/>
+    <line x1="28" y1="198" x2="228" y2="198"/>
+  </g>
+
+  <!-- Punk Pink Spiky Hair (back spikes for depth) -->
+  <path d="M74 92 L50 48 L88 68 L96 24 L118 60 L138 18 L150 58 L180 28 L174 68 L208 50 L184 94 Z"
+        fill="#C4006E" stroke="#0D1117" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Punk Pink Spiky Hair (front bright mohawk spikes) -->
+  <path d="M78 96 L60 60 L92 76 L104 34 L124 68 L142 26 L154 66 L178 40 L172 78 L200 66 L180 98 Z"
+        fill="url(#punkPink)" stroke="#0D1117" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- Hair highlight slashes -->
+  <path d="M104 42 L114 66 M140 34 L145 64 M172 48 L166 74"
+        stroke="#FFB3E1" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Alien Ear Nubs (seamless attachment to head contour) -->
+  <path d="M72 132 C46 126 44 152 70 156 Z" fill="#24D90A" stroke="#0D1117" stroke-width="5.5" stroke-linejoin="round"/>
+  <path d="M184 132 C210 126 212 152 186 156 Z" fill="#24D90A" stroke="#0D1117" stroke-width="5.5" stroke-linejoin="round"/>
+
+  <!-- Neon Green Alien Body & Head -->
+  <path d="M66 138 C64 96 90 78 128 78 C166 78 192 96 190 138 C189 166 178 186 172 204 C166 218 152 224 128 224 C104 224 90 218 84 204 C78 186 67 166 66 138 Z"
+        fill="url(#bodyGreen)" stroke="#0D1117" stroke-width="6" stroke-linejoin="round"/>
+
+  <!-- Rim highlight on green alien forehead -->
+  <path d="M84 102 C96 89 112 85 128 85 C144 85 160 89 172 102"
+        fill="none" stroke="#B9FF9E" stroke-width="4.5" stroke-linecap="round" opacity="0.85"/>
+
+  <!-- Shoulders / Collar tech vents -->
+  <path d="M82 214 C94 204 162 204 174 214 L182 232 C164 240 92 240 74 232 Z"
+        fill="#152028" stroke="#0D1117" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="108" y="216" width="40" height="8" rx="4" fill="#39FF14"/>
+  <circle cx="94" cy="220" r="3.5" fill="#FF2A9D"/>
+  <circle cx="162" cy="220" r="3.5" fill="#FF7A00"/>
+
+  <!-- Giant Single Cyclops Eye Socket -->
+  <ellipse cx="128" cy="136" rx="46" ry="42" fill="#0D1117"/>
+  <ellipse cx="128" cy="136" rx="41" ry="37" fill="#FFF8EE"/>
+
+  <!-- Blazing Orange Iris -->
+  <circle cx="128" cy="136" r="27" fill="url(#orangeIris)" stroke="#701F00" stroke-width="3"/>
+  <!-- Subtle iris tech ring -->
+  <circle cx="128" cy="136" r="21" fill="none" stroke="#FFD166" stroke-width="1.8" stroke-dasharray="6 4" opacity="0.85"/>
+  <!-- Sharp Alien Pupil -->
+  <circle cx="128" cy="136" r="11.5" fill="#0B0E14"/>
+  <!-- Eye Specular Catchlights -->
+  <circle cx="117" cy="124" r="6.5" fill="#FFFFFF"/>
+  <circle cx="139" cy="146" r="3" fill="#FFE8B6" opacity="0.9"/>
+
+  <!-- Expressive Confident Alien Brow Lid -->
+  <path d="M84 114 C98 98 158 98 172 114" fill="none" stroke="#0D1117" stroke-width="6.5" stroke-linecap="round"/>
+
+  <!-- Mischievous Robotic Grin -->
+  <path d="M104 188 Q128 202 152 188" fill="none" stroke="#0D1117" stroke-width="5.5" stroke-linecap="round"/>
+  <line x1="117" y1="192" x2="117" y2="196" stroke="#0D1117" stroke-width="3" stroke-linecap="round"/>
+  <line x1="128" y1="194" x2="128" y2="198" stroke="#0D1117" stroke-width="3" stroke-linecap="round"/>
+  <line x1="139" y1="192" x2="139" y2="196" stroke="#0D1117" stroke-width="3" stroke-linecap="round"/>
+</svg>
